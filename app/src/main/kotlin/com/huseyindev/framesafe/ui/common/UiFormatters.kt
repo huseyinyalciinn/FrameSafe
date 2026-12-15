@@ -1,0 +1,94 @@
+package com.huseyindev.framesafe.ui.common
+
+import android.content.Context
+import android.content.res.Configuration
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import com.huseyindev.framesafe.R
+import com.huseyindev.framesafe.data.hardware.HardwareScanResult
+import com.huseyindev.framesafe.data.hardware.ThermalSeverity
+import com.huseyindev.framesafe.data.model.ComfortMode
+import com.huseyindev.framesafe.data.model.ComfortTier
+import com.huseyindev.framesafe.data.prefs.AppLanguage
+import com.huseyindev.framesafe.domain.resolver.DeviceClassification
+import com.huseyindev.framesafe.ui.theme.FrameSafeColors
+import java.text.DateFormat
+import java.util.Date
+import java.util.Locale
+
+/**
+ * Resolves the active 2-letter language code ("tr" or "en") for JSON [LocalizedText] lookup.
+ */
+fun resolveLanguageCode(language: AppLanguage, systemLocale: Locale = Locale.getDefault()): String {
+    return when (language) {
+        AppLanguage.TURKISH -> "tr"
+        AppLanguage.ENGLISH -> "en"
+        AppLanguage.SYSTEM -> if (systemLocale.language.lowercase().startsWith("tr")) "tr" else "en"
+    }
+}
+
+/**
+ * Creates a localized [Context] for instant in-app TR/EN switching across API 26–36.
+ */
+fun Context.withAppLanguage(language: AppLanguage): Context {
+    val targetCode = language.code ?: return this
+    val locale = Locale.forLanguageTag(targetCode)
+    val config = Configuration(resources.configuration)
+    config.setLocale(locale)
+    return createConfigurationContext(config)
+}
+
+fun readableSocName(
+    hardware: HardwareScanResult,
+    classification: DeviceClassification?,
+    unknownFallback: String
+): String {
+    val matched = classification?.matchedSoc?.displayName
+    if (!matched.isNullOrBlank()) return matched
+
+    val raw = listOf(hardware.soc.manufacturer, hardware.soc.primaryCode)
+        .filter { it.isNotBlank() }
+        .joinToString(" ")
+    return raw.ifBlank { unknownFallback }
+}
+
+fun formatEpochTimestamp(epochMs: Long, languageCode: String): String {
+    val locale = if (languageCode.startsWith("tr")) Locale.forLanguageTag("tr-TR") else Locale.US
+    val fmt = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale)
+    return fmt.format(Date(epochMs))
+}
+
+@Composable
+fun thermalLabel(severity: ThermalSeverity): String = when (severity) {
+    ThermalSeverity.NONE -> stringResource(R.string.thermal_none)
+    ThermalSeverity.LIGHT -> stringResource(R.string.thermal_light)
+    ThermalSeverity.MODERATE -> stringResource(R.string.thermal_moderate)
+    ThermalSeverity.SEVERE -> stringResource(R.string.thermal_severe)
+    ThermalSeverity.CRITICAL -> stringResource(R.string.thermal_critical)
+    ThermalSeverity.UNSUPPORTED -> stringResource(R.string.thermal_unsupported)
+}
+
+fun thermalStatusColor(severity: ThermalSeverity, tempCelsius: Float?): Color {
+    return when {
+        severity.level >= ThermalSeverity.SEVERE.level || (tempCelsius != null && tempCelsius >= 42f) -> FrameSafeColors.Danger
+        severity.level >= ThermalSeverity.MODERATE.level || (tempCelsius != null && tempCelsius >= 39f) -> FrameSafeColors.Warning
+        else -> FrameSafeColors.Success
+    }
+}
+
+@Composable
+fun tierLabel(tier: ComfortTier): String = when (tier) {
+    ComfortTier.TIER_S -> stringResource(R.string.tier_s)
+    ComfortTier.TIER_A -> stringResource(R.string.tier_a)
+    ComfortTier.TIER_B -> stringResource(R.string.tier_b)
+    ComfortTier.TIER_C -> stringResource(R.string.tier_c)
+    ComfortTier.TIER_D -> stringResource(R.string.tier_d)
+}
+
+@Composable
+fun comfortModeLabel(mode: ComfortMode): String = when (mode) {
+    ComfortMode.COOL_BATTERY -> stringResource(R.string.mode_cool_battery)
+    ComfortMode.BALANCED -> stringResource(R.string.mode_balanced)
+    ComfortMode.MAX_STABLE -> stringResource(R.string.mode_max_stable)
+}

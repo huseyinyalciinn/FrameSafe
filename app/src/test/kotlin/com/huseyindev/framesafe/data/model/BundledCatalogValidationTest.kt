@@ -1,0 +1,139 @@
+package com.huseyindev.framesafe.data.model
+
+import com.huseyindev.framesafe.data.hardware.BatterySnapshot
+import com.huseyindev.framesafe.data.hardware.DeviceIdentity
+import com.huseyindev.framesafe.data.hardware.DisplaySnapshot
+import com.huseyindev.framesafe.data.hardware.GpuInfo
+import com.huseyindev.framesafe.data.hardware.HardwareScanResult
+import com.huseyindev.framesafe.data.hardware.MemorySnapshot
+import com.huseyindev.framesafe.data.hardware.PreFlightAssessment
+import com.huseyindev.framesafe.data.hardware.SocDetectionSource
+import com.huseyindev.framesafe.data.hardware.SocInfo
+import com.huseyindev.framesafe.data.hardware.ThermalSeverity
+import com.huseyindev.framesafe.data.hardware.ThermalSnapshot
+import com.huseyindev.framesafe.domain.resolver.ProfileResolver
+import com.huseyindev.framesafe.domain.resolver.RuntimeAdjustmentType
+import com.huseyindev.framesafe.domain.resolver.TierMatchSource
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class BundledCatalogValidationTest {
+
+    private fun loadBundledCatalog(): ProfileCatalog {
+        val assetFile = listOf(
+            File("src/main/assets/profiles_v1.json"),
+            File("app/src/main/assets/profiles_v1.json")
+        ).firstOrNull { it.exists() }
+        assertNotNull("Bundled profiles_v1.json asset must exist", assetFile)
+        return CatalogJsonParser.decodeCatalog(assetFile!!.readText(Charsets.UTF_8))
+    }
+
+    @Test
+    fun `bundled profiles_v1 json decodes cleanly and meets MVP catalog requirements`() {
+        val catalog = loadBundledCatalog()
+
+        assertEquals(1, catalog.schemaVersion)
+        assertTrue("Expected at least 50 SoCs, found ${catalog.socCatalog.size}", catalog.socCatalog.size >= 50)
+        assertTrue("Expected device overrides to be populated", catalog.deviceOverrides.size >= 8)
+        assertEquals("Expected 10 MVP games", 10, catalog.games.size)
+
+        val expectedGameIds = setOf(
+            "pubg_mobile",
+            "cod_mobile",
+            "mobile_legends",
+            "genshin_impact",
+            "brawl_stars",
+            "wild_rift",
+            "efootball",
+            "free_fire",
+            "roblox",
+            "fc_mobile"
+        )
+        assertEquals(expectedGameIds, catalog.games.map { it.id }.toSet())
+
+        val seenProfileIds = mutableSetOf<String>()
+        for (game in catalog.games) {
+            assertTrue("Game ${game.id} must have at least one packageName", game.packageNames.isNotEmpty())
+            for (tier in ComfortTier.entries) {
+                val modeMap = game.profilesByTier[tier]
+                assertNotNull("Missing tier $tier for game ${game.id}", modeMap)
+                for (mode in ComfortMode.entries) {
+                    val profile = modeMap!![mode]
+                    assertNotNull("Missing mode $mode for ${game.id}/$tier", profile)
+                    profile!!
+
+                    assertTrue("Duplicate profileId: ${profile.profileId}", seenProfileIds.add(profile.profileId))
+                    assertTrue("Invalid targetFps for ${profile.profileId}", profile.targetFps > 0)
+                    assertTrue("Missing TR summary for ${profile.profileId}", profile.summary.tr.isNotBlank())
+                    assertTrue("Missing EN summary for ${profile.profileId}", profile.summary.en.isNotBlank())
+                    assertTrue("Expected at least 4 settings for ${profile.profileId}", profile.settings.size >= 4)
+                    for (setting in profile.settings) {
+                        assertTrue(setting.label.tr.isNotBlank() && setting.label.en.isNotBlank())
+                        assertTrue(setting.value.tr.isNotBlank() && setting.value.en.isNotBlank())
+                        assertTrue(setting.reason.tr.isNotBlank() && setting.reason.en.isNotBlank())
+                    }
+                    assertTrue("Missing TR tips for ${profile.profileId}", profile.tips.tr.size >= 2)
+                    assertTrue("Missing EN tips for ${profile.profileId}", profile.tips.en.size >= 2)
+                }
+            }
+        }
+        assertEquals(150, seenProfileIds.size)
+    }
+
+    @Test
+    fun `resolver resolves all 10 games for real-world flagship midrange and budget devices`() {
+        val catalog = loadBundledCatalog()
+        val resolver = ProfileResolver()
+
+        // 1. POCO X6 Pro (Device Override -> TIER_A + matched Dimensity 8300-Ultra)
+        val pocoX6Pro = makeHw("Xiaomi", "POCO", "2311DRK48G", "MT6897", "Mali-G615 MC6", 12f, 120)
+        val pocoResults = resolver.resolveAllGames(catalog, pocoX6Pro, ComfortMode.BALANCED)
+        assertEquals(10, pocoResults.size)
+        assertEquals(TierMatchSource.DEVICE_OVERRIDE, pocoResults.first().classification.source)
+        assertEquals(ComfortTier.TIER_A, pocoResults.first().classification.effectiveTier)
+        assertEquals("dimensity_8300_ultra", pocoResults.first().classification.matchedSoc?.id)
+
+        // 2. Samsung Galaxy S10+ (Exynos 9820, Mali-G76 MP12, 8 GB RAM -> TIER_B)
+        val galaxyS10Plus = makeHw("samsung", "samsung", "SM-G975F", "Exynos 9820", "Mali-G76 MP12", 7.4f, 60)
+        assertEquals("Samsung SM-G975F", galaxyS10Plus.identity.displayTitle)
+        val s10Results = resolver.resolveAllGames(catalog, galaxyS10Plus, ComfortMode.BALANCED)
+        assertEquals(10, s10Results.size)
+        assertEquals(TierMatchSource.SOC_MODEL, s10Results.first().classification.source)
+        assertEquals(ComfortTier.TIER_B, s10Results.first().classification.effectiveTier)
+        assertEquals("exynos_9820", s10Results.first().classification.matchedSoc?.id)
+
+        // 3. Budget 4 GB RAM + 60 Hz Helio G85 device
+        val budgetPhone = makeHw("Xiaomi", "Redmi", "Redmi 12C", "MT6769H", "Mali-G52 MC2", 4.0f, 60)
+        val budgetResults = resolver.resolveAllGames(catalog, budgetPhone, ComfortMode.MAX_STABLE)
+        assertEquals(10, budgetResults.size)
+        assertEquals(ComfortTier.TIER_D, budgetResults.first().classification.effectiveTier)
+        assertTrue(budgetResults.all { it.effectiveTargetFps <= 60 })
+        assertTrue(budgetResults.first().adjustments.any { it.type == RuntimeAdjustmentType.RAM_TIER_STEP_DOWN })
+    }
+
+    private fun makeHw(
+        manufacturer: String,
+        brand: String,
+        model: String,
+        socCode: String,
+        gpuRenderer: String,
+        ramGb: Float,
+        panelHz: Int
+    ): HardwareScanResult {
+        val bytes = (ramGb * 1024f * 1024f * 1024f).toLong()
+        return HardwareScanResult(
+            identity = DeviceIdentity(manufacturer, brand, model, model, "14", 34),
+            soc = SocInfo(socCode, "", "", "", "", SocDetectionSource.BUILD_SOC_MODEL),
+            gpu = GpuInfo(gpuRenderer, "", true),
+            memory = MemorySnapshot(bytes, bytes / 2, false),
+            display = DisplaySnapshot(panelHz, listOf(60, panelHz).distinct().sorted(), 1080, 2400),
+            battery = BatterySnapshot(75, 34.0f, false),
+            thermal = ThermalSnapshot(ThermalSeverity.NONE, 10, null),
+            preFlight = PreFlightAssessment(false, false, false, false),
+            scannedAtEpochMs = 1_700_000_000_000L
+        )
+    }
+}

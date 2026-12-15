@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FrameSafe</string>
+    <string name="app_tagline">Ban Riski Sıfır · Donanıma Özel Oyun Ayarları</string>
+
+    <!-- Alt Menü -->
+    <string name="nav_games">Oyunlar</string>
+    <string name="nav_device_health">Cihaz Sağlığı</string>
+    <string name="nav_settings">Ayarlar</string>
+
+    <!-- Konfor Modları -->
+    <string name="mode_cool_battery">Serin &amp; Uzun Pil</string>
+    <string name="mode_balanced">Dengeli Akıcı</string>
+    <string name="mode_max_stable">Maksimum Stabil FPS</string>
+    <string name="mode_recommended_badge">Önerilen</string>
+    <string name="mode_selector_title">Konfor Modu</string>
+
+    <!-- Donanım & Termal Etiketleri -->
+    <string name="hw_device">Cihaz</string>
+    <string name="hw_codename">Kod Adı</string>
+    <string name="hw_soc">İşlemci (SoC)</string>
+    <string name="hw_soc_source">Tespit Kaynağı</string>
+    <string name="hw_gpu">Grafik (GPU)</string>
+    <string name="hw_ram">Bellek (RAM)</string>
+    <string name="hw_display">Ekran</string>
+    <string name="hw_supported_hz">Desteklenen Yenileme Hızları</string>
+    <string name="hw_android">Android Sürümü</string>
+    <string name="hw_tier">Performans Sınıfı</string>
+    <string name="hw_battery">Pil</string>
+    <string name="hw_battery_temp">Pil Sıcaklığı</string>
+    <string name="hw_thermal_headroom">Termal Pay (Headroom)</string>
+    <string name="hw_ram_format">%1$.1f GB boş / %2$.1f GB toplam</string>
+    <string name="hw_ram_compact_format">%1$.1f GB RAM</string>
+    <string name="hw_display_format">%1$d Hz (%2$dx%3$d)</string>
+    <string name="hw_temp_format">%1$.1f°C</string>
+    <string name="hw_battery_charging">%%%1$d · Şarjda</string>
+    <string name="hw_battery_discharging">%%%1$d · Pilde</string>
+    <string name="hw_unknown">Bilinmiyor</string>
+
+    <!-- Termal Durumlar -->
+    <string name="thermal_none">Serin / Normal</string>
+    <string name="thermal_light">Hafif Ilık</string>
+    <string name="thermal_moderate">Sıcak — Kısılma Riski</string>
+    <string name="thermal_severe">Çok Sıcak — Dinlendirin</string>
+    <string name="thermal_critical">Kritik Sıcaklık</string>
+    <string name="thermal_unsupported">Raporlanmıyor (API &lt; 29)</string>
+
+    <!-- Sınıf Etiketleri -->
+    <string name="tier_s">Sınıf S · Amiral Gemisi</string>
+    <string name="tier_a">Sınıf A · Üst-Orta / Amiral</string>
+    <string name="tier_b">Sınıf B · Orta Segment</string>
+    <string name="tier_c">Sınıf C · Alt-Orta</string>
+    <string name="tier_d">Sınıf D · Giriş / Bütçe</string>
+
+    <!-- Oyunlar Ekranı -->
+    <string name="section_installed_games">Yüklü Oyunlar</string>
+    <string name="section_catalog_games">Desteklenen Katalog</string>
+    <string name="empty_installed_games">Desteklenen 10 oyundan hiçbiri şu an yüklü değil. Aşağıdan tüm oyun reçetelerini inceleyebilirsiniz.</string>
+    <string name="badge_ready_to_tune">Optimizasyona Hazır</string>
+    <string name="badge_not_installed">Yüklü Değil</string>
+    <string name="target_fps_format">%1$d FPS</string>
+    <string name="catalog_footer_format">Katalog v%1$s · %2$s</string>
+    <string name="catalog_source_bundled">Çevrimdışı Yerel</string>
+    <string name="catalog_source_cdn">CDN Önbellek</string>
+
+    <!-- Oyun Detay Ekranı -->
+    <string name="profile_back">Geri</string>
+    <string name="profile_recipe_title">Oyun İçi Ayar Reçetesi</string>
+    <string name="profile_checklist_progress">%1$d / %2$d uygulandı</string>
+    <string name="profile_checklist_reset">Sıfırla</string>
+    <string name="profile_tips_title">Konfor İpuçları</string>
+    <string name="profile_adjustments_title">Cihaz Kalibrasyon Notları</string>
+    <string name="preflight_title">Oyun Öncesi Ön Kontrol</string>
+    <string name="preflight_all_clear">Sıcaklık, pil ve bellek durumu akıcı bir maç için uygun görünüyor.</string>
+    <string name="preflight_charging_warning">Şarjda oynamak ısıyı artırır ve FPS düşüşüne yol açabilir.</string>
+    <string name="preflight_heat_warning">Cihaz şu an sıcak (%1$.1f°C). Serin &amp; Uzun Pil modu veya 5 dk dinlendirme önerilir.</string>
+    <string name="preflight_low_ram_warning">Boş bellek düşük. Oyuna girmeden ağır arka plan uygulamalarını kapatın.</string>
+    <string name="preflight_brightness_tip" formatted="false">Önerilen parlaklık: Ekran ısısını azaltmak için %65–75.</string>
+    <string name="action_toggle_dnd">Rahatsız Etme (DND)</string>
+    <string name="dnd_subtitle_active">Oyun süresince bildirimler sessizde</string>
+    <string name="dnd_subtitle_ready">Maça girmeden bildirimleri sessize al</string>
+    <string name="dnd_subtitle_needs_access">İsteğe bağlı DND izni vermek için Android Ayarlarını açın</string>
+    <string name="dnd_return_banner">Oyun için açılan Rahatsız Etme (DND) hâlâ aktif. Kapatmak ister misiniz?</string>
+    <string name="dnd_turn_off_action">DND\'yi Kapat</string>
+    <string name="action_launch_game">Oyunu Başlat</string>
+    <string name="action_view_play_store">Play Store\'da Gör</string>
+    <string name="action_refresh_scan">Taramayı Yenile</string>
+    <string name="launch_error_message">Seçilen oyun veya Play Store açılamadı.</string>
+
+    <!-- Cihaz Sağlığı Ekranı -->
+    <string name="health_identity_title">Tam Donanım Kimliği</string>
+    <string name="health_monitor_title">Canlı Termal &amp; Pil Monitörü</string>
+    <string name="health_guide_title">Dürüst Termal &amp; Konfor Rehberi</string>
+    <string name="health_guide_tip_1">Şarjda oynamaktan kaçının — pil ısısı işlemci/GPU kısılmasını hızlandırır.</string>
+    <string name="health_guide_tip_2">Uzun seanslarda kasa ısınıyorsa kalın kılıfı çıkarmak 2–3°C ferahlık sağlar.</string>
+    <string name="health_guide_tip_3" formatted="false">Ekran parlaklığını %100 yerine %65–75 aralığında tutmak pil ve ısıyı korur.</string>
+    <string name="health_guide_tip_4">Sahte \"RAM temizleyici\" uygulamalar yerine ağır arka plan uygulamalarını elle kapatın.</string>
+    <string name="health_shortcuts_title">Resmi Sistem Kısayolları</string>
+    <string name="shortcut_display_settings">Ekran &amp; Yenileme Hızı Ayarları</string>
+    <string name="shortcut_battery_settings">Pil &amp; Performans Ayarları</string>
+
+    <!-- Dürüstlük & Güvenlik Taahhüdü -->
+    <string name="safety_commitment_title" formatted="false">%100 Ban Riski Sıfır Güvencesi</string>
+    <string name="safety_commitment_body">FrameSafe oyun dosyalarına, belleğe veya korumalı klasörlere asla müdahale etmez. Resmi Android donanım/termal sensörlerini okuyarak doğrulanmış oyun içi ayar reçetesi sunar.</string>
+
+    <!-- Ayarlar -->
+    <string name="settings_language">Dil</string>
+    <string name="settings_language_system">Sistem Varsayılanı</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_tr">Türkçe</string>
+    <string name="settings_catalog_title">Profil Kataloğu Veritabanı</string>
+    <string name="settings_catalog_version">Katalog Sürümü</string>
+    <string name="settings_catalog_source">Aktif Kaynak</string>
+    <string name="settings_catalog_last_check">Son Denetim</string>
+    <string name="settings_catalog_never_checked">Henüz denetlenmedi (çevrimdışı hazır)</string>
+    <string name="settings_check_updates">Profil Güncellemelerini Denetle</string>
+    <string name="settings_checking_updates">CDN denetleniyor…</string>
+    <string name="settings_update_up_to_date">Katalog v%1$s zaten güncel.</string>
+    <string name="settings_update_updated">Katalog v%1$s sürümüne güncellendi.</string>
+    <string name="settings_update_failed">Güncelleme denetimi başarısız: %1$s</string>
+    <string name="settings_permissions_title">Şeffaf İzin Listesi</string>
+    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Yalnızca pasif CDN katalog JSON kontrolü.\n• ACCESS_NOTIFICATION_POLICY: İsteğe bağlı kullanıcı onaylı DND anahtarı.\n• Hedefli &lt;queries&gt;: Sadece desteklenen 10 oyunu algılar (QUERY_ALL_PACKAGES, Depolama veya Ekran Üstü izin yok).</string>
+    <string name="settings_feedback_title">Profil Geri Bildirimi (v0.2 Hazırlığı)</string>
+    <string name="settings_feedback_body">Telefonunuz için hatalı bir ayar gördüyseniz veya yeni cihaz/oyun eklenmesini istiyorsanız GitHub üzerinden bildirin.</string>
+    <string name="settings_feedback_action">Ayar Bildir / Cihaz İste</string>
+    <string name="settings_app_version_format">FrameSafe v%1$s · Reklamsız · İzleme Yok</string>
+</resources>

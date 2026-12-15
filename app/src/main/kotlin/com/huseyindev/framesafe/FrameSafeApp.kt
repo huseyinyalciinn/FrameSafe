@@ -1,0 +1,36 @@
+package com.huseyindev.framesafe
+
+import android.app.Application
+import com.huseyindev.framesafe.data.catalog.CatalogRepository
+import com.huseyindev.framesafe.data.catalog.FileCatalogLocalStore
+import com.huseyindev.framesafe.data.catalog.HttpUrlConnectionCatalogClient
+import com.huseyindev.framesafe.data.hardware.AndroidHardwareScanner
+import com.huseyindev.framesafe.data.hardware.HardwareScanner
+import com.huseyindev.framesafe.data.hardware.InstalledGamesChecker
+import com.huseyindev.framesafe.data.prefs.UserPreferencesRepository
+import com.huseyindev.framesafe.data.system.DndController
+import com.huseyindev.framesafe.domain.resolver.ProfileResolver
+
+class AppContainer(app: Application) {
+    val hardwareScanner: HardwareScanner by lazy { AndroidHardwareScanner(app) }
+    val installedGamesChecker: InstalledGamesChecker by lazy { InstalledGamesChecker(app) }
+    val catalogRepository: CatalogRepository by lazy {
+        CatalogRepository(
+            localStore = FileCatalogLocalStore(app),
+            httpClient = HttpUrlConnectionCatalogClient()
+        )
+    }
+    val profileResolver: ProfileResolver by lazy { ProfileResolver() }
+    val userPreferences: UserPreferencesRepository by lazy { UserPreferencesRepository(app) }
+    val dndController: DndController by lazy { DndController(app) }
+}
+
+class FrameSafeApp : Application() {
+    lateinit var container: AppContainer
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        container = AppContainer(this)
+    }
+}

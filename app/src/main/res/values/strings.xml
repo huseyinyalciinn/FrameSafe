@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">FrameSafe</string>
+    <string name="app_tagline">Ban-Free Hardware-Matched Game Settings</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_games">Games</string>
+    <string name="nav_device_health">Device Health</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Comfort Modes -->
+    <string name="mode_cool_battery">Cool &amp; Battery</string>
+    <string name="mode_balanced">Balanced Smooth</string>
+    <string name="mode_max_stable">Max Stable FPS</string>
+    <string name="mode_recommended_badge">Recommended</string>
+    <string name="mode_selector_title">Comfort Mode</string>
+
+    <!-- Hardware & Thermal Labels -->
+    <string name="hw_device">Device</string>
+    <string name="hw_codename">Code Name</string>
+    <string name="hw_soc">Processor (SoC)</string>
+    <string name="hw_soc_source">Detection Source</string>
+    <string name="hw_gpu">Graphics (GPU)</string>
+    <string name="hw_ram">Memory (RAM)</string>
+    <string name="hw_display">Display</string>
+    <string name="hw_supported_hz">Supported Refresh Rates</string>
+    <string name="hw_android">Android Version</string>
+    <string name="hw_tier">Performance Tier</string>
+    <string name="hw_battery">Battery</string>
+    <string name="hw_battery_temp">Battery Temp</string>
+    <string name="hw_thermal_headroom">Thermal Headroom</string>
+    <string name="hw_ram_format">%1$.1f GB free / %2$.1f GB total</string>
+    <string name="hw_ram_compact_format">%1$.1f GB RAM</string>
+    <string name="hw_display_format">%1$d Hz (%2$dx%3$d)</string>
+    <string name="hw_temp_format">%1$.1f°C</string>
+    <string name="hw_battery_charging">%1$d%% · Charging</string>
+    <string name="hw_battery_discharging">%1$d%% · On Battery</string>
+    <string name="hw_unknown">Unknown</string>
+
+    <!-- Thermal States -->
+    <string name="thermal_none">Cool / Normal</string>
+    <string name="thermal_light">Slightly Warm</string>
+    <string name="thermal_moderate">Warm — Throttle Risk</string>
+    <string name="thermal_severe">Hot — Let Device Cool</string>
+    <string name="thermal_critical">Critical Heat</string>
+    <string name="thermal_unsupported">Not Reported (API &lt; 29)</string>
+
+    <!-- Tier Labels -->
+    <string name="tier_s">Tier S · Flagship</string>
+    <string name="tier_a">Tier A · Upper-Mid / Flagship</string>
+    <string name="tier_b">Tier B · Mid-Range</string>
+    <string name="tier_c">Tier C · Entry-Mid</string>
+    <string name="tier_d">Tier D · Entry / Budget</string>
+
+    <!-- Games Screen -->
+    <string name="section_installed_games">Installed Games</string>
+    <string name="section_catalog_games">Supported Catalog</string>
+    <string name="empty_installed_games">None of the 10 supported games are currently installed. You can still inspect any game recipe below.</string>
+    <string name="badge_ready_to_tune">Ready to Tune</string>
+    <string name="badge_not_installed">Not Installed</string>
+    <string name="target_fps_format">%1$d FPS</string>
+    <string name="catalog_footer_format">Catalog v%1$s · %2$s</string>
+    <string name="catalog_source_bundled">Offline Bundled</string>
+    <string name="catalog_source_cdn">CDN Cached</string>
+
+    <!-- Game Profile Screen -->
+    <string name="profile_back">Back</string>
+    <string name="profile_recipe_title">In-Game Settings Recipe</string>
+    <string name="profile_checklist_progress" tools:ignore="PluralsCandidate">%1$d / %2$d applied</string>
+    <string name="profile_checklist_reset">Reset</string>
+    <string name="profile_tips_title">Comfort Tips</string>
+    <string name="profile_adjustments_title">Device Adjustments</string>
+    <string name="preflight_title">Pre-Flight Check</string>
+    <string name="preflight_all_clear">Thermals, battery, and memory look good for a smooth session.</string>
+    <string name="preflight_charging_warning">Playing while charging increases heat and thermal throttling.</string>
+    <string name="preflight_heat_warning">Device is currently warm (%1$.1f°C). Consider Cool &amp; Battery mode or resting 5 mins.</string>
+    <string name="preflight_low_ram_warning">Limited memory detected. Close heavy background apps before launching.</string>
+    <string name="preflight_brightness_tip" formatted="false">Recommended brightness: 65–75% to limit screen heat.</string>
+    <string name="action_toggle_dnd">Do Not Disturb (DND)</string>
+    <string name="dnd_subtitle_active">Notifications muted for gameplay</string>
+    <string name="dnd_subtitle_ready">Mute notifications before entering a match</string>
+    <string name="dnd_subtitle_needs_access">Tap to grant optional DND access in Android Settings</string>
+    <string name="dnd_return_banner">FrameSafe enabled DND for your session. Turn it off now?</string>
+    <string name="dnd_turn_off_action">Turn Off DND</string>
+    <string name="action_launch_game">Launch Game</string>
+    <string name="action_view_play_store">View on Play Store</string>
+    <string name="action_refresh_scan">Refresh Scan</string>
+    <string name="launch_error_message">Could not open the selected app or Play Store.</string>
+
+    <!-- Device Health Screen -->
+    <string name="health_identity_title">Hardware Identity</string>
+    <string name="health_monitor_title">Live Thermal &amp; Battery Monitor</string>
+    <string name="health_guide_title">Honest Thermal &amp; Comfort Guide</string>
+    <string name="health_guide_tip_1">Avoid charging while gaming — battery heat accelerates CPU/GPU throttling.</string>
+    <string name="health_guide_tip_2">Remove thick protective cases during long sessions if the chassis feels warm.</string>
+    <string name="health_guide_tip_3" formatted="false">Keep screen brightness around 65–75% instead of 100% to save power and reduce heat.</string>
+    <string name="health_guide_tip_4">Close heavy background apps manually rather than trusting fake \"RAM booster\" apps.</string>
+    <string name="health_shortcuts_title">Official System Shortcuts</string>
+    <string name="shortcut_display_settings">Display &amp; Refresh Rate Settings</string>
+    <string name="shortcut_battery_settings">Battery &amp; Performance Settings</string>
+
+    <!-- Honesty & Safety Banner -->
+    <string name="safety_commitment_title" formatted="false">100% Ban-Free Guarantee</string>
+    <string name="safety_commitment_body">FrameSafe never modifies game files, memory, or protected directories. It reads official Android hardware/thermal sensors to recommend verified in-game settings.</string>
+
+    <!-- Settings -->
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">System Default</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_tr">Türkçe</string>
+    <string name="settings_catalog_title">Profile Catalog Database</string>
+    <string name="settings_catalog_version">Catalog Version</string>
+    <string name="settings_catalog_source">Active Source</string>
+    <string name="settings_catalog_last_check">Last Checked</string>
+    <string name="settings_catalog_never_checked">Not checked yet (offline-first)</string>
+    <string name="settings_check_updates">Check for Profile Updates</string>
+    <string name="settings_checking_updates">Checking CDN…</string>
+    <string name="settings_update_up_to_date">Catalog v%1$s is already up to date.</string>
+    <string name="settings_update_updated">Updated to catalog v%1$s.</string>
+    <string name="settings_update_failed">Update check failed: %1$s</string>
+    <string name="settings_permissions_title">Transparent Permissions</string>
+    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Passive CDN catalog JSON checks only.\n• ACCESS_NOTIFICATION_POLICY: Optional user-initiated DND toggle.\n• Targeted &lt;queries&gt;: Detects only the 10 supported games (no QUERY_ALL_PACKAGES, no Storage, no Overlay).</string>
+    <string name="settings_feedback_title">Profile Feedback (v0.2 Prep)</string>
+    <string name="settings_feedback_body">Spotted an inaccurate setting for your phone or want a new game added? Send a report on GitHub.</string>
+    <string name="settings_feedback_action">Report Setting / Request Device</string>
+    <string name="settings_app_version_format">FrameSafe v%1$s · No Ads · No Tracking</string>
+</resources>
