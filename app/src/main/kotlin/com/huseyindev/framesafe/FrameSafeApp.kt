@@ -9,6 +9,8 @@ import com.huseyindev.framesafe.data.hardware.HardwareScanner
 import com.huseyindev.framesafe.data.hardware.InstalledGamesChecker
 import com.huseyindev.framesafe.data.prefs.UserPreferencesRepository
 import com.huseyindev.framesafe.data.system.DndController
+import com.huseyindev.framesafe.data.voting.CommunityVoteRepository
+import com.huseyindev.framesafe.data.voting.HttpUrlConnectionVoteApiClient
 import com.huseyindev.framesafe.domain.resolver.ProfileResolver
 
 class AppContainer(app: Application) {
@@ -23,6 +25,12 @@ class AppContainer(app: Application) {
     val profileResolver: ProfileResolver by lazy { ProfileResolver() }
     val userPreferences: UserPreferencesRepository by lazy { UserPreferencesRepository(app) }
     val dndController: DndController by lazy { DndController(app) }
+    val communityVoteRepository: CommunityVoteRepository by lazy {
+        CommunityVoteRepository(
+            apiClient = HttpUrlConnectionVoteApiClient(),
+            localStore = userPreferences
+        )
+    }
 }
 
 class FrameSafeApp : Application() {

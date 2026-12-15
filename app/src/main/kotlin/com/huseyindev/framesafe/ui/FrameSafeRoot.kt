@@ -100,9 +100,11 @@ fun FrameSafeRoot(
                 checkedRecipeEntries = state.preferences.checkedRecipeEntries,
                 dndStatus = state.dndStatus,
                 dndEnabledByFrameSafe = state.preferences.dndEnabledByFrameSafe,
+                communityVote = state.communityVote,
                 onBack = { viewModel.closeGame() },
                 onRefreshPreFlight = { viewModel.refreshHardwareAndStatus() },
                 onSelectMode = { mode -> viewModel.selectComfortMode(mode) },
+                onVoteProfile = { choice -> viewModel.submitProfileVote(choice) },
                 onToggleChecklistItem = { profileId, key ->
                     viewModel.toggleChecklistItem(profileId, key)
                 },

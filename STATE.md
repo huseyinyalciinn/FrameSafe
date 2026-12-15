@@ -1,9 +1,9 @@
 # Durum Defteri — MobileGameOptimizer (STATE)
 
-> Son güncelleme: 2026-12-15 17:45 (Europe/Istanbul)
+> Son güncelleme: 2026-12-15 18:10 (Europe/Istanbul)
 
 ## Mevcut Aşama
-- **Durum:** MVP (`v0.1.0`) Gerçek Android Cihaz Smoke Testi (Samsung Galaxy S10+ / Android 12), 45/45 Birim Testi, Sıfır Uyarı Lint & GitHub CI Yayını Tamamlandı! (Sırada: P2 `v0.2.0` Topluluk Geri Bildirimi & Release AAB Hazırlığı)
+- **Durum:** **P2 (`v0.2.0`) Canlı Topluluk Profil Oylaması (Cloudflare Workers + D1 + Edge Cache) & İmzalı Release AAB (R8 Full Mode, `2.76 MB`) Tamamlandı!** (Sırada: P2 Lansman & Play Store Mağaza Hazırlığı)
 - **Çalışma Adı:** **FrameSafe** *(Alternatif: PlayFit)*
 - **Paket Kimliği:** `com.huseyindev.framesafe`
 - **GitHub Deposu:** `https://github.com/huseyinyalciinn/FrameSafe`
@@ -24,3 +24,8 @@
    - **Düzeltilen Cihaz Bulguları:** `Exynos 9820`/`990` (`TIER_B`) eklendi, `samsung SM-G975F` → `Samsung SM-G975F` ve `7 GB RAM` → `7.2 GB RAM` düzeltildi, `EglGpuProbe` `eglTerminate` koruması, `LocalConfiguration` eşitlemesi ve gerçek GitHub Issues linki işlendi.
    - **Doğrulanan Derleme & Lint:** `testDebugUnitTest assembleDebug lintDebug` → **45/45 birim testi geçti, 0 lint hatası/uyarısı (`No issues found.`)**.
    - **Git & CI:** `v0.1.0` temiz commit ile `https://github.com/huseyinyalciinn/FrameSafe` reposuna gönderildi ve GitHub Actions (`android-ci.yml`) aktif edildi.
+8. **P2 (`v0.2.0`) Topluluk Oylaması & İmzalı Release AAB (`2026-12-15`):**
+   - **Canlı Backend (Cloudflare Workers + D1):** `framesafe_votes_db` (`d6f8f2e6-4e87-4525-be20-bbf18ac6c40b`) ve `framesafe-api` Worker (`https://framesafe-api.huseyinyalciinn.workers.dev`) yayında (`GET /health`, `GET /v1/catalog/manifest.json`, `GET/POST /v1/votes`; D1 2-satırlık `vote_tallies` primary-key sorgusu + Workers Cache + saatlik IP-hash hız sınırı + observability log & trace açık; kaynak: `backend/framesafe-worker/`).
+   - **Android `v0.2.0` Topluluk Oylaması (`0 KB` Ek SDK):** `CommunityVoteModels.kt`, `CommunityVoteRepository.kt` (`HttpURLConnection` + `DataStore` çevrimdışı kuyruk + iyimser güncelleme), `GameProfileScreen.kt` içinde `CommunityFeedbackCard` (`Bende Stabil / Isındı`, `n < 3` iken sahte yüzde göstermeme, `≥ %40` ısınmada topluluk uyarısı) ve 3 yeni JVM test dosyası eklendi (**55/55 birim testi** geçti).
+   - **İmzalı Release AAB & R8 Full Mode:** `versionCode = 2`, `versionName = "0.2.0"`, Git-dışı PKCS12 RSA 4096-bit `upload-keystore.jks` + `keystore.properties` (ve CI env-var desteği), sertleştirilmiş `proguard-rules.pro`, `docs/RELEASE_SIGNING.md` ve güncellenmiş `.github/workflows/android-ci.yml`.
+   - **Doğrulanan Release Çıktıları:** `app-release.aab` (**`2.76 MB`**, `jarsigner -verify` → `jar verified.`), `app-release.apk` (**`1.16 MB`**, `apksigner` & `aapt2` doğrulandı), `mapping.txt` (`22.39 MB`), `bundletool build-apks` (`3.29 MB`), `lintRelease` (**0 hata, 0 uyarı**).

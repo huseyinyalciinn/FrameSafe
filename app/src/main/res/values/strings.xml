@@ -87,6 +87,20 @@
     <string name="action_refresh_scan">Refresh Scan</string>
     <string name="launch_error_message">Could not open the selected app or Play Store.</string>
 
+    <!-- Community Profile Voting (v0.2.0) -->
+    <string name="community_vote_title">Community Experience</string>
+    <string name="community_vote_loading">Loading community reports…</string>
+    <string name="community_vote_empty">No reports for this chip or tier yet. Play a match and be the first to rate.</string>
+    <string name="community_vote_early_soc" tools:ignore="PluralsCandidate">Early %3$s reports: %1$d Stable · %2$d Heated</string>
+    <string name="community_vote_early_tier" tools:ignore="PluralsCandidate">Early %3$s reports: %1$d Stable · %2$d Heated</string>
+    <string name="community_vote_percent_soc">%1$d%% Runs Smooth · %2$d %3$s players</string>
+    <string name="community_vote_percent_tier">%1$d%% Runs Smooth · %2$d %3$s players</string>
+    <string name="community_vote_btn_stable">Runs Smooth</string>
+    <string name="community_vote_btn_heated">Ran Hot</string>
+    <string name="community_vote_thermal_advisory">Community Advisory: Many players reported heating in this mode. Consider switching to Cool &amp; Battery for long sessions.</string>
+    <string name="community_vote_queued_offline">Saved offline — your vote will sync automatically when connected.</string>
+    <string name="community_vote_privacy_note">Anonymous · No account · Zero personal data collected</string>
+
     <!-- Device Health Screen -->
     <string name="health_identity_title">Hardware Identity</string>
     <string name="health_monitor_title">Live Thermal &amp; Battery Monitor</string>
@@ -119,8 +133,8 @@
     <string name="settings_update_updated">Updated to catalog v%1$s.</string>
     <string name="settings_update_failed">Update check failed: %1$s</string>
     <string name="settings_permissions_title">Transparent Permissions</string>
-    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Passive CDN catalog JSON checks only.\n• ACCESS_NOTIFICATION_POLICY: Optional user-initiated DND toggle.\n• Targeted &lt;queries&gt;: Detects only the 10 supported games (no QUERY_ALL_PACKAGES, no Storage, no Overlay).</string>
-    <string name="settings_feedback_title">Profile Feedback (v0.2 Prep)</string>
+    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Passive CDN catalog checks and anonymous community profile voting.\n• ACCESS_NOTIFICATION_POLICY: Optional user-initiated DND toggle.\n• Targeted &lt;queries&gt;: Detects only the 10 supported games (no QUERY_ALL_PACKAGES, no Storage, no Overlay).</string>
+    <string name="settings_feedback_title">Profile &amp; Device Requests</string>
     <string name="settings_feedback_body">Spotted an inaccurate setting for your phone or want a new game added? Send a report on GitHub.</string>
     <string name="settings_feedback_action">Report Setting / Request Device</string>
     <string name="settings_app_version_format">FrameSafe v%1$s · No Ads · No Tracking</string>

@@ -1,4 +1,4 @@
-name: Android CI (Unit Tests & Debug APK)
+name: Android CI (Tests, Lint & Release AAB)
 
 on:
   push:
@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   build-and-test:
-    name: Test, Lint & Assemble Debug APK
+    name: Test, Lint, Debug APK & Release AAB
     runs-on: ubuntu-latest
 
     steps:
@@ -35,15 +35,24 @@ jobs:
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run JVM Unit Tests (testDebugUnitTest)
-        run: ./gradlew testDebugUnitTest --stacktrace
+      - name: Decode optional Release Upload Keystore
+        if: ${{ secrets.FRAMESAFE_KEYSTORE_BASE64 != '' }}
+        run: |
+          echo "${{ secrets.FRAMESAFE_KEYSTORE_BASE64 }}" | base64 --decode > upload-keystore.jks
 
-      - name: Build Debug APK (assembleDebug)
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Run JVM Unit Tests (Debug & Release)
+        run: ./gradlew testDebugUnitTest testReleaseUnitTest --stacktrace
 
-      - name: Run Android Lint (lintDebug)
-        id: lint
-        run: ./gradlew lintDebug --stacktrace
+      - name: Run Android Lint (Debug & Release)
+        run: ./gradlew lintDebug lintRelease --stacktrace
+
+      - name: Build Debug APK & Release AAB (R8 Full Mode)
+        env:
+          FRAMESAFE_STORE_FILE: ${{ secrets.FRAMESAFE_KEYSTORE_BASE64 != '' && 'upload-keystore.jks' || '' }}
+          FRAMESAFE_STORE_PASSWORD: ${{ secrets.FRAMESAFE_STORE_PASSWORD }}
+          FRAMESAFE_KEY_ALIAS: ${{ secrets.FRAMESAFE_KEY_ALIAS }}
+          FRAMESAFE_KEY_PASSWORD: ${{ secrets.FRAMESAFE_KEY_PASSWORD }}
+        run: ./gradlew assembleDebug bundleRelease --stacktrace
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
@@ -53,14 +62,24 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Upload Release AAB & R8 Mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: framesafe-release-aab-and-mapping
+          path: |
+            app/build/outputs/bundle/release/*.aab
+            app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload Unit Test & Lint Reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: android-ci-reports
           path: |
-            app/build/reports/tests/testDebugUnitTest/
-            app/build/reports/lint-results-debug.html
-            app/build/reports/lint-results-debug.xml
+            app/build/reports/tests/
+            app/build/reports/lint-results-*.html
+            app/build/reports/lint-results-*.xml
           if-no-files-found: ignore
           retention-days: 7

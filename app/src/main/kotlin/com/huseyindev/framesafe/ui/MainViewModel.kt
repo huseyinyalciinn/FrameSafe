@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.huseyindev.framesafe.AppContainer
+import com.huseyindev.framesafe.BuildConfig
 import com.huseyindev.framesafe.data.catalog.CatalogRepository
 import com.huseyindev.framesafe.data.catalog.CatalogSource
 import com.huseyindev.framesafe.data.catalog.CatalogUpdateResult
@@ -17,6 +18,11 @@ import com.huseyindev.framesafe.data.prefs.UserPreferencesRepository
 import com.huseyindev.framesafe.data.prefs.UserPreferencesSnapshot
 import com.huseyindev.framesafe.data.system.DndController
 import com.huseyindev.framesafe.data.system.DndStatus
+import com.huseyindev.framesafe.data.voting.CommunityVoteRepository
+import com.huseyindev.framesafe.data.voting.DeviceVoteBucketer
+import com.huseyindev.framesafe.data.voting.VoteChoice
+import com.huseyindev.framesafe.data.voting.VoteSubmitOutcome
+import com.huseyindev.framesafe.data.voting.VoteSummaryDto
 import com.huseyindev.framesafe.domain.resolver.DeviceClassification
 import com.huseyindev.framesafe.domain.resolver.ProfileResolver
 import com.huseyindev.framesafe.domain.resolver.ResolvedGameProfile
@@ -44,6 +50,14 @@ sealed interface CatalogUpdateUiState {
     data class Failed(val reason: String) : CatalogUpdateUiState
 }
 
+data class CommunityVoteUiState(
+    val isLoadingSummary: Boolean = false,
+    val isSubmitting: Boolean = false,
+    val summary: VoteSummaryDto? = null,
+    val userVote: VoteChoice? = null,
+    val isQueuedOffline: Boolean = false
+)
+
 data class FrameSafeUiState(
     val isLoading: Boolean = true,
     val hardwareScan: HardwareScanResult? = null,
@@ -57,6 +71,7 @@ data class FrameSafeUiState(
     val preferences: UserPreferencesSnapshot = UserPreferencesSnapshot(),
     val dndStatus: DndStatus = DndStatus(),
     val updateState: CatalogUpdateUiState = CatalogUpdateUiState.Idle,
+    val communityVote: CommunityVoteUiState = CommunityVoteUiState(),
     val errorMessage: String? = null
 ) {
     val resolvedSelectedGame: ResolvedGameProfile?
@@ -74,7 +89,8 @@ class MainViewModel(
     private val catalogRepository: CatalogRepository,
     private val profileResolver: ProfileResolver,
     private val userPreferences: UserPreferencesRepository,
-    private val dndController: DndController
+    private val dndController: DndController,
+    private val communityVoteRepository: CommunityVoteRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FrameSafeUiState())
@@ -120,8 +136,13 @@ class MainViewModel(
                     )
                 }
 
-                // Silent 24h-throttled CDN catalog check in background
+                // Silent 24h-throttled CDN catalog check & pending offline vote flush in background
                 checkForCatalogUpdates(force = false)
+                launch {
+                    runCatching {
+                        communityVoteRepository.flushPendingVotes(BuildConfig.VERSION_NAME)
+                    }
+                }
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
@@ -177,17 +198,127 @@ class MainViewModel(
             it.copy(
                 selectedGameId = gameId,
                 selectedMode = defaultMode,
-                dndStatus = dndController.readStatus()
+                dndStatus = dndController.readStatus(),
+                communityVote = CommunityVoteUiState(isLoadingSummary = true)
+            )
+        }
+        loadCommunityVotesForSelectedProfile()
+    }
+
+    fun closeGame() {
+        _uiState.update {
+            it.copy(
+                selectedGameId = null,
+                communityVote = CommunityVoteUiState()
             )
         }
     }
 
-    fun closeGame() {
-        _uiState.update { it.copy(selectedGameId = null) }
+    fun selectComfortMode(mode: ComfortMode) {
+        _uiState.update {
+            it.copy(
+                selectedMode = mode,
+                communityVote = CommunityVoteUiState(isLoadingSummary = true)
+            )
+        }
+        loadCommunityVotesForSelectedProfile()
     }
 
-    fun selectComfortMode(mode: ComfortMode) {
-        _uiState.update { it.copy(selectedMode = mode) }
+    fun submitProfileVote(choice: VoteChoice) {
+        val state = _uiState.value
+        val resolved = state.resolvedSelectedGame ?: return
+        val hardware = state.hardwareScan ?: return
+        if (state.communityVote.isSubmitting) return
+
+        val profileId = resolved.profile.profileId
+        val socKey = DeviceVoteBucketer.resolveSocKey(hardware, resolved.classification)
+        val tier = resolved.classification.effectiveTier
+
+        _uiState.update {
+            it.copy(
+                communityVote = it.communityVote.copy(
+                    isSubmitting = true,
+                    userVote = choice
+                )
+            )
+        }
+
+        viewModelScope.launch {
+            val outcome = communityVoteRepository.castVote(
+                profileId = profileId,
+                socKey = socKey,
+                tier = tier,
+                vote = choice,
+                appVersion = BuildConfig.VERSION_NAME
+            )
+            // Only apply if user is still viewing the same profile
+            val currentResolved = _uiState.value.resolvedSelectedGame
+            if (currentResolved?.profile?.profileId == profileId) {
+                _uiState.update { current ->
+                    when (outcome) {
+                        is VoteSubmitOutcome.Synced -> current.copy(
+                            communityVote = CommunityVoteUiState(
+                                isLoadingSummary = false,
+                                isSubmitting = false,
+                                summary = outcome.summary,
+                                userVote = outcome.selectedVote,
+                                isQueuedOffline = false
+                            )
+                        )
+                        is VoteSubmitOutcome.QueuedOffline -> current.copy(
+                            communityVote = CommunityVoteUiState(
+                                isLoadingSummary = false,
+                                isSubmitting = false,
+                                summary = outcome.optimisticSummary,
+                                userVote = outcome.selectedVote,
+                                isQueuedOffline = true
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun loadCommunityVotesForSelectedProfile() {
+        val state = _uiState.value
+        val resolved = state.resolvedSelectedGame ?: return
+        val hardware = state.hardwareScan ?: return
+
+        val profileId = resolved.profile.profileId
+        val socKey = DeviceVoteBucketer.resolveSocKey(hardware, resolved.classification)
+        val tier = resolved.classification.effectiveTier
+        val entryKey = DeviceVoteBucketer.voteEntryKey(profileId, socKey)
+        val savedChoice = state.preferences.recordedVotes[entryKey]
+
+        _uiState.update {
+            it.copy(
+                communityVote = CommunityVoteUiState(
+                    isLoadingSummary = true,
+                    userVote = savedChoice
+                )
+            )
+        }
+
+        viewModelScope.launch {
+            runCatching { communityVoteRepository.flushPendingVotes(BuildConfig.VERSION_NAME) }
+            val summary = communityVoteRepository.loadSummary(profileId, socKey, tier)
+            val currentResolved = _uiState.value.resolvedSelectedGame
+            if (currentResolved?.profile?.profileId == profileId) {
+                val latestChoice = _uiState.value.preferences.recordedVotes[entryKey] ?: savedChoice
+                _uiState.update {
+                    it.copy(
+                        communityVote = CommunityVoteUiState(
+                            isLoadingSummary = false,
+                            isSubmitting = false,
+                            summary = summary,
+                            userVote = latestChoice,
+                            isQueuedOffline = false
+                        )
+                    )
+                }
+            }
+        }
     }
 
     fun toggleChecklistItem(profileId: String, settingKey: String) {
@@ -353,7 +484,8 @@ class MainViewModel(
                         catalogRepository = container.catalogRepository,
                         profileResolver = container.profileResolver,
                         userPreferences = container.userPreferences,
-                        dndController = container.dndController
+                        dndController = container.dndController,
+                        communityVoteRepository = container.communityVoteRepository
                     ) as T
                 }
             }

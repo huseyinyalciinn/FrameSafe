@@ -9,8 +9,17 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.huseyindev.framesafe.data.voting.CommunityVoteLocalStore
+import com.huseyindev.framesafe.data.voting.PendingVoteEntry
+import com.huseyindev.framesafe.data.voting.VoteChoice
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
+import java.util.UUID
 
 enum class AppLanguage(val code: String?) {
     SYSTEM(null),
@@ -30,7 +39,8 @@ data class UserPreferencesSnapshot(
     val language: AppLanguage = AppLanguage.SYSTEM,
     val lastCatalogCheckEpochMs: Long = 0L,
     val checkedRecipeEntries: Set<String> = emptySet(),
-    val dndEnabledByFrameSafe: Boolean = false
+    val dndEnabledByFrameSafe: Boolean = false,
+    val recordedVotes: Map<String, VoteChoice> = emptyMap()
 )
 
 object RecipeChecklistCodec {
@@ -73,13 +83,21 @@ private val Context.frameSafeDataStore: DataStore<Preferences> by preferencesDat
     name = "framesafe_prefs"
 )
 
-class UserPreferencesRepository(private val context: Context) {
+class UserPreferencesRepository(private val context: Context) : CommunityVoteLocalStore {
+
+    private val voteJson = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
 
     private object Keys {
         val LANGUAGE = stringPreferencesKey("app_language")
         val LAST_CATALOG_CHECK_MS = longPreferencesKey("last_catalog_check_ms")
         val CHECKED_RECIPE_ENTRIES = stringSetPreferencesKey("checked_recipe_entries")
         val DND_ENABLED_BY_APP = booleanPreferencesKey("dnd_enabled_by_app")
+        val LOCAL_VOTE_SALT = stringPreferencesKey("local_vote_salt")
+        val RECORDED_VOTES_JSON = stringPreferencesKey("recorded_votes_json")
+        val PENDING_VOTES_JSON = stringPreferencesKey("pending_votes_json")
     }
 
     val preferencesFlow: Flow<UserPreferencesSnapshot> = context.frameSafeDataStore.data.map { prefs ->
@@ -87,7 +105,8 @@ class UserPreferencesRepository(private val context: Context) {
             language = AppLanguage.fromStored(prefs[Keys.LANGUAGE]),
             lastCatalogCheckEpochMs = prefs[Keys.LAST_CATALOG_CHECK_MS] ?: 0L,
             checkedRecipeEntries = prefs[Keys.CHECKED_RECIPE_ENTRIES] ?: emptySet(),
-            dndEnabledByFrameSafe = prefs[Keys.DND_ENABLED_BY_APP] ?: false
+            dndEnabledByFrameSafe = prefs[Keys.DND_ENABLED_BY_APP] ?: false,
+            recordedVotes = decodeRecordedVotes(prefs[Keys.RECORDED_VOTES_JSON])
         )
     }
 
@@ -128,5 +147,64 @@ class UserPreferencesRepository(private val context: Context) {
         context.frameSafeDataStore.edit { prefs ->
             prefs[Keys.DND_ENABLED_BY_APP] = enabled
         }
+    }
+
+    override suspend fun getOrCreateVoterSalt(): String {
+        val existing = context.frameSafeDataStore.data.first()[Keys.LOCAL_VOTE_SALT]
+        if (!existing.isNullOrBlank()) return existing
+        val generated = UUID.randomUUID().toString()
+        context.frameSafeDataStore.edit { prefs ->
+            if (prefs[Keys.LOCAL_VOTE_SALT].isNullOrBlank()) {
+                prefs[Keys.LOCAL_VOTE_SALT] = generated
+            }
+        }
+        return context.frameSafeDataStore.data.first()[Keys.LOCAL_VOTE_SALT] ?: generated
+    }
+
+    override suspend fun getRecordedVotes(): Map<String, VoteChoice> {
+        val raw = context.frameSafeDataStore.data.first()[Keys.RECORDED_VOTES_JSON]
+        return decodeRecordedVotes(raw)
+    }
+
+    override suspend fun saveRecordedVote(entryKey: String, choice: VoteChoice) {
+        context.frameSafeDataStore.edit { prefs ->
+            val updated = decodeRecordedVotes(prefs[Keys.RECORDED_VOTES_JSON]).toMutableMap()
+            updated[entryKey] = choice
+            prefs[Keys.RECORDED_VOTES_JSON] = voteJson.encodeToString(
+                MapSerializer(String.serializer(), VoteChoice.serializer()),
+                updated
+            )
+        }
+    }
+
+    override suspend fun getPendingVotes(): List<PendingVoteEntry> {
+        val raw = context.frameSafeDataStore.data.first()[Keys.PENDING_VOTES_JSON]
+        if (raw.isNullOrBlank()) return emptyList()
+        return runCatching {
+            voteJson.decodeFromString(ListSerializer(PendingVoteEntry.serializer()), raw)
+        }.getOrDefault(emptyList())
+    }
+
+    override suspend fun savePendingVotes(entries: List<PendingVoteEntry>) {
+        context.frameSafeDataStore.edit { prefs ->
+            if (entries.isEmpty()) {
+                prefs.remove(Keys.PENDING_VOTES_JSON)
+            } else {
+                prefs[Keys.PENDING_VOTES_JSON] = voteJson.encodeToString(
+                    ListSerializer(PendingVoteEntry.serializer()),
+                    entries
+                )
+            }
+        }
+    }
+
+    private fun decodeRecordedVotes(raw: String?): Map<String, VoteChoice> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            voteJson.decodeFromString(
+                MapSerializer(String.serializer(), VoteChoice.serializer()),
+                raw
+            )
+        }.getOrDefault(emptyMap())
     }
 }

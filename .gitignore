@@ -6,6 +6,7 @@ captures/
 .externalNativeBuild/
 .cxx/
 *.apk
+*.apks
 *.ap_
 *.aab
 *.dex
@@ -15,6 +16,7 @@ captures/
 local.properties
 *.jks
 *.keystore
+*.p12
 keystore.properties
 
 # IDE & OS metadata

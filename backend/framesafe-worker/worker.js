@@ -1,0 +1,344 @@
+/**
+ * FrameSafe Community Profile Voting & Catalog Manifest API (Cloudflare Worker + D1)
+ *
+ * Endpoints:
+ *   GET  /health
+ *   GET  /v1/catalog/manifest.json
+ *   GET  /v1/votes?profileId=...&socKey=...&tier=...
+ *   POST /v1/votes
+ *
+ * Privacy-by-design: zero user accounts, zero AD_ID/ANDROID_ID, zero raw IP persistence.
+ */
+
+const VALID_PROFILE_ID = /^[a-z0-9_]{3,64}$/;
+const VALID_SOC_KEY = /^[a-z0-9_-]{2,48}$/;
+const VALID_VOTER_HASH = /^[0-9a-f]{64}$/;
+const VALID_TIERS = new Set(["TIER_S", "TIER_A", "TIER_B", "TIER_C", "TIER_D"]);
+const VALID_VOTES = new Set(["STABLE", "HEATED"]);
+
+const MAX_BODY_BYTES = 2048;
+const MAX_WRITES_PER_HOUR = 30;
+
+const CATALOG_MANIFEST = {
+  schemaVersion: 1,
+  catalogVersion: "2026.12.15.1",
+  profilesUrl:
+    "https://raw.githubusercontent.com/huseyinyalciinn/FrameSafe/master/app/src/main/assets/profiles_v1.json",
+  sha256: "0548deb22a5ef34fdbc16f1748ef53b211980643a993b5aa6a2690a55bb3c946",
+};
+
+function jsonResponse(body, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+      ...extraHeaders,
+    },
+  });
+}
+
+async function sha256Hex(input) {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function readBoundedJson(request, maxBytes) {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength !== null) {
+    const parsedLen = Number(contentLength);
+    if (!Number.isFinite(parsedLen) || parsedLen < 0 || parsedLen > maxBytes) {
+      return { error: "Payload too large", status: 413 };
+    }
+  }
+  const reader = request.body?.getReader();
+  if (!reader) {
+    return { error: "Empty request body", status: 400 };
+  }
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return { error: "Payload too large", status: 413 };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { error: "Failed to read request body", status: 400 };
+  }
+
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(merged);
+    return { data: JSON.parse(text) };
+  } catch {
+    return { error: "Invalid JSON payload", status: 400 };
+  }
+}
+
+function buildVoteCacheKey(origin, profileId, socKey, tier) {
+  const url = new URL("/v1/votes", origin);
+  url.searchParams.set("profileId", profileId);
+  url.searchParams.set("socKey", socKey);
+  url.searchParams.set("tier", tier);
+  return new Request(url.toString(), { method: "GET" });
+}
+
+async function fetchTallies(db, profileId, socKey, tier) {
+  const socBucket = `soc:${socKey}`;
+  const tierBucket = `tier:${tier}`;
+  const { results } = await db
+    .prepare(
+      "SELECT bucket_key, stable_count, heated_count FROM vote_tallies WHERE profile_id = ?1 AND bucket_key IN (?2, ?3)"
+    )
+    .bind(profileId, socBucket, tierBucket)
+    .all();
+
+  let socStable = 0;
+  let socHeated = 0;
+  let tierStable = 0;
+  let tierHeated = 0;
+
+  for (const row of results || []) {
+    if (row.bucket_key === socBucket) {
+      socStable = Number(row.stable_count) || 0;
+      socHeated = Number(row.heated_count) || 0;
+    } else if (row.bucket_key === tierBucket) {
+      tierStable = Number(row.stable_count) || 0;
+      tierHeated = Number(row.heated_count) || 0;
+    }
+  }
+
+  return {
+    profileId,
+    socKey,
+    tier,
+    socStable,
+    socHeated,
+    tierStable,
+    tierHeated,
+  };
+}
+
+async function handleGetVotes(request, url, env, ctx) {
+  const profileId = (url.searchParams.get("profileId") || "").trim();
+  const socKey = (url.searchParams.get("socKey") || "").trim();
+  const tier = (url.searchParams.get("tier") || "").trim();
+
+  if (
+    !VALID_PROFILE_ID.test(profileId) ||
+    !VALID_SOC_KEY.test(socKey) ||
+    !VALID_TIERS.has(tier)
+  ) {
+    return jsonResponse({ error: "Invalid profileId, socKey, or tier" }, 400);
+  }
+
+  const cache = caches.default;
+  const cacheKey = buildVoteCacheKey(url.origin, profileId, socKey, tier);
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
+  const summary = await fetchTallies(env.DB, profileId, socKey, tier);
+  const response = jsonResponse(summary, 200, {
+    "Cache-Control": "public, max-age=30, s-maxage=120",
+  });
+  ctx.waitUntil(cache.put(cacheKey, response.clone()));
+  return response;
+}
+
+async function handlePostVotes(request, url, env, ctx) {
+  const parsed = await readBoundedJson(request, MAX_BODY_BYTES);
+  if (parsed.error) {
+    return jsonResponse({ error: parsed.error }, parsed.status);
+  }
+
+  const body = parsed.data;
+  if (!body || typeof body !== "object") {
+    return jsonResponse({ error: "Expected JSON object" }, 400);
+  }
+
+  const profileId = typeof body.profileId === "string" ? body.profileId.trim() : "";
+  const socKey = typeof body.socKey === "string" ? body.socKey.trim() : "";
+  const tier = typeof body.tier === "string" ? body.tier.trim() : "";
+  const vote = typeof body.vote === "string" ? body.vote.trim() : "";
+  const voterHash = typeof body.voterHash === "string" ? body.voterHash.trim() : "";
+  const appVersion =
+    typeof body.appVersion === "string"
+      ? body.appVersion.trim().slice(0, 24) || "0.2.0"
+      : "0.2.0";
+
+  if (
+    !VALID_PROFILE_ID.test(profileId) ||
+    !VALID_SOC_KEY.test(socKey) ||
+    !VALID_TIERS.has(tier) ||
+    !VALID_VOTES.has(vote) ||
+    !VALID_VOTER_HASH.test(voterHash)
+  ) {
+    return jsonResponse({ error: "Invalid vote payload fields" }, 400);
+  }
+
+  const nowMs = Date.now();
+  const windowHour = Math.floor(nowMs / 3600000);
+  const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+  const ipBucket = await sha256Hex(`${clientIp}:${windowHour}:framesafe-rl-v1`);
+
+  const rlRow = await env.DB.prepare(
+    "INSERT INTO rate_limits (ip_bucket, window_hour, hit_count) VALUES (?1, ?2, 1) " +
+      "ON CONFLICT(ip_bucket, window_hour) DO UPDATE SET hit_count = hit_count + 1 " +
+      "RETURNING hit_count"
+  )
+    .bind(ipBucket, windowHour)
+    .first();
+
+  if (rlRow && Number(rlRow.hit_count) > MAX_WRITES_PER_HOUR) {
+    return jsonResponse(
+      { error: "Rate limit exceeded. Please try again later." },
+      429,
+      { "Retry-After": "3600" }
+    );
+  }
+
+  ctx.waitUntil(
+    env.DB.prepare("DELETE FROM rate_limits WHERE window_hour < ?1")
+      .bind(windowHour - 2)
+      .run()
+  );
+
+  const existing = await env.DB.prepare(
+    "SELECT vote FROM profile_votes WHERE profile_id = ?1 AND soc_key = ?2 AND voter_hash = ?3"
+  )
+    .bind(profileId, socKey, voterHash)
+    .first();
+
+  const existingVote = existing?.vote || null;
+  if (existingVote !== vote) {
+    const socBucket = `soc:${socKey}`;
+    const tierBucket = `tier:${tier}`;
+    const statements = [];
+
+    if (existingVote === null) {
+      const stableInc = vote === "STABLE" ? 1 : 0;
+      const heatedInc = vote === "HEATED" ? 1 : 0;
+
+      statements.push(
+        env.DB.prepare(
+          "INSERT INTO profile_votes (profile_id, soc_key, tier, voter_hash, vote, app_version, updated_at) " +
+            "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)"
+        ).bind(profileId, socKey, tier, voterHash, vote, appVersion, nowMs)
+      );
+
+      for (const bucket of [socBucket, tierBucket]) {
+        statements.push(
+          env.DB.prepare(
+            "INSERT INTO vote_tallies (profile_id, bucket_key, stable_count, heated_count, updated_at) " +
+              "VALUES (?1, ?2, ?3, ?4, ?5) " +
+              "ON CONFLICT(profile_id, bucket_key) DO UPDATE SET " +
+              "stable_count = stable_count + excluded.stable_count, " +
+              "heated_count = heated_count + excluded.heated_count, " +
+              "updated_at = excluded.updated_at"
+          ).bind(profileId, bucket, stableInc, heatedInc, nowMs)
+        );
+      }
+    } else {
+      const stableDelta = vote === "STABLE" ? 1 : -1;
+      const heatedDelta = vote === "HEATED" ? 1 : -1;
+
+      statements.push(
+        env.DB.prepare(
+          "UPDATE profile_votes SET vote = ?1, tier = ?2, app_version = ?3, updated_at = ?4 " +
+            "WHERE profile_id = ?5 AND soc_key = ?6 AND voter_hash = ?7"
+        ).bind(vote, tier, appVersion, nowMs, profileId, socKey, voterHash)
+      );
+
+      for (const bucket of [socBucket, tierBucket]) {
+        statements.push(
+          env.DB.prepare(
+            "INSERT INTO vote_tallies (profile_id, bucket_key, stable_count, heated_count, updated_at) " +
+              "VALUES (?1, ?2, MAX(0, ?3), MAX(0, ?4), ?5) " +
+              "ON CONFLICT(profile_id, bucket_key) DO UPDATE SET " +
+              "stable_count = MAX(0, stable_count + ?3), " +
+              "heated_count = MAX(0, heated_count + ?4), " +
+              "updated_at = ?5"
+          ).bind(profileId, bucket, stableDelta, heatedDelta, nowMs)
+        );
+      }
+    }
+
+    await env.DB.batch(statements);
+
+    const cacheKey = buildVoteCacheKey(url.origin, profileId, socKey, tier);
+    ctx.waitUntil(caches.default.delete(cacheKey));
+  }
+
+  const summary = await fetchTallies(env.DB, profileId, socKey, tier);
+  return jsonResponse(summary, 200, { "Cache-Control": "no-store" });
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const start = Date.now();
+    const url = new URL(request.url);
+    let response;
+
+    try {
+      if (request.method === "GET" && url.pathname === "/health") {
+        response = jsonResponse({
+          status: "ok",
+          service: "framesafe-api",
+          version: "0.2.0",
+        });
+      } else if (
+        request.method === "GET" &&
+        url.pathname === "/v1/catalog/manifest.json"
+      ) {
+        response = jsonResponse(CATALOG_MANIFEST, 200, {
+          "Cache-Control": "public, max-age=900, s-maxage=3600",
+        });
+      } else if (request.method === "GET" && url.pathname === "/v1/votes") {
+        response = await handleGetVotes(request, url, env, ctx);
+      } else if (request.method === "POST" && url.pathname === "/v1/votes") {
+        response = await handlePostVotes(request, url, env, ctx);
+      } else {
+        response = jsonResponse({ error: "Not found" }, 404);
+      }
+    } catch (err) {
+      console.error(
+        JSON.stringify({
+          event: "unhandled_error",
+          method: request.method,
+          path: url.pathname,
+          message: err instanceof Error ? err.message : String(err),
+        })
+      );
+      response = jsonResponse({ error: "Internal server error" }, 500);
+    }
+
+    console.log(
+      JSON.stringify({
+        event: "http_request",
+        method: request.method,
+        path: url.pathname,
+        status: response.status,
+        durationMs: Date.now() - start,
+      })
+    );
+
+    return response;
+  },
+};

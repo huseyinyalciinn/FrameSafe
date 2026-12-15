@@ -29,7 +29,7 @@ data class CatalogUpdaterConfig(
 ) {
     companion object {
         const val DEFAULT_MANIFEST_URL =
-            "https://raw.githubusercontent.com/huseyindev/framesafe-catalog/main/manifest.json"
+            "https://framesafe-api.huseyinyalciinn.workers.dev/v1/catalog/manifest.json"
         const val SUPPORTED_SCHEMA_VERSION = 1
         const val DEFAULT_SILENT_INTERVAL_MS = 24L * 60L * 60L * 1000L
     }

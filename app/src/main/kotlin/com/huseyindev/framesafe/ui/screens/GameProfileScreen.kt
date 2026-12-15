@@ -28,7 +28,9 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Shop
 import androidx.compose.material.icons.rounded.Thermostat
+import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -67,8 +69,12 @@ import com.huseyindev.framesafe.data.model.ComfortMode
 import com.huseyindev.framesafe.data.model.SettingRecommendation
 import com.huseyindev.framesafe.data.prefs.RecipeChecklistCodec
 import com.huseyindev.framesafe.data.system.DndStatus
+import com.huseyindev.framesafe.data.voting.CommunityConfidenceEvaluator
+import com.huseyindev.framesafe.data.voting.VoteChoice
+import com.huseyindev.framesafe.data.voting.VoteDisplayScope
 import com.huseyindev.framesafe.domain.resolver.ResolvedGameProfile
 import com.huseyindev.framesafe.domain.resolver.RuntimeAdjustmentType
+import com.huseyindev.framesafe.ui.CommunityVoteUiState
 import com.huseyindev.framesafe.ui.common.comfortModeLabel
 import com.huseyindev.framesafe.ui.common.readableSocName
 import com.huseyindev.framesafe.ui.common.thermalLabel
@@ -86,9 +92,11 @@ fun GameProfileScreen(
     checkedRecipeEntries: Set<String>,
     dndStatus: DndStatus,
     dndEnabledByFrameSafe: Boolean,
+    communityVote: CommunityVoteUiState,
     onBack: () -> Unit,
     onRefreshPreFlight: () -> Unit,
     onSelectMode: (ComfortMode) -> Unit,
+    onVoteProfile: (VoteChoice) -> Unit,
     onToggleChecklistItem: (profileId: String, settingKey: String) -> Unit,
     onResetChecklist: (profileId: String) -> Unit,
     onToggleDnd: (enable: Boolean) -> Unit,
@@ -252,6 +260,15 @@ fun GameProfileScreen(
                 item(key = "profile_tips") {
                     ProfileTipsCard(tips = tips)
                 }
+            }
+
+            item(key = "community_feedback") {
+                CommunityFeedbackCard(
+                    resolved = resolved,
+                    hardware = hardware,
+                    communityVote = communityVote,
+                    onVote = onVoteProfile
+                )
             }
 
             item(key = "preflight_check") {
@@ -651,6 +668,216 @@ private fun ProfileTipsCard(tips: List<String>) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun CommunityFeedbackCard(
+    resolved: ResolvedGameProfile,
+    hardware: HardwareScanResult,
+    communityVote: CommunityVoteUiState,
+    onVote: (VoteChoice) -> Unit
+) {
+    val unknown = stringResource(R.string.hw_unknown)
+    val socLabel = readableSocName(hardware, resolved.classification, unknown)
+    val tierText = tierLabel(resolved.classification.effectiveTier)
+    val report = communityVote.summary?.let { CommunityConfidenceEvaluator.evaluate(it) }
+
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.community_vote_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            val summaryLine = when {
+                communityVote.isLoadingSummary && report == null ->
+                    stringResource(R.string.community_vote_loading)
+
+                report == null || report.scope == VoteDisplayScope.NO_VOTES_YET ->
+                    stringResource(R.string.community_vote_empty)
+
+                report.scope == VoteDisplayScope.EARLY_SAMPLES_SOC ->
+                    stringResource(
+                        R.string.community_vote_early_soc,
+                        report.stableCount,
+                        report.heatedCount,
+                        socLabel
+                    )
+
+                report.scope == VoteDisplayScope.EARLY_SAMPLES_TIER ->
+                    stringResource(
+                        R.string.community_vote_early_tier,
+                        report.stableCount,
+                        report.heatedCount,
+                        tierText
+                    )
+
+                report.scope == VoteDisplayScope.SAME_SOC ->
+                    stringResource(
+                        R.string.community_vote_percent_soc,
+                        report.stablePercent ?: 0,
+                        report.totalCount,
+                        socLabel
+                    )
+
+                else ->
+                    stringResource(
+                        R.string.community_vote_percent_tier,
+                        report.stablePercent ?: 0,
+                        report.totalCount,
+                        tierText
+                    )
+            }
+
+            Text(
+                text = summaryLine,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (report?.stablePercent != null && report.stablePercent >= 70) {
+                    FrameSafeColors.Success
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+                fontWeight = if (report?.stablePercent != null) FontWeight.SemiBold else FontWeight.Normal
+            )
+
+            if (report?.shouldWarnThermal == true && resolved.requestedMode != ComfortMode.COOL_BATTERY) {
+                Surface(
+                    color = FrameSafeColors.Warning.copy(alpha = 0.14f),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Warning,
+                            contentDescription = null,
+                            tint = FrameSafeColors.Warning,
+                            modifier = Modifier
+                                .padding(top = 2.dp)
+                                .size(16.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.community_vote_thermal_advisory),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = FrameSafeColors.Warning
+                        )
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                val isStableSelected = communityVote.userVote == VoteChoice.STABLE
+                val isHeatedSelected = communityVote.userVote == VoteChoice.HEATED
+
+                OutlinedButton(
+                    onClick = { onVote(VoteChoice.STABLE) },
+                    enabled = !communityVote.isSubmitting,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(
+                        width = if (isStableSelected) 1.5.dp else 1.dp,
+                        color = if (isStableSelected) FrameSafeColors.Success else FrameSafeColors.OutlineSubtle
+                    ),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = if (isStableSelected) {
+                            FrameSafeColors.Success.copy(alpha = 0.18f)
+                        } else {
+                            Color.Transparent
+                        },
+                        contentColor = if (isStableSelected) {
+                            FrameSafeColors.Success
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        }
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ThumbUp,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.community_vote_btn_stable),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = { onVote(VoteChoice.HEATED) },
+                    enabled = !communityVote.isSubmitting,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(
+                        width = if (isHeatedSelected) 1.5.dp else 1.dp,
+                        color = if (isHeatedSelected) FrameSafeColors.Warning else FrameSafeColors.OutlineSubtle
+                    ),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = if (isHeatedSelected) {
+                            FrameSafeColors.Warning.copy(alpha = 0.18f)
+                        } else {
+                            Color.Transparent
+                        },
+                        contentColor = if (isHeatedSelected) {
+                            FrameSafeColors.Warning
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        }
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Whatshot,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.community_vote_btn_heated),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            if (communityVote.isQueuedOffline) {
+                Text(
+                    text = stringResource(R.string.community_vote_queued_offline),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = FrameSafeColors.Info
+                )
+            }
+
+            Text(
+                text = stringResource(R.string.community_vote_privacy_note),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
