@@ -1,9 +1,9 @@
 # Durum Defteri — MobileGameOptimizer (STATE)
 
-> Son güncelleme: 2026-12-16 20:00 (Europe/Istanbul)
+> Son güncelleme: 2026-12-16 20:14 (Europe/Istanbul)
 
 ## Mevcut Aşama
-- **Durum:** **P2.5 (`v0.2.2`, `versionCode 4`) — `master`'a push edildi (`747b80c`, `8416af5`, `119e7b4`); Android CI #6 yeşil; Pages lint işi yeşil ama deploy, repo'da GitHub Pages kapalı olduğu için 404 ile düştü → `/privacy/` henüz yayında değil, `PRIVACY_POLICY_URL` GitHub blob linkinde kaldı.** (Sırada: Hüseyin Bey Settings → Pages → Source "GitHub Actions" → `pages.yml` yeniden çalıştır → `/privacy/` 200 → `PRIVACY_POLICY_URL` taşıma → Worker katalog manifesti `2026.12.16.1` → mağaza görselleri → Play hesabı onayı → 12×14 kapalı test)
+- **Durum:** **P2.5 (`v0.2.2`, `versionCode 4`) — GitHub Pages (`/privacy/` HTTP 200) yayında, `SystemShortcuts.PRIVACY_POLICY_URL` Pages adresine taşındı (`92ef81c`, Android CI #8 yeşil) ve Worker OTA katalog manifesti `2026.12.16.1` ile canlıya alındı.** (Sırada: Dalga 1B mağaza listelemeleri / mağaza görselleri → Play hesabı onayı → 12×14 kapalı test; isteğe bağlı: Search Console'a `sitemap.xml` gönderimi)
 - **Marka Adı:** **FpsPal** *(2026-12-16 Hüseyin Bey onayı; eski çalışma adı `FrameSafe` yalnızca iç tanımlayıcılarda kalır: paket kimliği, GitHub repo adı, Worker alt alanı, Kotlin sınıf/tema adları, `framesafe_prefs`)*
 - **Paket Kimliği:** `com.huseyindev.framesafe`
 - **GitHub Deposu:** `https://github.com/huseyinyalciinn/FrameSafe`
@@ -54,3 +54,7 @@
     - **Yerel doğrulama (push öncesi):** 3 Node linter temiz, `testDebugUnitTest lintRelease` → **57/57 test, `No issues found.`**
     - **CI:** Android CI #6 (`49851799395`) → **`success`** (test, lint, R8 AAB, artifact'ler). Pages #1 (`49851799394`) → `lint` işi **success** (mağaza linter'ı, `build_site.mjs --check`, site SEO lint, artifact yükleme); `deploy` işi **failure**: `Failed to create deployment (status: 404) … Ensure GitHub Pages has been enabled`.
     - **Canlı URL:** `https://huseyinyalciinn.github.io/FrameSafe/privacy/` → **`HTTP 404`**; `GET /repos/.../pages` → 404 (Pages kapalı). Bu yüzden `SystemShortcuts.PRIVACY_POLICY_URL` **değiştirilmedi** (hâlâ çalışan GitHub `blob/master/docs/PRIVACY_POLICY.md` linki).
+14. **P2.5 Pages Aktivasyonu, Gizlilik URL Geçişi & Worker Manifest `2026.12.16.1` (`2026-12-16 20:14`):**
+    - **GitHub Pages:** Pages #2 (`49853883905`) **`success`**; `https://huseyinyalciinn.github.io/FrameSafe/privacy/` **`HTTP 200`** doğrulandı.
+    - **Gizlilik URL Geçişi:** `SystemShortcuts.PRIVACY_POLICY_URL` → `https://huseyinyalciinn.github.io/FrameSafe/privacy/` taşındı; `testDebugUnitTest lintRelease` başarılı; `92ef81c` (`fix(privacy): use Pages privacy URL`) `master`'a push edildi; Android CI #8 (`49855098018`) **`success`**.
+    - **Worker OTA Manifesti:** `backend/framesafe-worker/worker.js` `CATALOG_MANIFEST` `catalogVersion: "2026.12.16.1"` ve raw `profiles_v1.json` SHA-256 (`8503af333f875539b04dbc2b605ac1a3a0fedee5d062135c79b0e95bb606fb3f`) ile güncellenip `wrangler deploy` (`91aba7cc-2046-4a09-b675-74e19fac5113`) edildi; canlı `https://framesafe-api.huseyinyalciinn.workers.dev/v1/catalog/manifest.json` doğrulandı.

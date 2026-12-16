@@ -21,10 +21,10 @@ const MAX_WRITES_PER_HOUR = 30;
 
 const CATALOG_MANIFEST = {
   schemaVersion: 1,
-  catalogVersion: "2026.12.15.1",
+  catalogVersion: "2026.12.16.1",
   profilesUrl:
     "https://raw.githubusercontent.com/huseyinyalciinn/FrameSafe/master/app/src/main/assets/profiles_v1.json",
-  sha256: "0548deb22a5ef34fdbc16f1748ef53b211980643a993b5aa6a2690a55bb3c946",
+  sha256: "8503af333f875539b04dbc2b605ac1a3a0fedee5d062135c79b0e95bb606fb3f",
 };
 
 function jsonResponse(body, status = 200, extraHeaders = {}) {
