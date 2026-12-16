@@ -30,7 +30,7 @@ JUEGOS COMPATIBLES EN LA VERSIÓN 0.2
 Hay recetas para juegos populares como Free Fire, Call of Duty: Mobile, Roblox, EA SPORTS FC Mobile, Brawl Stars, PUBG Mobile, Mobile Legends: Bang Bang, Genshin Impact, League of Legends: Wild Rift y eFootball. Nuevos juegos y dispositivos llegan con las actualizaciones de la base de datos.
 
 IDIOMAS
-Por ahora, la interfaz de la app está en inglés y turco. El soporte en español dentro de la app está en preparación.
+La interfaz de la app está disponible en español, inglés, turco, indonesio y portugués (Brasil). Las tarjetas de recetas del menú del juego se muestran en inglés por ahora.
 
 COMENTARIOS
 ¿La receta no le queda a tu celular? Repórtalo desde la pantalla de Ajustes a través de GitHub o escribe a huseyinyalciinn@gmail.com. Cada reporte ayuda al siguiente jugador con el mismo dispositivo.

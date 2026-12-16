@@ -30,7 +30,7 @@ FpsPal कोई चमत्कार का वादा नहीं कर�
 BGMI (Battlegrounds Mobile India), Free Fire, Call of Duty: Mobile, Mobile Legends: Bang Bang, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Roblox और EA SPORTS FC Mobile जैसे लोकप्रिय गेम के लिए रेसिपी उपलब्ध हैं। नए गेम और डिवाइस डेटाबेस अपडेट से जुड़ते रहते हैं।
 
 भाषाएँ
-अभी ऐप का इंटरफ़ेस अंग्रेज़ी और तुर्की में है। ऐप के अंदर हिंदी सपोर्ट पर काम चल रहा है।
+अभी ऐप का इंटरफ़ेस अंग्रेज़ी, तुर्की, इंडोनेशियाई, पुर्तगाली (ब्राज़ील) और स्पैनिश में है। ऐप के अंदर हिंदी सपोर्ट पर काम चल रहा है।
 
 फ़ीडबैक
 रेसिपी आपके फ़ोन पर सही नहीं बैठी? Settings स्क्रीन से GitHub के ज़रिए बताएँ या huseyinyalciinn@gmail.com पर लिखें। हर रिपोर्ट उसी डिवाइस वाले अगले खिलाड़ी की मदद करती है।

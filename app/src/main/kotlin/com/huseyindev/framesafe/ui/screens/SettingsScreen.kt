@@ -3,6 +3,8 @@ package com.huseyindev.framesafe.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,12 +28,10 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -48,7 +48,7 @@ import com.huseyindev.framesafe.ui.CatalogUpdateUiState
 import com.huseyindev.framesafe.ui.common.formatEpochTimestamp
 import com.huseyindev.framesafe.ui.theme.FrameSafeColors
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     selectedLanguage: AppLanguage,
@@ -106,22 +106,29 @@ fun SettingsScreen(
 
                     val options = listOf(
                         AppLanguage.SYSTEM to stringResource(R.string.settings_language_system),
+                        AppLanguage.ENGLISH to stringResource(R.string.settings_language_en),
                         AppLanguage.TURKISH to stringResource(R.string.settings_language_tr),
-                        AppLanguage.ENGLISH to stringResource(R.string.settings_language_en)
+                        AppLanguage.INDONESIAN to stringResource(R.string.settings_language_id),
+                        AppLanguage.PORTUGUESE_BR to stringResource(R.string.settings_language_pt_br),
+                        AppLanguage.SPANISH to stringResource(R.string.settings_language_es)
                     )
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        options.forEachIndexed { index, (lang, label) ->
-                            SegmentedButton(
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        options.forEach { (lang, label) ->
+                            FilterChip(
                                 selected = selectedLanguage == lang,
                                 onClick = { onSelectLanguage(lang) },
-                                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size)
-                            ) {
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 1
-                                )
-                            }
+                                label = {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        maxLines = 1
+                                    )
+                                }
+                            )
                         }
                     }
                 }

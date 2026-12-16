@@ -19,17 +19,24 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import java.util.Locale
 import java.util.UUID
 
 enum class AppLanguage(val code: String?) {
     SYSTEM(null),
     TURKISH("tr"),
-    ENGLISH("en");
+    ENGLISH("en"),
+    INDONESIAN("id"),
+    PORTUGUESE_BR("pt-BR"),
+    SPANISH("es");
 
     companion object {
-        fun fromStored(value: String?): AppLanguage = when (value?.lowercase()) {
+        fun fromStored(value: String?): AppLanguage = when (value?.trim()?.lowercase(Locale.ROOT)) {
             "tr" -> TURKISH
             "en" -> ENGLISH
+            "id", "in" -> INDONESIAN
+            "pt-br", "pt_br", "pt" -> PORTUGUESE_BR
+            "es", "es-419", "es_419" -> SPANISH
             else -> SYSTEM
         }
     }

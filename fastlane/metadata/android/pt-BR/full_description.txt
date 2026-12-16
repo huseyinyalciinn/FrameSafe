@@ -30,7 +30,7 @@ JOGOS SUPORTADOS NA VERSÃO 0.2
 Há receitas para jogos populares como Free Fire, Brawl Stars, Roblox, EA SPORTS FC Mobile, Call of Duty: Mobile, PUBG Mobile, Mobile Legends: Bang Bang, Genshin Impact, League of Legends: Wild Rift e eFootball. Novos jogos e aparelhos chegam por atualizações do banco de dados.
 
 IDIOMAS
-No momento, a interface do app está em inglês e turco. O suporte ao português dentro do app está em preparação.
+A interface do app está disponível em português (Brasil), inglês, turco, indonésio e espanhol. Os cartões de receitas de menu do jogo são exibidos em inglês no momento.
 
 FEEDBACK
 A receita não combinou com o seu celular? Relate pela tela de Configurações via GitHub ou escreva para huseyinyalciinn@gmail.com. Cada relato ajuda o próximo jogador com o mesmo aparelho.

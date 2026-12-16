@@ -44,7 +44,7 @@ android {
     }
 
     androidResources {
-        localeFilters += listOf("en", "tr")
+        localeFilters += listOf("en", "tr", "in", "pt-rBR", "es")
     }
 
     bundle {

@@ -30,7 +30,7 @@ SUPPORTED GAMES IN VERSION 0.2
 Recipes are included for popular titles such as PUBG Mobile, Call of Duty: Mobile, Mobile Legends: Bang Bang, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Free Fire, Roblox and EA SPORTS FC Mobile. Regional editions are recognized too, including BGMI in India, the Garena edition of Call of Duty: Mobile and the VNG editions in Vietnam. New games and devices arrive through database updates.
 
 LANGUAGES
-English and Turkish, switchable inside the app.
+App interface in English, Turkish, Indonesian, Portuguese (Brazil) and Spanish, switchable inside the app. In-game recipe cards are currently in English and Turkish.
 
 FEEDBACK
 Recipe not right for your phone? Report it from the Settings screen through GitHub, or write to huseyinyalciinn@gmail.com. Every report helps the next player with the same device.

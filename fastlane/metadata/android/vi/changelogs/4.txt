@@ -1,0 +1,5 @@
+FpsPal 0.2.2
+• Nhận diện các phiên bản game khu vực: PUBG Mobile VNG, Call of Duty: Mobile VN & Garena, Liên Minh Huyền Thoại: Tốc Chiến VNG và BGMI
+• Trang cửa hàng nay đã có tiếng Việt
+• Giao diện ứng dụng: tiếng Anh, Thổ Nhĩ Kỳ, Indonesia, Bồ Đào Nha (Brazil) và Tây Ban Nha
+• Không quảng cáo, không theo dõi, không can thiệp tệp game

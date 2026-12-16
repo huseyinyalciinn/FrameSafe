@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">FpsPal</string>
+    <string name="app_tagline">Ajustes de Jogo para Seu Hardware · Zero Risco de Ban</string>
+
+    <!-- Navegação Inferior -->
+    <string name="nav_games">Jogos</string>
+    <string name="nav_device_health">Saúde do Celular</string>
+    <string name="nav_settings">Configurações</string>
+
+    <!-- Modos de Conforto -->
+    <string name="mode_cool_battery">Frio e Bateria</string>
+    <string name="mode_balanced">Equilibrado e Fluido</string>
+    <string name="mode_max_stable">FPS Estável Máximo</string>
+    <string name="mode_recommended_badge">Recomendado</string>
+    <string name="mode_selector_title">Modo de Conforto</string>
+
+    <!-- Rótulos de Hardware e Térmicos -->
+    <string name="hw_device">Aparelho</string>
+    <string name="hw_codename">Codinome</string>
+    <string name="hw_soc">Processador (SoC)</string>
+    <string name="hw_soc_source">Fonte de Detecção</string>
+    <string name="hw_gpu">Gráficos (GPU)</string>
+    <string name="hw_ram">Memória (RAM)</string>
+    <string name="hw_display">Tela</string>
+    <string name="hw_supported_hz">Taxas de Atualização Suportadas</string>
+    <string name="hw_android">Versão do Android</string>
+    <string name="hw_tier">Classe de Desempenho</string>
+    <string name="hw_battery">Bateria</string>
+    <string name="hw_battery_temp">Temp. da Bateria</string>
+    <string name="hw_thermal_headroom">Margem Térmica (Headroom)</string>
+    <string name="hw_ram_format">%1$.1f GB livres / %2$.1f GB no total</string>
+    <string name="hw_ram_compact_format">%1$.1f GB RAM</string>
+    <string name="hw_display_format">%1$d Hz (%2$dx%3$d)</string>
+    <string name="hw_temp_format">%1$.1f°C</string>
+    <string name="hw_battery_charging">%1$d%% · Carregando</string>
+    <string name="hw_battery_discharging">%1$d%% · Na Bateria</string>
+    <string name="hw_unknown">Desconhecido</string>
+
+    <!-- Estados Térmicos -->
+    <string name="thermal_none">Frio / Normal</string>
+    <string name="thermal_light">Levemente Morno</string>
+    <string name="thermal_moderate">Quente — Risco de Limitação</string>
+    <string name="thermal_severe">Muito Quente — Deixe Esfriar</string>
+    <string name="thermal_critical">Calor Crítico</string>
+    <string name="thermal_unsupported">Não Informado (API &lt; 29)</string>
+
+    <!-- Rótulos de Classe -->
+    <string name="tier_s">Classe S · Topo de Linha</string>
+    <string name="tier_a">Classe A · Intermediário Premium / Topo</string>
+    <string name="tier_b">Classe B · Intermediário</string>
+    <string name="tier_c">Classe C · Intermediário de Entrada</string>
+    <string name="tier_d">Classe D · Entrada / Básico</string>
+
+    <!-- Tela de Jogos -->
+    <string name="section_installed_games">Jogos Instalados</string>
+    <string name="section_catalog_games">Catálogo Suportado</string>
+    <string name="empty_installed_games">Nenhum dos 10 jogos suportados está instalado no momento. Você ainda pode consultar todas as receitas abaixo.</string>
+    <string name="badge_ready_to_tune">Pronto para Ajustar</string>
+    <string name="badge_not_installed">Não Instalado</string>
+    <string name="target_fps_format">%1$d FPS</string>
+    <string name="catalog_footer_format">Catálogo v%1$s · %2$s</string>
+    <string name="catalog_source_bundled">Pacote Offline</string>
+    <string name="catalog_source_cdn">Cache da CDN</string>
+
+    <!-- Tela de Perfil do Jogo -->
+    <string name="profile_back">Voltar</string>
+    <string name="profile_recipe_title">Receita de Ajustes no Jogo</string>
+    <string name="profile_checklist_progress" tools:ignore="PluralsCandidate">%1$d / %2$d aplicados</string>
+    <string name="profile_checklist_reset">Redefinir</string>
+    <string name="profile_tips_title">Dicas de Conforto</string>
+    <string name="profile_adjustments_title">Ajustes para o Aparelho</string>
+    <string name="preflight_title">Checagem Pré-Jogo</string>
+    <string name="preflight_all_clear">Temperatura, bateria e memória estão boas para uma partida fluida.</string>
+    <string name="preflight_charging_warning">Jogar carregando aumenta o calor e acelera a queda de desempenho (throttling).</string>
+    <string name="preflight_heat_warning">O aparelho está quente (%1$.1f°C). Considere o modo Frio e Bateria ou aguarde 5 min.</string>
+    <string name="preflight_low_ram_warning">Pouca memória livre. Feche apps pesados em segundo plano antes de abrir o jogo.</string>
+    <string name="preflight_brightness_tip" formatted="false">Brilho recomendado: 65–75% para reduzir o calor da tela.</string>
+    <string name="action_toggle_dnd">Não Perturbe (DND)</string>
+    <string name="dnd_subtitle_active">Notificações silenciadas durante a partida</string>
+    <string name="dnd_subtitle_ready">Silencie notificações antes de entrar na partida</string>
+    <string name="dnd_subtitle_needs_access">Toque para conceder acesso opcional ao Não Perturbe nas Configurações do Android</string>
+    <string name="dnd_return_banner">O FpsPal ativou o Não Perturbe para sua sessão. Desativar agora?</string>
+    <string name="dnd_turn_off_action">Desativar DND</string>
+    <string name="action_launch_game">Abrir Jogo</string>
+    <string name="action_view_play_store">Ver na Play Store</string>
+    <string name="action_refresh_scan">Atualizar Leitura</string>
+    <string name="launch_error_message">Não foi possível abrir o aplicativo selecionado ou a Play Store.</string>
+
+    <!-- Avaliação da Comunidade (v0.2.0) -->
+    <string name="community_vote_title">Experiência da Comunidade</string>
+    <string name="community_vote_loading">Carregando relatos da comunidade…</string>
+    <string name="community_vote_empty">Ainda não há relatos para este chip ou classe. Jogue uma partida e seja o primeiro a avaliar.</string>
+    <string name="community_vote_early_soc" tools:ignore="PluralsCandidate">Primeiros relatos (%3$s): %1$d Estável · %2$d Esquentou</string>
+    <string name="community_vote_early_tier" tools:ignore="PluralsCandidate">Primeiros relatos (%3$s): %1$d Estável · %2$d Esquentou</string>
+    <string name="community_vote_percent_soc">%1$d%% Rodou Liso · %2$d jogadores (%3$s)</string>
+    <string name="community_vote_percent_tier">%1$d%% Rodou Liso · %2$d jogadores (%3$s)</string>
+    <string name="community_vote_btn_stable">Rodou Liso</string>
+    <string name="community_vote_btn_heated">Esquentou</string>
+    <string name="community_vote_thermal_advisory">Aviso da Comunidade: Muitos jogadores relataram aquecimento neste modo. Para sessões longas, experimente Frio e Bateria.</string>
+    <string name="community_vote_queued_offline">Salvo offline — seu voto será sincronizado automaticamente quando houver conexão.</string>
+    <string name="community_vote_privacy_note">Anônimo · Sem conta · Sem nome, e-mail ou localização</string>
+
+    <!-- Tela de Saúde do Aparelho -->
+    <string name="health_identity_title">Identidade do Hardware</string>
+    <string name="health_monitor_title">Monitor Térmico e de Bateria ao Vivo</string>
+    <string name="health_guide_title">Guia Honesto de Temperatura e Conforto</string>
+    <string name="health_guide_tip_1">Evite carregar enquanto joga — o calor da bateria acelera a limitação de CPU e GPU.</string>
+    <string name="health_guide_tip_2">Retire capas protetoras grossas em sessões longas se o aparelho começar a esquentar.</string>
+    <string name="health_guide_tip_3" formatted="false">Mantenha o brilho da tela entre 65–75% em vez de 100% para poupar energia e reduzir o calor.</string>
+    <string name="health_guide_tip_4">Feche manualmente apps pesados em segundo plano em vez de confiar em falsos \"otimizadores de RAM\".</string>
+    <string name="health_shortcuts_title">Atalhos Oficiais do Sistema</string>
+    <string name="shortcut_display_settings">Configurações de Tela e Taxa de Atualização</string>
+    <string name="shortcut_battery_settings">Configurações de Bateria e Desempenho</string>
+
+    <!-- Compromisso de Honestidade e Segurança -->
+    <string name="safety_commitment_title" formatted="false">100% Seguro · Zero Risco de Ban</string>
+    <string name="safety_commitment_body">O FpsPal nunca modifica arquivos de jogos, memória ou pastas protegidas. Ele lê sensores oficiais de hardware e temperatura do Android para recomendar ajustes verificados dentro do jogo.</string>
+
+    <!-- Configurações -->
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_system">Padrão do Sistema</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_tr">Türkçe</string>
+    <string name="settings_language_id">Bahasa Indonesia</string>
+    <string name="settings_language_pt_br">Português (Brasil)</string>
+    <string name="settings_language_es">Español</string>
+    <string name="settings_catalog_title">Banco de Dados do Catálogo</string>
+    <string name="settings_catalog_version">Versão do Catálogo</string>
+    <string name="settings_catalog_source">Fonte Ativa</string>
+    <string name="settings_catalog_last_check">Última Verificação</string>
+    <string name="settings_catalog_never_checked">Ainda não verificado (pronto offline)</string>
+    <string name="settings_check_updates">Verificar Atualizações de Perfis</string>
+    <string name="settings_checking_updates">Consultando CDN…</string>
+    <string name="settings_update_up_to_date">O catálogo v%1$s já está atualizado.</string>
+    <string name="settings_update_updated">Atualizado para o catálogo v%1$s.</string>
+    <string name="settings_update_failed">Falha ao verificar atualização: %1$s</string>
+    <string name="settings_permissions_title">Permissões Transparentes</string>
+    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Verificação passiva do catálogo na CDN e votação anônima da comunidade.\n• ACCESS_NOTIFICATION_POLICY: Atalho opcional de Não Perturbe ativado pelo usuário.\n• &lt;queries&gt; direcionadas: Detecta apenas os 10 jogos suportados (sem QUERY_ALL_PACKAGES, sem Armazenamento, sem Sobreposição).</string>
+    <string name="settings_privacy_title">Política de Privacidade</string>
+    <string name="settings_privacy_body">Os votos da comunidade são anônimos e não exigem conta. Nunca coletamos seu nome, e-mail ou localização. Veja exatamente o que é enviado e por quê.</string>
+    <string name="settings_privacy_action">Abrir Política de Privacidade</string>
+    <string name="settings_feedback_title">Pedidos de Perfis e Aparelhos</string>
+    <string name="settings_feedback_body">Encontrou um ajuste impreciso para o seu celular ou quer sugerir um jogo? Envie um relato no GitHub.</string>
+    <string name="settings_feedback_action">Relatar Ajuste / Pedir Aparelho</string>
+    <string name="settings_app_version_format">FpsPal v%1$s · Sem Anúncios · Sem Rastreamento</string>
+</resources>

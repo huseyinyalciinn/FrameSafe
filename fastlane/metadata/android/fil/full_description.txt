@@ -1,0 +1,38 @@
+Binabasa ng FpsPal ang totoong hardware ng phone mo at ipinapakita kung aling mga opsyon ang dapat piliin sa sariling settings menu ng laro mo, para manatiling smooth, mas malamig at steady ang mahahabang match. Hindi nito ginagalaw ang mga file ng laro.
+
+Walang milagrong pangako ang FpsPal. Hindi nito kayang lampasan ang limitasyon ng hardware ng phone mo. Ang ginagawa nito ay tulungan kang pumili ng mga setting na nakakaiwas sa sobrang pag-init, biglaang pagbagsak ng frame at mabilis na pagkaubos ng baterya, batay sa iyong chipset (SoC), GPU, RAM, refresh rate ng screen at kasalukuyang temperatura.
+
+PAANO ITO GUMAGANA
+• Kinikilala ang iyong device: brand, model, chipset (SoC), GPU, RAM, refresh rate ng display at bersyon ng Android. Walang kailangang espesyal na pahintulot.
+• Itinutugma ang chipset mo sa isang performance class at pumipili ng settings recipe para sa larong napili mo.
+• Pumili ng comfort mode: Malamig at Matipid sa Baterya, Balanseng Smooth o Max Stable FPS.
+• Sundin ang hakbang-hakbang na checklist na gumagamit ng mismong pangalan sa menu ng laro, na may maikling paliwanag sa bawat setting.
+
+CHECK BAGO MAGLARO
+• Live na temperatura ng baterya, thermal status, antas ng baterya at paalala kapag naglalaro habang naka-charge.
+• Impormasyon sa natitirang memory at payo sa liwanag ng screen.
+• Opsyonal na Do Not Disturb (DND) switch bago ang match. Maaari itong payagan sa Android Settings o laktawan lang.
+• Buksan ang laro nang direkta mula sa FpsPal.
+
+FEEDBACK NG KOMUNIDAD
+• Pagkatapos ng match, pindutin ang "Smooth" o "Uminit" para sa chipset at profile ng laro mo.
+• Tingnan kung paano binigyan ng grado ng ibang manlalarong may parehong chipset ang profile na iyon. Lumalabas lang ang porsyento kapag may sapat nang ulat, kaya hindi ka makakakita ng numerong galing lang sa isa o dalawang boto.
+• Walang account at walang sign-up.
+
+LIGTAS AT TRANSPARENT
+• Hindi kailanman binabago ang mga file ng laro, OBB data o memory ng laro. Walang root, walang mod, walang script.
+• Walang ads, walang tracker at walang advertising ID.
+• Hindi ini-scan ang listahan ng lahat ng app mo. Tinitingnan lang nito kung naka-install ang mga suportadong laro.
+• Gumagana kahit offline. Tahimik na nag-a-update ang database ng settings nang hindi hihigit sa isang beses sa isang araw.
+• Magaan na app na walang background service na umuubos ng baterya.
+
+MGA SUPORTADONG LARO SA BERSYON 0.2
+May nakahandang recipe para sa mga sikat na laro gaya ng Mobile Legends: Bang Bang, Call of Duty: Mobile (kasama ang Garena edition), Free Fire, PUBG Mobile, Genshin Impact, League of Legends: Wild Rift, Roblox, Brawl Stars, eFootball at EA SPORTS FC Mobile. Nadadagdagan ang mga laro at device sa pamamagitan ng update sa database.
+
+WIKA
+Ang interface ng app ay available ngayon sa English, Turkish, Indonesian, Portuguese (Brazil) at Spanish. Inihahanda na rin ang suporta sa Filipino sa loob ng app.
+
+FEEDBACK
+Hindi akma ang recipe sa phone mo? I-report ito mula sa Settings screen sa pamamagitan ng GitHub, o sumulat sa huseyinyalciinn@gmail.com. Bawat ulat ay nakakatulong sa susunod na manlalarong may kaparehong device.
+
+Ang FpsPal ay isang independenteng tool. Hindi ito kaakibat, ineendorso o sinusuportahan ng alinmang game publisher na nabanggit sa itaas. Ang lahat ng pangalan ng laro at trademark ay pagmamay-ari ng kani-kanilang may-ari.

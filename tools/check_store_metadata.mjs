@@ -22,27 +22,38 @@ const STRICT = [
   "mejor", "nuevo", "oferta", // es-419
   "बेस्ट", "फ्री", "फ़्री", "मुफ्त", "मुफ़्त", "सबसे अच्छा", "नया", "नंबर 1", // hi-IN
   "en iyi", "ücretsiz", "bedava", "yeni", "indirim", // tr
+  "pinakamahusay", "pinakamagaling", "libre", "bago", "diskwento", // fil
+  "tốt nhất", "số 1", "miễn phí", "mới", "giảm giá", "khuyến mãi", // vi
+  "ดีที่สุด", "อันดับ 1", "ฟรี", "ใหม่", "ลดราคา", // th
+  "الأفضل", "أفضل", "مجاني", "مجاناً", "مجانا", "جديد", "خصم", "رقم 1", // ar
+  "лучший", "лучшее", "бесплатно", "бесплатный", "новый", "скидка", "топ", "№1", // ru-RU
 ];
 // Every listing text (misleading performance / cheat / absolute claims).
 const RISKY = [
   "boost", "booster", "ram cleaner", "speed up", "gfx", "lag fix", "anti lag", "no lag",
   "unlock 90", "unlock 120", "ban", "anti-cheat", "anticheat", "cheat", "guarantee", "100%", "%100",
-  "hızlandırıcı", "temizleyici", "kasma bitti", "hile", "garanti",
-  "tanpa lag", "anti ngelag", "pembersih", "cheat", "dijamin", // id
+  "hızlandırıcı", "temizleyici", "kasma bitti", "hile", "garanti", // tr
+  "tanpa lag", "anti ngelag", "pembersih", "dijamin", // id
   "acelerador", "turbinar", "sem lag", "trapaça", "garantido", "limpador", // pt-BR
   "sin lag", "trampa", "garantizado", "limpiador", // es-419
   "बूस्टर", "बूस्ट", "लैग फ़िक्स", "लैग फिक्स", "चीट", "गारंटी", "हैक", // hi-IN
+  "pampabilis", "walang lag", "kontra lag", "pandaraya", "garantisado", // fil
+  "tăng tốc", "dọn ram", "hết lag", "không lag", "chống lag", "gian lận", "hack", "cam kết", "đảm bảo", // vi
+  "เร่งความเร็ว", "ล้างแรม", "แก้แลค", "ไม่แลค", "โปรโกง", "โกง", "รับประกัน", "การันตี", // th
+  "تسريع", "مسرع", "منظف رام", "بدون لاق", "إزالة اللاق", "غش", "هاك", "مضمون", "ضمان", "حظر", // ar
+  "ускоритель", "ускорение", "очистка озу", "очистка памяти", "без лагов", "антилаг", "чит", "читы", "взлом", "гарантия", "бан", // ru-RU
 ];
-// Third-party names that legitimately contain a strict word.
-const ALLOWED_PHRASES = ["free fire", "free fire max"];
+// Proper names / language names that legitimately contain a strict or risky token.
+const ALLOWED_PHRASES = ["free fire", "free fire max", "tây ban nha"];
 
-const isLatin = (w) => /^[\p{Script=Latin}0-9#%\- ]+$/u.test(w);
+// Scripts that separate words with whitespace/punctuation (as opposed to Thai or Devanagari).
+const usesWordBoundaries = (w) => /^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Arabic}\p{M}0-9#%№\- ]+$/u.test(w);
 function findWord(text, word) {
   let t = text.toLowerCase();
   for (const p of ALLOWED_PHRASES) t = t.split(p).join(" ");
-  if (!isLatin(word)) return t.includes(word.toLowerCase());
+  if (!usesWordBoundaries(word)) return t.includes(word.toLowerCase());
   const esc = word.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?<![\\p{L}\\p{N}])${esc}(?![\\p{L}\\p{N}])`, "u").test(t);
+  return new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${esc}(?![\\p{L}\\p{M}\\p{N}])`, "u").test(t);
 }
 const len = (s) => ({ cp: [...s].length, u16: s.length });
 const EMOJI = /\p{Extended_Pictographic}/u;

@@ -122,6 +122,9 @@
     <string name="settings_language_system">Sistem Varsayılanı</string>
     <string name="settings_language_en">English</string>
     <string name="settings_language_tr">Türkçe</string>
+    <string name="settings_language_id">Bahasa Indonesia</string>
+    <string name="settings_language_pt_br">Português (Brasil)</string>
+    <string name="settings_language_es">Español</string>
     <string name="settings_catalog_title">Profil Kataloğu Veritabanı</string>
     <string name="settings_catalog_version">Katalog Sürümü</string>
     <string name="settings_catalog_source">Aktif Kaynak</string>

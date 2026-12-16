@@ -18,18 +18,31 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Resolves the active 2-letter language code ("tr" or "en") for JSON [LocalizedText] lookup.
+ * Resolves the active UI language tag ("tr", "en", "id", "pt-BR", or "es") for localized
+ * formatting and JSON [com.huseyindev.framesafe.data.model.LocalizedText] fallback lookup.
  */
 fun resolveLanguageCode(language: AppLanguage, systemLocale: Locale = Locale.getDefault()): String {
     return when (language) {
         AppLanguage.TURKISH -> "tr"
         AppLanguage.ENGLISH -> "en"
-        AppLanguage.SYSTEM -> if (systemLocale.language.lowercase().startsWith("tr")) "tr" else "en"
+        AppLanguage.INDONESIAN -> "id"
+        AppLanguage.PORTUGUESE_BR -> "pt-BR"
+        AppLanguage.SPANISH -> "es"
+        AppLanguage.SYSTEM -> {
+            val sysLang = systemLocale.language.lowercase(Locale.ROOT)
+            when {
+                sysLang.startsWith("tr") -> "tr"
+                sysLang == "id" || sysLang == "in" -> "id"
+                sysLang.startsWith("pt") -> "pt-BR"
+                sysLang.startsWith("es") -> "es"
+                else -> "en"
+            }
+        }
     }
 }
 
 /**
- * Creates a localized [Context] for instant in-app TR/EN switching across API 26–36.
+ * Creates a localized [Context] for instant in-app language switching across API 26–36.
  */
 fun Context.withAppLanguage(language: AppLanguage): Context {
     val targetCode = language.code ?: return this
@@ -54,7 +67,14 @@ fun readableSocName(
 }
 
 fun formatEpochTimestamp(epochMs: Long, languageCode: String): String {
-    val locale = if (languageCode.startsWith("tr")) Locale.forLanguageTag("tr-TR") else Locale.US
+    val normalized = languageCode.lowercase(Locale.ROOT)
+    val locale = when {
+        normalized.startsWith("tr") -> Locale.forLanguageTag("tr-TR")
+        normalized == "id" || normalized == "in" -> Locale.forLanguageTag("id-ID")
+        normalized.startsWith("pt") -> Locale.forLanguageTag("pt-BR")
+        normalized.startsWith("es") -> Locale.forLanguageTag("es-419")
+        else -> Locale.US
+    }
     val fmt = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale)
     return fmt.format(Date(epochMs))
 }

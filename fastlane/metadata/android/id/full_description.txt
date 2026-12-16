@@ -30,7 +30,7 @@ GAME YANG DIDUKUNG DI VERSI 0.2
 Resep tersedia untuk game populer seperti Mobile Legends: Bang Bang, Free Fire, PUBG Mobile, Call of Duty: Mobile (termasuk edisi Garena), Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Roblox dan EA SPORTS FC Mobile. Game dan perangkat baru ditambahkan lewat pembaruan database.
 
 BAHASA
-Tampilan aplikasi saat ini dalam bahasa Inggris dan Turki. Dukungan bahasa Indonesia di dalam aplikasi sedang disiapkan.
+Tampilan aplikasi tersedia dalam bahasa Indonesia, Inggris, Turki, Portugis (Brasil) dan Spanyol. Nama menu setting di dalam resep saat ini ditampilkan dalam bahasa Inggris.
 
 MASUKAN
 Resep tidak cocok dengan HP kamu? Laporkan dari layar Setelan lewat GitHub, atau kirim email ke huseyinyalciinn@gmail.com. Setiap laporan membantu pemain berikutnya dengan perangkat yang sama.

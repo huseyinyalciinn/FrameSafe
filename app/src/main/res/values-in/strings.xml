@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">FpsPal</string>
+    <string name="app_tagline">Setting Game Sesuai Hardware · Tanpa Risiko Ban</string>
+
+    <!-- Navigasi Bawah -->
+    <string name="nav_games">Game</string>
+    <string name="nav_device_health">Kondisi HP</string>
+    <string name="nav_settings">Setelan</string>
+
+    <!-- Mode Kenyamanan -->
+    <string name="mode_cool_battery">Adem &amp; Hemat Baterai</string>
+    <string name="mode_balanced">Seimbang Lancar</string>
+    <string name="mode_max_stable">FPS Stabil Maksimal</string>
+    <string name="mode_recommended_badge">Disarankan</string>
+    <string name="mode_selector_title">Mode Kenyamanan</string>
+
+    <!-- Label Hardware & Termal -->
+    <string name="hw_device">Perangkat</string>
+    <string name="hw_codename">Nama Kode</string>
+    <string name="hw_soc">Prosesor (SoC)</string>
+    <string name="hw_soc_source">Sumber Deteksi</string>
+    <string name="hw_gpu">Grafis (GPU)</string>
+    <string name="hw_ram">Memori (RAM)</string>
+    <string name="hw_display">Layar</string>
+    <string name="hw_supported_hz">Refresh Rate Didukung</string>
+    <string name="hw_android">Versi Android</string>
+    <string name="hw_tier">Kelas Performa</string>
+    <string name="hw_battery">Baterai</string>
+    <string name="hw_battery_temp">Suhu Baterai</string>
+    <string name="hw_thermal_headroom">Ruang Termal (Headroom)</string>
+    <string name="hw_ram_format">%1$.1f GB kosong / %2$.1f GB total</string>
+    <string name="hw_ram_compact_format">%1$.1f GB RAM</string>
+    <string name="hw_display_format">%1$d Hz (%2$dx%3$d)</string>
+    <string name="hw_temp_format">%1$.1f°C</string>
+    <string name="hw_battery_charging">%1$d%% · Mengisi Daya</string>
+    <string name="hw_battery_discharging">%1$d%% · Pakai Baterai</string>
+    <string name="hw_unknown">Tidak Diketahui</string>
+
+    <!-- Status Termal -->
+    <string name="thermal_none">Adem / Normal</string>
+    <string name="thermal_light">Sedikit Hangat</string>
+    <string name="thermal_moderate">Hangat — Risiko Throttling</string>
+    <string name="thermal_severe">Panas — Istirahatkan HP</string>
+    <string name="thermal_critical">Panas Kritis</string>
+    <string name="thermal_unsupported">Tidak Dilaporkan (API &lt; 29)</string>
+
+    <!-- Label Kelas -->
+    <string name="tier_s">Kelas S · Flagship</string>
+    <string name="tier_a">Kelas A · Menengah Atas / Flagship</string>
+    <string name="tier_b">Kelas B · Menengah</string>
+    <string name="tier_c">Kelas C · Menengah Awal</string>
+    <string name="tier_d">Kelas D · Pemula / Hemat</string>
+
+    <!-- Layar Game -->
+    <string name="section_installed_games">Game Terpasang</string>
+    <string name="section_catalog_games">Katalog Didukung</string>
+    <string name="empty_installed_games">Belum ada dari 10 game yang didukung yang terpasang saat ini. Kamu tetap bisa melihat semua resep game di bawah.</string>
+    <string name="badge_ready_to_tune">Siap Diatur</string>
+    <string name="badge_not_installed">Belum Terpasang</string>
+    <string name="target_fps_format">%1$d FPS</string>
+    <string name="catalog_footer_format">Katalog v%1$s · %2$s</string>
+    <string name="catalog_source_bundled">Bawaan Offline</string>
+    <string name="catalog_source_cdn">Cache CDN</string>
+
+    <!-- Layar Profil Game -->
+    <string name="profile_back">Kembali</string>
+    <string name="profile_recipe_title">Resep Setting di Dalam Game</string>
+    <string name="profile_checklist_progress" tools:ignore="PluralsCandidate">%1$d / %2$d diterapkan</string>
+    <string name="profile_checklist_reset">Atur Ulang</string>
+    <string name="profile_tips_title">Tips Kenyamanan</string>
+    <string name="profile_adjustments_title">Penyesuaian Perangkat</string>
+    <string name="preflight_title">Cek Sebelum Main</string>
+    <string name="preflight_all_clear">Suhu, baterai, dan memori terlihat aman untuk sesi main yang lancar.</string>
+    <string name="preflight_charging_warning">Main sambil mengecas meningkatkan panas dan menurunkan performa (throttling).</string>
+    <string name="preflight_heat_warning">HP sedang hangat (%1$.1f°C). Pertimbangkan mode Adem &amp; Hemat Baterai atau istirahat 5 menit.</string>
+    <string name="preflight_low_ram_warning">Sisa memori terbatas. Tutup aplikasi berat di latar belakang sebelum membuka game.</string>
+    <string name="preflight_brightness_tip" formatted="false">Saran kecerahan: 65–75% untuk membatasi panas layar.</string>
+    <string name="action_toggle_dnd">Jangan Ganggu (DND)</string>
+    <string name="dnd_subtitle_active">Notifikasi dibisukan selama bermain</string>
+    <string name="dnd_subtitle_ready">Bisukan notifikasi sebelum masuk match</string>
+    <string name="dnd_subtitle_needs_access">Ketuk untuk memberi izin DND opsional di Setelan Android</string>
+    <string name="dnd_return_banner">FpsPal mengaktifkan DND untuk sesi kamu. Matikan sekarang?</string>
+    <string name="dnd_turn_off_action">Matikan DND</string>
+    <string name="action_launch_game">Buka Game</string>
+    <string name="action_view_play_store">Lihat di Play Store</string>
+    <string name="action_refresh_scan">Pindai Ulang</string>
+    <string name="launch_error_message">Tidak dapat membuka aplikasi pilihan atau Play Store.</string>
+
+    <!-- Penilaian Komunitas (v0.2.0) -->
+    <string name="community_vote_title">Pengalaman Komunitas</string>
+    <string name="community_vote_loading">Memuat laporan komunitas…</string>
+    <string name="community_vote_empty">Belum ada laporan untuk chip atau kelas ini. Mainkan satu match dan jadilah penilai pertama.</string>
+    <string name="community_vote_early_soc" tools:ignore="PluralsCandidate">Laporan awal %3$s: %1$d Lancar · %2$d Panas</string>
+    <string name="community_vote_early_tier" tools:ignore="PluralsCandidate">Laporan awal %3$s: %1$d Lancar · %2$d Panas</string>
+    <string name="community_vote_percent_soc">%1$d%% Lancar · %2$d pemain %3$s</string>
+    <string name="community_vote_percent_tier">%1$d%% Lancar · %2$d pemain %3$s</string>
+    <string name="community_vote_btn_stable">Lancar</string>
+    <string name="community_vote_btn_heated">Panas</string>
+    <string name="community_vote_thermal_advisory">Catatan Komunitas: Cukup banyak pemain melaporkan HP panas di mode ini. Coba mode Adem &amp; Hemat Baterai untuk sesi panjang.</string>
+    <string name="community_vote_queued_offline">Tersimpan offline — penilaian kamu akan terkirim otomatis saat terhubung.</string>
+    <string name="community_vote_privacy_note">Anonim · Tanpa akun · Tanpa nama, email, atau lokasi</string>
+
+    <!-- Layar Kondisi Perangkat -->
+    <string name="health_identity_title">Identitas Hardware</string>
+    <string name="health_monitor_title">Monitor Termal &amp; Baterai Langsung</string>
+    <string name="health_guide_title">Panduan Termal &amp; Kenyamanan Jujur</string>
+    <string name="health_guide_tip_1">Hindari mengecas sambil main — panas baterai mempercepat throttling CPU/GPU.</string>
+    <string name="health_guide_tip_2">Lepas casing tebal saat sesi panjang bila bodi HP mulai terasa hangat.</string>
+    <string name="health_guide_tip_3" formatted="false">Jaga kecerahan layar sekitar 65–75% alih-alih 100% untuk menghemat daya dan mengurangi panas.</string>
+    <string name="health_guide_tip_4">Tutup aplikasi latar belakang yang berat secara manual daripada percaya aplikasi \"pembersih RAM\" palsu.</string>
+    <string name="health_shortcuts_title">Pintasan Resmi Sistem</string>
+    <string name="shortcut_display_settings">Setelan Layar &amp; Refresh Rate</string>
+    <string name="shortcut_battery_settings">Setelan Baterai &amp; Performa</string>
+
+    <!-- Komitmen Kejujuran & Keamanan -->
+    <string name="safety_commitment_title" formatted="false">100% Aman Tanpa Risiko Ban</string>
+    <string name="safety_commitment_body">FpsPal tidak pernah mengubah file game, memori, atau folder terlindungi. Aplikasi membaca sensor hardware dan termal resmi Android untuk menyarankan setting di dalam game.</string>
+
+    <!-- Setelan -->
+    <string name="settings_language">Bahasa</string>
+    <string name="settings_language_system">Ikuti Sistem</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_tr">Türkçe</string>
+    <string name="settings_language_id">Bahasa Indonesia</string>
+    <string name="settings_language_pt_br">Português (Brasil)</string>
+    <string name="settings_language_es">Español</string>
+    <string name="settings_catalog_title">Database Katalog Profil</string>
+    <string name="settings_catalog_version">Versi Katalog</string>
+    <string name="settings_catalog_source">Sumber Aktif</string>
+    <string name="settings_catalog_last_check">Terakhir Dicek</string>
+    <string name="settings_catalog_never_checked">Belum pernah dicek (siap offline)</string>
+    <string name="settings_check_updates">Cek Pembaruan Profil</string>
+    <string name="settings_checking_updates">Mengecek CDN…</string>
+    <string name="settings_update_up_to_date">Katalog v%1$s sudah paling mutakhir.</string>
+    <string name="settings_update_updated">Diperbarui ke katalog v%1$s.</string>
+    <string name="settings_update_failed">Gagal mengecek pembaruan: %1$s</string>
+    <string name="settings_permissions_title">Izin yang Transparan</string>
+    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Pemeriksaan pasif katalog CDN dan penilaian komunitas anonim.\n• ACCESS_NOTIFICATION_POLICY: Tombol DND opsional atas persetujuan pengguna.\n• &lt;queries&gt; terarah: Hanya mendeteksi 10 game yang didukung (tanpa QUERY_ALL_PACKAGES, tanpa Penyimpanan, tanpa Overlay).</string>
+    <string name="settings_privacy_title">Kebijakan Privasi</string>
+    <string name="settings_privacy_body">Penilaian komunitas bersifat anonim dan tidak butuh akun. Kami tidak pernah mengumpulkan nama, email, atau lokasi kamu. Baca dengan jelas apa saja yang dikirim dan alasannya.</string>
+    <string name="settings_privacy_action">Buka Kebijakan Privasi</string>
+    <string name="settings_feedback_title">Masukan Profil &amp; Perangkat</string>
+    <string name="settings_feedback_body">Menemukan setting yang kurang pas untuk HP kamu atau ingin game lain ditambahkan? Kirim laporan lewat GitHub.</string>
+    <string name="settings_feedback_action">Laporkan Setting / Minta Perangkat</string>
+    <string name="settings_app_version_format">FpsPal v%1$s · Tanpa Iklan · Tanpa Pelacak</string>
+</resources>

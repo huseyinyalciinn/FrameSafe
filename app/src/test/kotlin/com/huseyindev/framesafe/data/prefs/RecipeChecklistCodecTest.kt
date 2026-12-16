@@ -1,9 +1,12 @@
 package com.huseyindev.framesafe.data.prefs
 
+import com.huseyindev.framesafe.data.model.LocalizedText
+import com.huseyindev.framesafe.ui.common.resolveLanguageCode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class RecipeChecklistCodecTest {
 
@@ -48,7 +51,28 @@ class RecipeChecklistCodecTest {
     fun `AppLanguage parses stored codes safely`() {
         assertEquals(AppLanguage.TURKISH, AppLanguage.fromStored("tr"))
         assertEquals(AppLanguage.ENGLISH, AppLanguage.fromStored("EN"))
+        assertEquals(AppLanguage.INDONESIAN, AppLanguage.fromStored("id"))
+        assertEquals(AppLanguage.INDONESIAN, AppLanguage.fromStored("in"))
+        assertEquals(AppLanguage.PORTUGUESE_BR, AppLanguage.fromStored("pt-BR"))
+        assertEquals(AppLanguage.SPANISH, AppLanguage.fromStored("es"))
+        assertEquals(AppLanguage.SPANISH, AppLanguage.fromStored("es-419"))
         assertEquals(AppLanguage.SYSTEM, AppLanguage.fromStored(null))
         assertEquals(AppLanguage.SYSTEM, AppLanguage.fromStored("unknown"))
+    }
+
+    @Test
+    fun `resolveLanguageCode maps Wave 2 locales and falls back catalog text to English`() {
+        assertEquals("id", resolveLanguageCode(AppLanguage.SYSTEM, Locale.forLanguageTag("id-ID")))
+        assertEquals("id", resolveLanguageCode(AppLanguage.SYSTEM, Locale.forLanguageTag("in-ID")))
+        assertEquals("pt-BR", resolveLanguageCode(AppLanguage.SYSTEM, Locale.forLanguageTag("pt-BR")))
+        assertEquals("es", resolveLanguageCode(AppLanguage.SYSTEM, Locale.forLanguageTag("es-MX")))
+        assertEquals("tr", resolveLanguageCode(AppLanguage.SYSTEM, Locale.forLanguageTag("tr-TR")))
+        assertEquals("en", resolveLanguageCode(AppLanguage.SYSTEM, Locale.forLanguageTag("vi-VN")))
+
+        val sample = LocalizedText(tr = "Düşük", en = "Low")
+        assertEquals("Düşük", sample.resolve("tr"))
+        assertEquals("Low", sample.resolve("id"))
+        assertEquals("Low", sample.resolve("pt-BR"))
+        assertEquals("Low", sample.resolve("es"))
     }
 }

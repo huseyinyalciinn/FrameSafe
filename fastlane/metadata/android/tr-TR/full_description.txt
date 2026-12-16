@@ -30,7 +30,7 @@ SÜRÜM 0.2'DE DESTEKLENEN OYUNLAR
 PUBG Mobile, Call of Duty: Mobile, Mobile Legends: Bang Bang, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Free Fire, Roblox ve EA SPORTS FC Mobile gibi popüler oyunlar için reçeteler hazırdır. Hindistan'daki BGMI, Call of Duty: Mobile'ın Garena sürümü ve Vietnam'daki VNG sürümleri gibi bölgesel sürümler de tanınır. Yeni oyunlar ve cihazlar veritabanı güncellemeleriyle eklenir.
 
 DİLLER
-Türkçe ve İngilizce; uygulama içinden anında değiştirilebilir.
+Uygulama arayüzü Türkçe, İngilizce, Endonezce, Portekizce (Brezilya) ve İspanyolca destekler; uygulama içinden anında değiştirilebilir. Oyun içi ayar reçete kartları Türkçe ve İngilizcedir.
 
 GERİ BİLDİRİM
 Reçete telefonuna uymadı mı? Ayarlar ekranından GitHub üzerinden bildir ya da huseyinyalciinn@gmail.com adresine yaz. Her bildirim aynı cihazı kullanan bir sonraki oyuncuya yardım eder.

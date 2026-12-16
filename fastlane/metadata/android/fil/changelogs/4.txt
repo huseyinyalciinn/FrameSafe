@@ -1,0 +1,5 @@
+FpsPal 0.2.2
+• Kinikilala ang mga rehiyonal na edisyon ng laro: Call of Duty: Mobile (Garena), BGMI at mga VNG edition
+• Available na sa Filipino ang pahina sa Play Store
+• Interface ng app: English, Turkish, Indonesian, Portuguese (Brazil) at Spanish
+• Walang ads, walang tracker at walang binabagong file ng laro

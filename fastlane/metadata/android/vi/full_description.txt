@@ -1,0 +1,38 @@
+FpsPal đọc phần cứng thực tế của điện thoại và chỉ rõ những tùy chọn nên chọn ngay trong menu cài đặt của chính trò chơi, giúp các trận đấu dài mượt hơn, mát hơn và giữ FPS ổn định. Ứng dụng không bao giờ can thiệp vào tệp game.
+
+FpsPal không hứa hẹn phép màu và không thể vượt quá giới hạn phần cứng của máy bạn. Điều FpsPal làm là giúp bạn chọn mức thiết lập hạn chế nóng máy, giảm tụt khung hình đột ngột và đỡ hao pin, dựa trên chip xử lý (SoC), GPU, RAM, tần số quét màn hình và nhiệt độ hiện tại.
+
+CÁCH HOẠT ĐỘNG
+• Nhận diện thiết bị: hãng, mẫu máy, chip xử lý (SoC), GPU, RAM, tần số quét màn hình và phiên bản Android. Không cần cấp quyền đặc biệt.
+• Đối chiếu chip của bạn với phân hạng hiệu năng và chọn công thức cài đặt cho tựa game bạn muốn chơi.
+• Chọn chế độ trải nghiệm: Mát & Tiết Kiệm Pin, Cân Bằng Mượt hoặc FPS Ổn Định Tối Đa.
+• Làm theo danh sách kiểm tra từng bước dùng đúng tên mục trong menu game, kèm giải thích ngắn gọn cho từng tùy chọn.
+
+KIỂM TRA TRƯỚC KHI VÀO TRẬN
+• Theo dõi trực tiếp nhiệt độ pin, trạng thái nhiệt, mức pin và cảnh báo khi vừa sạc vừa chơi.
+• Xem dung lượng bộ nhớ khả dụng và gợi ý độ sáng màn hình hợp lý.
+• Công tắc Không Làm Phiền (DND) tùy chọn trước trận đấu. Bạn có thể cấp quyền trong Cài đặt Android hoặc bỏ qua.
+• Mở trực tiếp trò chơi ngay từ FpsPal.
+
+ĐÁNH GIÁ TỪ CỘNG ĐỒNG
+• Sau trận đấu, chọn "Chạy Mượt" hoặc "Máy Nóng" cho dòng chip và cấu hình game của bạn.
+• Xem người chơi dùng cùng chip đánh giá cấu hình đó ra sao. Tỷ lệ phần trăm chỉ hiển thị khi đã có đủ lượt báo cáo, tránh con số sai lệch từ một vài lượt bình chọn.
+• Không cần tài khoản, không cần đăng ký.
+
+AN TOÀN VÀ MINH BẠCH
+• Không bao giờ chỉnh sửa tệp game, dữ liệu OBB hay bộ nhớ trò chơi. Không root, không mod, không chèn mã.
+• Không quảng cáo, không trình theo dõi và không dùng mã định danh quảng cáo.
+• Không quét danh sách toàn bộ ứng dụng trên máy; chỉ kiểm tra các tựa game được hỗ trợ đã cài đặt hay chưa.
+• Hoạt động ngoại tuyến. Cơ sở dữ liệu cấu hình tự làm mới tối đa mỗi ngày một lần.
+• Ứng dụng gọn nhẹ, không chạy ngầm gây hao pin.
+
+TRÒ CHƠI HỖ TRỢ TRONG PHIÊN BẢN 0.2
+Có sẵn công thức cho các tựa game phổ biến như PUBG Mobile (bao gồm bản VNG tại Việt Nam), Call of Duty: Mobile (bản quốc tế, Garena và VNG), Liên Minh Huyền Thoại: Tốc Chiến / League of Legends: Wild Rift (bao gồm bản VNG), Free Fire, Mobile Legends: Bang Bang, Genshin Impact, Brawl Stars, eFootball, Roblox và EA SPORTS FC Mobile. Game và thiết bị bổ sung được cập nhật qua cơ sở dữ liệu.
+
+NGÔN NGỮ
+Giao diện ứng dụng hiện hỗ trợ tiếng Anh, tiếng Thổ Nhĩ Kỳ, tiếng Indonesia, tiếng Bồ Đào Nha (Brazil) và tiếng Tây Ban Nha. Giao diện tiếng Việt trong ứng dụng đang được chuẩn bị.
+
+GÓP Ý
+Công thức chưa sát với máy của bạn? Hãy gửi báo cáo từ màn hình Cài đặt qua GitHub hoặc gửi thư tới huseyinyalciinn@gmail.com. Mỗi phản hồi đều giúp người chơi tiếp theo có cùng thiết bị.
+
+FpsPal là công cụ độc lập, không liên kết, không được chứng thực hay tài trợ bởi bất kỳ nhà phát hành trò chơi nào nêu trên. Mọi tên trò chơi và nhãn hiệu đều thuộc về chủ sở hữu tương ứng.
