@@ -99,7 +99,7 @@
     <string name="community_vote_btn_heated">Ran Hot</string>
     <string name="community_vote_thermal_advisory">Community Advisory: Many players reported heating in this mode. Consider switching to Cool &amp; Battery for long sessions.</string>
     <string name="community_vote_queued_offline">Saved offline — your vote will sync automatically when connected.</string>
-    <string name="community_vote_privacy_note">Anonymous · No account · Zero personal data collected</string>
+    <string name="community_vote_privacy_note">Anonymous · No account · No name, email or location</string>
 
     <!-- Device Health Screen -->
     <string name="health_identity_title">Hardware Identity</string>
@@ -134,6 +134,9 @@
     <string name="settings_update_failed">Update check failed: %1$s</string>
     <string name="settings_permissions_title">Transparent Permissions</string>
     <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Passive CDN catalog checks and anonymous community profile voting.\n• ACCESS_NOTIFICATION_POLICY: Optional user-initiated DND toggle.\n• Targeted &lt;queries&gt;: Detects only the 10 supported games (no QUERY_ALL_PACKAGES, no Storage, no Overlay).</string>
+    <string name="settings_privacy_title">Privacy Policy</string>
+    <string name="settings_privacy_body">Community votes are anonymous and need no account. We never collect your name, email or location. Read exactly what is sent and why.</string>
+    <string name="settings_privacy_action">Open Privacy Policy</string>
     <string name="settings_feedback_title">Profile &amp; Device Requests</string>
     <string name="settings_feedback_body">Spotted an inaccurate setting for your phone or want a new game added? Send a report on GitHub.</string>
     <string name="settings_feedback_action">Report Setting / Request Device</string>

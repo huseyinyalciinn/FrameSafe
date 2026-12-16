@@ -1,15 +1,15 @@
 # Durum Defteri — MobileGameOptimizer (STATE)
 
-> Son güncelleme: 2026-12-15 18:10 (Europe/Istanbul)
+> Son güncelleme: 2026-12-16 09:35 (Europe/Istanbul)
 
 ## Mevcut Aşama
-- **Durum:** **P2 (`v0.2.0`) Canlı Topluluk Profil Oylaması (Cloudflare Workers + D1 + Edge Cache) & İmzalı Release AAB (R8 Full Mode, `2.76 MB`) Tamamlandı!** (Sırada: P2 Lansman & Play Store Mağaza Hazırlığı)
+- **Durum:** **P2.5 (`v0.2.1`, `versionCode 3`) — Uygulama içi Gizlilik Politikası linki + Data Safety ile tutarlı oy kartı metni + CI düzeltmesi tamamlandı; imzalı AAB hazır (henüz commit/push edilmedi).** (Sırada: commit + push [gizlilik URL'si push'a kadar 404] → ekran görüntüleri → Play hesabı onayı → 12×14 kapalı test)
 - **Çalışma Adı:** **FrameSafe** *(Alternatif: PlayFit)*
 - **Paket Kimliği:** `com.huseyindev.framesafe`
 - **GitHub Deposu:** `https://github.com/huseyinyalciinn/FrameSafe`
 - **Sosyal & Büyüme Merkezi:** `C:\Users\husey\.gemini\antigravity\scratch\HuseyinDevHQ\projects\mobile-game-optimizer.md`
 - **Teknoloji Yığını:** **Native Android — Kotlin 2.1 + Jetpack Compose (Material 3, `minSdk = 26`, `targetSdk = 36`, AGP `8.8.0`)**
-- **Hedef Platform:** Sadece Android (MVP `v0.1.0`)
+- **Hedef Platform:** Sadece Android (MVP `v0.1.0`) — **Hedef pazar: Global** *(2026-12-16 Hüseyin Bey kararı; basit isim + ASO/SEO + dil dalgaları araştırması BACKLOG P2.5'te, video reklam brifi HQ'da: `HuseyinDevHQ/docs/framesafe_global_buyume_ve_video_reklam_brifi.md`)*
 
 ## Netleşen Çekirdek Kararlar & Kurulan Altyapı
 1. **Android Proje İskeleti:** `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `gradle/wrapper/gradle-wrapper.properties` + üretilmiş `gradlew.bat` / `gradlew` / `gradle-wrapper.jar` (Gradle `8.11.1`), `app/build.gradle.kts` (`androidResources.localeFilters`, `bundle.language.enableSplit = false`, katı `lint` bloğu), `app/proguard-rules.pro`.
@@ -29,3 +29,13 @@
    - **Android `v0.2.0` Topluluk Oylaması (`0 KB` Ek SDK):** `CommunityVoteModels.kt`, `CommunityVoteRepository.kt` (`HttpURLConnection` + `DataStore` çevrimdışı kuyruk + iyimser güncelleme), `GameProfileScreen.kt` içinde `CommunityFeedbackCard` (`Bende Stabil / Isındı`, `n < 3` iken sahte yüzde göstermeme, `≥ %40` ısınmada topluluk uyarısı) ve 3 yeni JVM test dosyası eklendi (**55/55 birim testi** geçti).
    - **İmzalı Release AAB & R8 Full Mode:** `versionCode = 2`, `versionName = "0.2.0"`, Git-dışı PKCS12 RSA 4096-bit `upload-keystore.jks` + `keystore.properties` (ve CI env-var desteği), sertleştirilmiş `proguard-rules.pro`, `docs/RELEASE_SIGNING.md` ve güncellenmiş `.github/workflows/android-ci.yml`.
    - **Doğrulanan Release Çıktıları:** `app-release.aab` (**`2.76 MB`**, `jarsigner -verify` → `jar verified.`), `app-release.apk` (**`1.16 MB`**, `apksigner` & `aapt2` doğrulandı), `mapping.txt` (`22.39 MB`), `bundletool build-apks` (`3.29 MB`), `lintRelease` (**0 hata, 0 uyarı**).
+9. **P2 (`v0.2.0`) Play Store Mağaza Listeleme & Lansman Paketi (`2026-12-16`):**
+   - **Mağaza Metinleri (fastlane `supply` formatı):** `fastlane/metadata/android/{en-US,tr-TR}/` → `title.txt` (EN `FrameSafe: Game Settings Guide` 30/30, TR `FrameSafe: Oyun Ayar Rehberi` 28/30), `short_description.txt` (78/80), `full_description.txt` (EN 2.664, TR 2.799 / 4000), `changelogs/2.txt`; uzunluk + yasaklı kelime taraması temiz.
+   - **Dokümanlar:** `docs/PLAY_STORE_LISTING.md` (EAÜ 8 soru, başlık karar matrisi, SEO terim haritası, yasaklı kelime listesi, kategori/IARC/hedef kitle, grafik varlık & 7 ekran görüntüsü planı, yayın kontrol listesi), `docs/DATA_SAFETY.md` (koddan doğrulanmış veri akışı envanteri + Console form cevapları), `docs/PRIVACY_POLICY.md` (EN + TR, tek URL).
+   - **Data Safety Kararı:** PRD'deki "No data collected" artık geçersiz → **Uygulama etkinliği (Diğer işlemler)** + **Cihaz veya diğer kimlikler** (takma adlı `voterHash`, saatlik hash'li IP kovası) *Toplanıyor · Paylaşılmıyor · İsteğe bağlı · Aktarımda şifreli*; silme isteği `v0.2.0`'da "Hayır" (hesapsız eşleştirme imkânsız) → P3 "Oylarımı geri çek" ile "Evet".
+   - **Lansman Kiti:** `HuseyinDevHQ/docs/framesafe_lansman_duyuru_kiti.md` (Aşama 0: 12×14 kapalı test tester toplama — WhatsApp, Technopat, DonanımHaber, X, Reddit tester takası; Aşama 1: X, YouTube Shorts senaryosu, `r/androidapps`, Discord/Facebook, değer-önce PUBG `TIER_B` ayar gönderisi).
+10. **P2.5 (`v0.2.1`) Yayın Öncesi Uyum & CI Düzeltmesi (`2026-12-16`):**
+   - **CI Kök Nedenleri:** Koşu `49566928601` (`0530249`) → eski `android-actions/setup-android@v3` adımı (zaten `33721be` ile düzeltilmişti, koşu `49567381842` başarılı). Koşu `49610623810` (`5dd7520`) → **0 iş, ad = dosya yolu** = geçersiz workflow: adım düzeyindeki `if: ${{ secrets.X != '' }}` (`secrets` bağlamı `if:` içinde yasak). Düzeltme: secret `env:` ile aktarıldı, kabukta `[ -n ]` kontrolü + `$GITHUB_ENV`'e `FRAMESAFE_STORE_FILE`; build adımındaki `secrets` ifadesi kaldırıldı.
+   - **Gizlilik Linki:** `SystemShortcuts.PRIVACY_POLICY_URL` + `openPrivacyPolicy()`, `SettingsScreen` içinde yeni `privacy_card` (PrivacyTip ikonu, açıklama + "Gizlilik Politikasını Aç" butonu); 3 yeni TR/EN anahtar (`settings_privacy_title/body/action`) → **107 anahtar** her iki dilde.
+   - **Oy Kartı Metni:** `community_vote_privacy_note` → TR "Anonim · Üyeliksiz · Kimlik ve konum yok" / EN "Anonymous · No account · No name, email or location".
+   - **Sürüm & Doğrulama:** `versionCode 3` / `0.2.1`, `fastlane/.../changelogs/3.txt` (TR/EN); `testDebugUnitTest lintRelease bundleRelease` → **55/55 test, 0 lint sorunu**, `app-release.aab` **`2.77 MB`**, `jarsigner -verify` → `jar verified.` (CN=FrameSafe, RSA 4096, SHA384withRSA), birleşik manifest `versionCode=3`/`versionName=0.2.1`.

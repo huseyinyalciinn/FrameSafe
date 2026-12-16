@@ -99,7 +99,7 @@
     <string name="community_vote_btn_heated">Isındı</string>
     <string name="community_vote_thermal_advisory">Topluluk Uyarısı: Oyuncuların önemli kısmı bu modda ısınma bildirdi. Uzun maçlar için Serin &amp; Uzun Pil modunu deneyebilirsiniz.</string>
     <string name="community_vote_queued_offline">Çevrimdışı kaydedildi — bağlantı geldiğinde otomatik gönderilecek.</string>
-    <string name="community_vote_privacy_note">Anonim · Üyeliksiz · Kişisel veri toplanmaz</string>
+    <string name="community_vote_privacy_note">Anonim · Üyeliksiz · Kimlik ve konum yok</string>
 
     <!-- Cihaz Sağlığı Ekranı -->
     <string name="health_identity_title">Tam Donanım Kimliği</string>
@@ -134,6 +134,9 @@
     <string name="settings_update_failed">Güncelleme denetimi başarısız: %1$s</string>
     <string name="settings_permissions_title">Şeffaf İzin Listesi</string>
     <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Pasif CDN katalog kontrolü ve anonim topluluk profil oylaması.\n• ACCESS_NOTIFICATION_POLICY: İsteğe bağlı kullanıcı onaylı DND anahtarı.\n• Hedefli &lt;queries&gt;: Sadece desteklenen 10 oyunu algılar (QUERY_ALL_PACKAGES, Depolama veya Ekran Üstü izin yok).</string>
+    <string name="settings_privacy_title">Gizlilik Politikası</string>
+    <string name="settings_privacy_body">Topluluk oyları anonimdir ve üyelik gerektirmez. Adınız, e-postanız veya konumunuz asla toplanmaz. Neyin, neden gönderildiğini açıkça okuyun.</string>
+    <string name="settings_privacy_action">Gizlilik Politikasını Aç</string>
     <string name="settings_feedback_title">Profil &amp; Cihaz Talebi</string>
     <string name="settings_feedback_body">Telefonunuz için hatalı bir ayar gördüyseniz veya yeni cihaz/oyun eklenmesini istiyorsanız GitHub üzerinden bildirin.</string>
     <string name="settings_feedback_action">Ayar Bildir / Cihaz İste</string>

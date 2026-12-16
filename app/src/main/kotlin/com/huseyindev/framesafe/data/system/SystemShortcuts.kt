@@ -15,6 +15,10 @@ object SystemShortcuts {
     private const val FEEDBACK_URL =
         "https://github.com/huseyinyalciinn/FrameSafe/issues/new"
 
+    /** Public privacy policy (EN + TR) required by Google Play User Data policy. */
+    const val PRIVACY_POLICY_URL =
+        "https://github.com/huseyinyalciinn/FrameSafe/blob/master/docs/PRIVACY_POLICY.md"
+
     fun launchInstalledGame(
         context: Context,
         checker: InstalledGamesChecker,
@@ -59,8 +63,12 @@ object SystemShortcuts {
         )
     }
 
-    fun openFeedbackPage(context: Context): Boolean {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(FEEDBACK_URL)).apply {
+    fun openFeedbackPage(context: Context): Boolean = openWebPage(context, FEEDBACK_URL)
+
+    fun openPrivacyPolicy(context: Context): Boolean = openWebPage(context, PRIVACY_POLICY_URL)
+
+    private fun openWebPage(context: Context, url: String): Boolean {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         return safeStartActivity(context, intent)

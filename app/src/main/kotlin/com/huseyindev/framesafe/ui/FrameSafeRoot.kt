@@ -230,7 +230,8 @@ fun FrameSafeRoot(
                             updateState = state.updateState,
                             onSelectLanguage = { lang -> viewModel.setLanguage(lang) },
                             onCheckUpdates = { viewModel.checkForCatalogUpdates(force = true) },
-                            onOpenFeedback = { SystemShortcuts.openFeedbackPage(baseContext) }
+                            onOpenFeedback = { SystemShortcuts.openFeedbackPage(baseContext) },
+                            onOpenPrivacyPolicy = { SystemShortcuts.openPrivacyPolicy(baseContext) }
                         )
                     }
                 }
