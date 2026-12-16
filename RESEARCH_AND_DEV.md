@@ -160,3 +160,10 @@ Kırmızı çizgiye %100 uyumlu (*Booster, Lag Fix, FPS Boost, ban* içermeyen),
 - **Bölgesel paketler:** Katalogda ayrı oyun olarak değil, aynı oyunun `packageNames` listesine eklendi (aynı ayar menüsü → aynı reçete; 150 profil sayısı korunur). Global paket ilk sırada: hiçbiri yüklü değilse Play Store yedek linki global sürüme gider.
 - **JSON-LD notu:** `MobileApplication` işaretlemesi geçerli, ancak Google'ın yazılım uygulaması zengin sonucu genelde `aggregateRating`/`review` ister; gerçek Play puanları oluşmadan bu alan **eklenmez** (sahte işaretleme cezası). Bugünkü değer: marka varlığı (entity) + hreflang ile doğru dil sayfası.
 - **Site mimarisi:** Tek kaynak üretici (`tools/build_site.mjs`) + CI'da `--check` (elle düzenlenen HTML ile kaynak arasında sapma olmaz); gizlilik sayfası `docs/PRIVACY_POLICY.md`'den üretilir → tek metin, iki çıktı.
+
+## 2026-12-16 — Play Store Görsel Paketi (EAÜ 8 Boyutlu Araştırma & Spesifikasyonlar)
+- **Google Play 2026 Teknik Limitleri:**
+  - **Uygulama İkonu:** `512×512 px`, **32-bit RGBA PNG**, tam kare (önceden yuvarlatma/gölge yasak — Play maskeyi otomatik uygular), ≤ `1 MB`, ana sembol merkezi **%61–66 güvenli daire** içinde (`ic_launcher` ile birebir hizalı).
+  - **Öne Çıkan Grafik:** `1024×500 px`, **24-bit RGB PNG (alpha yasak)**, ≤ `15 MB`, kenarlardan ≥ `50 px` güvenli alan ve merkez `(512, 250)` etrafında `160×160 px` video play butonu boşluğu.
+  - **Telefon Ekran Görüntüleri:** `1080×1920 px` (`9:16`, ≤ `2:1` sınırı; ham `1080×2280` `2.11:1` olduğu için doğrudan yüklenmemeli), **24-bit RGB PNG (alpha yasak)**, ≤ `8 MB`, üstte thumbnail'de okunan 4–6 kelimelik yüksek kontrast başlık + gerçek UI.
+- **Kazanan $0 Otomasyon Mimarisi:** `tools/build_store_assets.mjs` (`Node.js + HTML/CSS/SVG + Chrome/Edge headless + ffmpeg/ffprobe`) → doğrudan `fastlane/metadata/android/{en-US,tr-TR}/images/` yapısına 18 doğrulanmış PNG üretir ve gelecek dil dalgaları (Dalga 1A/1B) için tek sözlükten saniyeler içinde çoğaltılabilir.

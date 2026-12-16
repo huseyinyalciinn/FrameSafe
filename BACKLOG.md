@@ -30,7 +30,7 @@
 - [x] **Worker katalog manifesti `2026.12.16.1`** *(2026-12-16)* — `backend/framesafe-worker/worker.js` `catalogVersion: "2026.12.16.1"` + SHA-256 (`8503af33...`) güncellenip `wrangler deploy` (`91aba7cc-2046-4a09-b675-74e19fac5113`) edildi ve canlı `/v1/catalog/manifest.json` doğrulandı.
 - [ ] **Dalga 1B mağaza listelemeleri** (`fil`, `vi`, `th`, `ar`, `ru-RU`) + Dalga 2 uygulama içi `strings.xml` (`values-in`, `values-pt-rBR`, `values-es`) *(Model: Standart · Çaba: Orta)*.
 - [ ] *(İsteğe bağlı)* GitHub reposunu `FpsPal` olarak yeniden adlandırma — Pages URL'si değişir (`build_site.mjs` `SITE_URL` tek satır), Worker `profilesUrl` raw linki güncellenmeli.
-- [ ] **Mağaza görselleri** — 512 px ikon, 1024×500 öne çıkan grafik (oyun logosu yok), Galaxy S10+ Wireless ADB demo modunda 7 ekran görüntüsü (TR + EN). *(Global isim kararından sonra.)*
+- [x] **Mağaza görselleri** *(2026-12-16)* — EAÜ 8 boyutlu ön araştırma sonrası Galaxy S10+ `v0.2.2` imzalı Release APK smoke testi 0 hatayla geçti; Samsung Yardım Menüsü geçici gizlenerek temiz 7 TR + 7 EN ham çekim alındı; `tools/build_store_assets.mjs` (`Node + Chrome headless + ffmpeg`) ile **18 final Play Store görseli** (`512×512` 32-bit ikon, TR+EN `1024×500` 24-bit öne çıkan grafik, 7 TR + 7 EN `1080×1920` 9:16 24-bit başlık çerçeveli ekran görüntüsü) `fastlane/metadata/android/{en-US,tr-TR}/images/` altına üretilip `ffprobe` + görsel QA ile doğrulandı.
 - [ ] **[ONAY] Google Play geliştirici hesabı (~$25 tek seferlik)** — Hüseyin Bey onayı bekliyor.
 - [ ] **Kapalı test 12×14** — Google Grubu `framesafe-testers`, AAB yükleme, lansman kitindeki Aşama 0 gönderileri, 14 gün sonra üretim erişimi başvurusu.
 

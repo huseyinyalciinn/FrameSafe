@@ -25,3 +25,6 @@ keystore.properties
 .DS_Store
 Thumbs.db
 *.log
+
+# Raw device screenshot captures (final assets live in fastlane/metadata/android/)
+store_assets/

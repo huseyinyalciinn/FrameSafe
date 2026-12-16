@@ -1,9 +1,9 @@
 # Durum Defteri — MobileGameOptimizer (STATE)
 
-> Son güncelleme: 2026-12-16 20:14 (Europe/Istanbul)
+> Son güncelleme: 2026-12-16 21:08 (Europe/Istanbul)
 
 ## Mevcut Aşama
-- **Durum:** **P2.5 (`v0.2.2`, `versionCode 4`) — GitHub Pages (`/privacy/` HTTP 200) yayında, `SystemShortcuts.PRIVACY_POLICY_URL` Pages adresine taşındı (`92ef81c`, Android CI #8 yeşil) ve Worker OTA katalog manifesti `2026.12.16.1` ile canlıya alındı.** (Sırada: Dalga 1B mağaza listelemeleri / mağaza görselleri → Play hesabı onayı → 12×14 kapalı test; isteğe bağlı: Search Console'a `sitemap.xml` gönderimi)
+- **Durum:** **P2.5 (`v0.2.2`, `versionCode 4`) — Play Store görsel paketi (18/18 final varlık: `512×512` 32-bit ikon, TR/EN `1024×500` 24-bit öne çıkan grafik, 7 TR + 7 EN `1080×1920` 9:16 24-bit başlık çerçeveli ekran görüntüsü) `fastlane/metadata/android/{en-US,tr-TR}/images/` altına üretilip görsel QA'dan geçti.** (Sırada: Dalga 1B mağaza listelemeleri → Google Play geliştirici hesabı onayı (~$25) → 12×14 kapalı test)
 - **Marka Adı:** **FpsPal** *(2026-12-16 Hüseyin Bey onayı; eski çalışma adı `FrameSafe` yalnızca iç tanımlayıcılarda kalır: paket kimliği, GitHub repo adı, Worker alt alanı, Kotlin sınıf/tema adları, `framesafe_prefs`)*
 - **Paket Kimliği:** `com.huseyindev.framesafe`
 - **GitHub Deposu:** `https://github.com/huseyinyalciinn/FrameSafe`
@@ -57,4 +57,12 @@
 14. **P2.5 Pages Aktivasyonu, Gizlilik URL Geçişi & Worker Manifest `2026.12.16.1` (`2026-12-16 20:14`):**
     - **GitHub Pages:** Pages #2 (`49853883905`) **`success`**; `https://huseyinyalciinn.github.io/FrameSafe/privacy/` **`HTTP 200`** doğrulandı.
     - **Gizlilik URL Geçişi:** `SystemShortcuts.PRIVACY_POLICY_URL` → `https://huseyinyalciinn.github.io/FrameSafe/privacy/` taşındı; `testDebugUnitTest lintRelease` başarılı; `92ef81c` (`fix(privacy): use Pages privacy URL`) `master`'a push edildi; Android CI #8 (`49855098018`) **`success`**.
-    - **Worker OTA Manifesti:** `backend/framesafe-worker/worker.js` `CATALOG_MANIFEST` `catalogVersion: "2026.12.16.1"` ve raw `profiles_v1.json` SHA-256 (`8503af333f875539b04dbc2b605ac1a3a0fedee5d062135c79b0e95bb606fb3f`) ile güncellenip `wrangler deploy` (`91aba7cc-2046-4a09-b675-74e19fac5113`) edildi; canlı `https://framesafe-api.huseyinyalciinn.workers.dev/v1/catalog/manifest.json` doğrulandı.
+    - **Worker OTA Manifesti:** `backend/framesafe-worker/worker.js` `CATALOG_MANIFEST` `catalogVersion: "2026.12.16.1"` ve raw `profiles_v1.json` SHA-256 (`8503af333f875539b04dbc2b605ac1a3a0fedee5d062135c79b0e95bb606fb3f`) ile güncellenip `wrangler deploy` (`91aba7cc-2046-4a09-b675-74e19fac5113`) edildi; canlı `https://framesafe-api.huseyinyalciinn.workers.dev/v1/catalog/manifest.json` doğrulandı; `c74b07f` ile `master`'a push edildi.
+15. **P2.5 (`v0.2.2`) Gerçek Cihaz Release Smoke Test & 7+7 Ham Ekran Görüntüsü (`2026-12-16 20:55`):**
+    - **Derleme & Kurulum:** İmzalı `app-release.apk` (`versionCode=4`, `versionName=0.2.2`, R8 Full Mode) derlenip Galaxy S10+ (`SM-G975F`, Android 12 / API 31) üzerine Kablosuz ADB (`192.168.1.3:37427`) ile kuruldu.
+    - **Doğrulananlar:** `FpsPal` marka adı, `v2026.12.16.1` katalog sürümü, `Samsung SM-G975F` / `Exynos 9820` / `Mali-G76` / `7,2 GB RAM` / `33,5–34,1°C` / `Headroom 0.76 (10s)`, `<queries>` ile `Mobile Legends: Bang Bang` algılama, `Topluluk Deneyimi` (`Anonim · Üyeliksiz · Kimlik ve konum yok`), `Gizlilik Politikası` kartı, `FpsPal v0.2.2 · No Ads · No Tracking` altbilgisi, anlık TR↔EN geçişi ve temiz `logcat` (0 çökme).
+    - **Ham Ekran Görüntüleri (`1080×2280`, Demo Modu `10:00`):** `enabled_accessibility_services null` + `accessibility_enabled 0` ile Samsung Yardım Menüsü geçici gizlenerek tertemiz 7 TR + 7 EN ham çekim alındı (işlem sonunda cihaz erişilebilirlik/dil/demo ayarları birebir geri yüklendi).
+16. **P2.5 (`v0.2.2`) Play Store Final Görsel Paketi — EAÜ 6 Aşamalı Üretim (`2026-12-16 21:08`):**
+    - **EAÜ Araştırma & Karar:** ASO & Play Store Görsel Araştırmacısı 2026 Play teknik kurallarını doğruladı: ham `1080×2280` (`2.11:1 > 2:1`) yerine `1080×1920` (`9:16`) çerçeveli tuval, Feature Graphic ve ekran görüntülerinde **24-bit RGB (alpha'sız) PNG**, 512×512 ikonda tam kare **32-bit RGBA PNG** (yuvarlatmasız/gölgesiz, 62% güvenli daire).
+    - **Otonom Üretim Hattı (`tools/build_store_assets.mjs`):** Sıfır ek npm bağımlılığı ($0) ile `Node.js + HTML/SVG + Chrome headless + ffmpeg/ffprobe` boru hattı kuruldu; `101.4%` yatay overscan ile sağdaki 8px turuncu Edge şeridi de sıfırlandı.
+    - **Doğrulanan 18 Final Varlık (`fastlane/metadata/android/{en-US,tr-TR}/images/`):** `icon.png` (`512×512`, `rgba`, `83.8 KB`), `featureGraphic.png` (`1024×500`, `rgb24`, `~293 KB`, merkez `160×160` play butonu bölgesi sakin), `phoneScreenshots/01_games.png`–`07_settings.png` (`1080×1920`, `rgb24`, `~425–498 KB`, 7 TR + 7 EN) — tamamı görsel QA'dan geçti.
