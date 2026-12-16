@@ -17,7 +17,7 @@ object SystemShortcuts {
 
     /** Public privacy policy (EN + TR) required by Google Play User Data policy. */
     const val PRIVACY_POLICY_URL =
-        "https://github.com/huseyinyalciinn/FrameSafe/blob/master/docs/PRIVACY_POLICY.md"
+        "https://huseyinyalciinn.github.io/FrameSafe/privacy/"
 
     fun launchInstalledGame(
         context: Context,
