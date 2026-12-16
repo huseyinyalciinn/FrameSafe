@@ -11,13 +11,24 @@
 
     <!--
         Targeted package visibility ONLY (Play Store compliant: avoids QUERY_ALL_PACKAGES).
-        Declares the MVP Top 10 supported games and Play Store link intent.
+        Declares the MVP Top 10 supported games, their regional publisher editions
+        (India: BGMI, SEA: Garena CoDM, Vietnam: VNG) and the Play Store link intent.
+        Every package here must also appear in assets/profiles_v1.json packageNames
+        (enforced by BundledCatalogValidationTest).
     -->
     <queries>
         <!-- 1. PUBG Mobile -->
         <package android:name="com.tencent.ig" />
+        <!-- 1a. BGMI - Battlegrounds Mobile India (KRAFTON India) -->
+        <package android:name="com.pubg.imobile" />
+        <!-- 1b. PUBG Mobile VN (VNG) -->
+        <package android:name="com.vng.pubgmobile" />
         <!-- 2. Call of Duty: Mobile -->
         <package android:name="com.activision.callofduty.shooter" />
+        <!-- 2a. Call of Duty: Mobile - Garena (SEA) -->
+        <package android:name="com.garena.game.codm" />
+        <!-- 2b. Call of Duty: Mobile VN (VNG) -->
+        <package android:name="com.vng.codmvn" />
         <!-- 3. Mobile Legends: Bang Bang -->
         <package android:name="com.mobile.legends" />
         <!-- 4. Genshin Impact (Global / CN) -->
@@ -27,6 +38,8 @@
         <package android:name="com.supercell.brawlstars" />
         <!-- 6. League of Legends: Wild Rift -->
         <package android:name="com.riotgames.league.wildrift" />
+        <!-- 6a. Wild Rift VN (VNG) -->
+        <package android:name="com.riotgames.league.wildriftvn" />
         <!-- 7. eFootball -->
         <package android:name="jp.konami.pesam" />
         <!-- 8. Free Fire & Free Fire MAX -->

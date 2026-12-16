@@ -114,6 +114,60 @@ class BundledCatalogValidationTest {
         assertTrue(budgetResults.first().adjustments.any { it.type == RuntimeAdjustmentType.RAM_TIER_STEP_DOWN })
     }
 
+    @Test
+    fun `regional publisher editions are mapped to their base game and stay behind the global package`() {
+        val catalog = loadBundledCatalog()
+        val byId = catalog.games.associateBy { it.id }
+
+        val expectedRegional = mapOf(
+            "pubg_mobile" to listOf("com.pubg.imobile", "com.vng.pubgmobile"),
+            "cod_mobile" to listOf("com.garena.game.codm", "com.vng.codmvn"),
+            "wild_rift" to listOf("com.riotgames.league.wildriftvn")
+        )
+        val expectedPrimary = mapOf(
+            "pubg_mobile" to "com.tencent.ig",
+            "cod_mobile" to "com.activision.callofduty.shooter",
+            "wild_rift" to "com.riotgames.league.wildrift"
+        )
+        for ((gameId, regional) in expectedRegional) {
+            val game = byId[gameId]
+            assertNotNull("Missing game $gameId", game)
+            // Global package stays first: it is the Play Store fallback when nothing is installed.
+            assertEquals(expectedPrimary[gameId], game!!.packageNames.first())
+            assertTrue("$gameId must contain $regional", game.packageNames.containsAll(regional))
+        }
+
+        val allPackages = catalog.games.flatMap { it.packageNames }
+        assertEquals("A package must belong to exactly one game", allPackages.size, allPackages.toSet().size)
+    }
+
+    @Test
+    fun `every catalog package is declared in manifest queries and vice versa`() {
+        val manifestFile = listOf(
+            File("src/main/AndroidManifest.xml"),
+            File("app/src/main/AndroidManifest.xml")
+        ).firstOrNull { it.exists() }
+        assertNotNull("AndroidManifest.xml must exist", manifestFile)
+
+        val manifest = manifestFile!!.readText(Charsets.UTF_8)
+        val queriesBlock = Regex("<queries>([\\s\\S]*?)</queries>").find(manifest)?.groupValues?.get(1)
+        assertNotNull("Manifest must declare <queries>", queriesBlock)
+        val declared = Regex("<package\\s+android:name=\"([^\"]+)\"").findAll(queriesBlock!!)
+            .map { it.groupValues[1] }
+            .toSet()
+        assertTrue(
+            "QUERY_ALL_PACKAGES must not be requested",
+            !Regex("<uses-permission[^>]*QUERY_ALL_PACKAGES").containsMatchIn(manifest)
+        )
+
+        val catalogPackages = loadBundledCatalog().games.flatMap { it.packageNames }.toSet()
+        assertEquals(
+            "Manifest <queries> and profiles_v1.json packageNames must match exactly",
+            catalogPackages.sorted(),
+            declared.sorted()
+        )
+    }
+
     private fun makeHw(
         manufacturer: String,
         brand: String,

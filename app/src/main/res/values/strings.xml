@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">FrameSafe</string>
+    <string name="app_name">FpsPal</string>
     <string name="app_tagline">Ban-Free Hardware-Matched Game Settings</string>
 
     <!-- Bottom Navigation -->
@@ -80,7 +80,7 @@
     <string name="dnd_subtitle_active">Notifications muted for gameplay</string>
     <string name="dnd_subtitle_ready">Mute notifications before entering a match</string>
     <string name="dnd_subtitle_needs_access">Tap to grant optional DND access in Android Settings</string>
-    <string name="dnd_return_banner">FrameSafe enabled DND for your session. Turn it off now?</string>
+    <string name="dnd_return_banner">FpsPal enabled DND for your session. Turn it off now?</string>
     <string name="dnd_turn_off_action">Turn Off DND</string>
     <string name="action_launch_game">Launch Game</string>
     <string name="action_view_play_store">View on Play Store</string>
@@ -115,7 +115,7 @@
 
     <!-- Honesty & Safety Banner -->
     <string name="safety_commitment_title" formatted="false">100% Ban-Free Guarantee</string>
-    <string name="safety_commitment_body">FrameSafe never modifies game files, memory, or protected directories. It reads official Android hardware/thermal sensors to recommend verified in-game settings.</string>
+    <string name="safety_commitment_body">FpsPal never modifies game files, memory, or protected directories. It reads official Android hardware/thermal sensors to recommend verified in-game settings.</string>
 
     <!-- Settings -->
     <string name="settings_language">Language</string>
@@ -140,5 +140,5 @@
     <string name="settings_feedback_title">Profile &amp; Device Requests</string>
     <string name="settings_feedback_body">Spotted an inaccurate setting for your phone or want a new game added? Send a report on GitHub.</string>
     <string name="settings_feedback_action">Report Setting / Request Device</string>
-    <string name="settings_app_version_format">FrameSafe v%1$s · No Ads · No Tracking</string>
+    <string name="settings_app_version_format">FpsPal v%1$s · No Ads · No Tracking</string>
 </resources>

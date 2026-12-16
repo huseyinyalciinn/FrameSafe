@@ -1,7 +1,7 @@
-# FrameSafe Privacy Policy / Gizlilik Politikası
+# FpsPal Privacy Policy / Gizlilik Politikası
 
-**Effective date / Yürürlük tarihi:** 16 December 2026 / 16 Aralık 2026
-**App / Uygulama:** FrameSafe (`com.huseyindev.framesafe`), version 0.2.0 and later
+**Effective date / Yürürlük tarihi:** 16 December 2026 / 16 Aralık 2026 (name update / isim güncellemesi)
+**App / Uygulama:** FpsPal (formerly "FrameSafe" / eski adıyla "FrameSafe"; `com.huseyindev.framesafe`), version 0.2.0 and later
 **Developer / Geliştirici:** Hüseyin Yalçın — huseyinyalciinn@gmail.com
 
 [English](#english) · [Türkçe](#türkçe)
@@ -10,13 +10,13 @@
 
 ## English
 
-FrameSafe is an independent Android app that suggests in-game graphics and frame-rate settings for your phone. This policy explains what data the app uses, what leaves your device and why. In short: **no account, no ads, no advertising ID, no tracking, no selling of data.**
+FpsPal is an independent Android app that suggests in-game graphics and frame-rate settings for your phone. This policy explains what data the app uses, what leaves your device and why. In short: **no account, no ads, no advertising ID, no tracking, no selling of data.**
 
 ### 1. Data that stays on your device
 The following is read or stored only on your phone and is never sent to us:
 - Device hardware details: brand, model, device code name, chipset (SoC), GPU name, total and available RAM, screen resolution and refresh rate, Android version.
 - Battery temperature, battery level, charging state and thermal status.
-- Whether the supported games are installed. FrameSafe checks only the specific games it supports; it does not read your full app list.
+- Whether the supported games are installed. FpsPal checks only the specific games it supports; it does not read your full app list.
 - Your preferences: language, checklist progress, Do Not Disturb session flag, last update check time and votes waiting to be sent while offline.
 - A random value ("local salt") created on first use, used only to build the vote key described below.
 
@@ -46,18 +46,18 @@ These providers may keep standard technical logs under their own privacy policie
 - `ACCESS_NOTIFICATION_POLICY`: only if you choose to use the Do Not Disturb switch; you grant it in Android settings and can revoke it any time.
 - Targeted package visibility for the supported games only (no `QUERY_ALL_PACKAGES`). No location, camera, microphone, contacts, storage or overlay permissions.
 
-FrameSafe never reads, modifies or injects anything into game files, OBB data or game memory.
+FpsPal never reads, modifies or injects anything into game files, OBB data or game memory.
 
 ### 5. Security
 All network traffic uses HTTPS; the app refuses non-HTTPS connections for voting and catalog updates. Server inputs are validated and size-limited.
 
 ### 6. Your choices and deletion
 - Voting is optional. If you never vote, nothing except catalog update requests leaves your device.
-- Clearing FrameSafe's app data or uninstalling the app deletes the local salt and all local data. Your earlier votes can then no longer be linked to your device and remain only as anonymous counts.
+- Clearing FpsPal's app data or uninstalling the app deletes the local salt and all local data. Your earlier votes can then no longer be linked to your device and remain only as anonymous counts.
 - Because there are no accounts, we cannot identify which votes belong to you. You can still contact us with any privacy question at huseyinyalciinn@gmail.com.
 
 ### 7. Children
-FrameSafe is not directed to children under 13 and does not knowingly collect personal information from them.
+FpsPal is not directed to children under 13 and does not knowingly collect personal information from them.
 
 ### 8. Changes
 If this policy changes, the new version will be published at this address with a new effective date, and significant changes will be mentioned in the app's release notes.
@@ -69,13 +69,13 @@ Hüseyin Yalçın — huseyinyalciinn@gmail.com — https://github.com/huseyinya
 
 ## Türkçe
 
-FrameSafe, telefonuna uygun oyun içi grafik ve kare hızı ayarlarını öneren bağımsız bir Android uygulamasıdır. Bu politika, uygulamanın hangi verileri kullandığını, hangilerinin cihazından çıktığını ve nedenini açıklar. Kısaca: **hesap yok, reklam yok, reklam kimliği yok, takip yok, veri satışı yok.**
+FpsPal, telefonuna uygun oyun içi grafik ve kare hızı ayarlarını öneren bağımsız bir Android uygulamasıdır. Bu politika, uygulamanın hangi verileri kullandığını, hangilerinin cihazından çıktığını ve nedenini açıklar. Kısaca: **hesap yok, reklam yok, reklam kimliği yok, takip yok, veri satışı yok.**
 
 ### 1. Cihazında kalan veriler
 Aşağıdakiler yalnızca telefonunda okunur veya saklanır, bize asla gönderilmez:
 - Donanım bilgileri: marka, model, cihaz kod adı, işlemci (SoC), GPU adı, toplam ve kullanılabilir RAM, ekran çözünürlüğü ve yenileme hızı, Android sürümü.
 - Pil sıcaklığı, pil seviyesi, şarj durumu ve termal durum.
-- Desteklenen oyunların yüklü olup olmadığı. FrameSafe yalnızca desteklediği belirli oyunları kontrol eder; tüm uygulama listeni okumaz.
+- Desteklenen oyunların yüklü olup olmadığı. FpsPal yalnızca desteklediği belirli oyunları kontrol eder; tüm uygulama listeni okumaz.
 - Tercihlerin: dil, kontrol listesi ilerlemesi, Rahatsız Etme oturum bayrağı, son güncelleme kontrol zamanı ve çevrimdışıyken gönderilmeyi bekleyen oylar.
 - İlk kullanımda oluşturulan ve yalnızca aşağıdaki oy anahtarını üretmek için kullanılan rastgele bir değer ("yerel tuz").
 
@@ -105,18 +105,18 @@ Bu sağlayıcılar kendi gizlilik politikaları kapsamında standart teknik logl
 - `ACCESS_NOTIFICATION_POLICY`: yalnızca Rahatsız Etme anahtarını kullanmayı seçersen; izni Android ayarlarından sen verirsin ve istediğin zaman geri alabilirsin.
 - Yalnızca desteklenen oyunlar için hedefli paket görünürlüğü (`QUERY_ALL_PACKAGES` yok). Konum, kamera, mikrofon, kişiler, depolama veya ekran üstü izni yok.
 
-FrameSafe oyun dosyalarını, OBB verisini veya oyun belleğini asla okumaz, değiştirmez veya bunlara bir şey enjekte etmez.
+FpsPal oyun dosyalarını, OBB verisini veya oyun belleğini asla okumaz, değiştirmez veya bunlara bir şey enjekte etmez.
 
 ### 5. Güvenlik
 Tüm ağ trafiği HTTPS kullanır; uygulama oylama ve katalog güncellemelerinde HTTPS olmayan bağlantıları reddeder. Sunucu girdileri doğrulanır ve boyut sınırlıdır.
 
 ### 6. Seçimlerin ve silme
 - Oylama isteğe bağlıdır. Hiç oy vermezsen katalog güncelleme istekleri dışında cihazından hiçbir şey çıkmaz.
-- FrameSafe'in uygulama verilerini temizlemek veya uygulamayı kaldırmak yerel tuzu ve tüm yerel verileri siler. Önceki oyların artık cihazına bağlanamaz ve yalnızca anonim sayılar olarak kalır.
+- FpsPal'in uygulama verilerini temizlemek veya uygulamayı kaldırmak yerel tuzu ve tüm yerel verileri siler. Önceki oyların artık cihazına bağlanamaz ve yalnızca anonim sayılar olarak kalır.
 - Hesap olmadığı için hangi oyların sana ait olduğunu tespit edemeyiz. Her türlü gizlilik sorusu için huseyinyalciinn@gmail.com adresinden bize ulaşabilirsin.
 
 ### 7. Çocuklar
-FrameSafe 13 yaş altındaki çocuklara yönelik değildir ve onlardan bilerek kişisel bilgi toplamaz.
+FpsPal 13 yaş altındaki çocuklara yönelik değildir ve onlardan bilerek kişisel bilgi toplamaz.
 
 ### 8. Değişiklikler
 Bu politika değişirse yeni sürüm bu adreste yeni yürürlük tarihiyle yayınlanır; önemli değişiklikler uygulamanın sürüm notlarında belirtilir.

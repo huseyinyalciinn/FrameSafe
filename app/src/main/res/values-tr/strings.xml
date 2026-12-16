@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FrameSafe</string>
+    <string name="app_name">FpsPal</string>
     <string name="app_tagline">Ban Riski Sıfır · Donanıma Özel Oyun Ayarları</string>
 
     <!-- Alt Menü -->
@@ -115,7 +115,7 @@
 
     <!-- Dürüstlük & Güvenlik Taahhüdü -->
     <string name="safety_commitment_title" formatted="false">%100 Ban Riski Sıfır Güvencesi</string>
-    <string name="safety_commitment_body">FrameSafe oyun dosyalarına, belleğe veya korumalı klasörlere asla müdahale etmez. Resmi Android donanım/termal sensörlerini okuyarak doğrulanmış oyun içi ayar reçetesi sunar.</string>
+    <string name="safety_commitment_body">FpsPal oyun dosyalarına, belleğe veya korumalı klasörlere asla müdahale etmez. Resmi Android donanım/termal sensörlerini okuyarak doğrulanmış oyun içi ayar reçetesi sunar.</string>
 
     <!-- Ayarlar -->
     <string name="settings_language">Dil</string>
@@ -140,5 +140,5 @@
     <string name="settings_feedback_title">Profil &amp; Cihaz Talebi</string>
     <string name="settings_feedback_body">Telefonunuz için hatalı bir ayar gördüyseniz veya yeni cihaz/oyun eklenmesini istiyorsanız GitHub üzerinden bildirin.</string>
     <string name="settings_feedback_action">Ayar Bildir / Cihaz İste</string>
-    <string name="settings_app_version_format">FrameSafe v%1$s · Reklamsız · İzleme Yok</string>
+    <string name="settings_app_version_format">FpsPal v%1$s · Reklamsız · İzleme Yok</string>
 </resources>

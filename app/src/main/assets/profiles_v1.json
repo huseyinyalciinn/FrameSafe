@@ -1,11 +1,13 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026.12.15.1",
+  "catalogVersion": "2026.12.16.1",
   "games": [
     {
       "id": "pubg_mobile",
       "packageNames": [
-        "com.tencent.ig"
+        "com.tencent.ig",
+        "com.pubg.imobile",
+        "com.vng.pubgmobile"
       ],
       "title": "PUBG Mobile",
       "genre": "Battle Royale",
@@ -1480,7 +1482,9 @@
     {
       "id": "cod_mobile",
       "packageNames": [
-        "com.activision.callofduty.shooter"
+        "com.activision.callofduty.shooter",
+        "com.garena.game.codm",
+        "com.vng.codmvn"
       ],
       "title": "Call of Duty: Mobile",
       "genre": "FPS",
@@ -7036,7 +7040,8 @@
     {
       "id": "wild_rift",
       "packageNames": [
-        "com.riotgames.league.wildrift"
+        "com.riotgames.league.wildrift",
+        "com.riotgames.league.wildriftvn"
       ],
       "title": "League of Legends: Wild Rift",
       "genre": "MOBA",
