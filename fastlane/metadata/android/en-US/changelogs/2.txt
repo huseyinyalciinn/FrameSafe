@@ -1,0 +1,6 @@
+First public test release (0.2.0)
+• Settings recipes for 10 popular games in 3 comfort modes
+• Live pre-game check: battery temperature, thermal status, charging warning
+• Optional Do Not Disturb switch and one-tap game launch
+• New: anonymous "Runs Smooth / Ran Hot" community feedback per chipset
+• English and Turkish

@@ -1,0 +1,6 @@
+İlk herkese açık test sürümü (0.2.0)
+• 10 popüler oyun için 3 konfor modunda ayar reçeteleri
+• Canlı oyun öncesi kontrol: pil sıcaklığı, termal durum, şarj uyarısı
+• İsteğe bağlı Rahatsız Etme anahtarı ve tek dokunuşla oyun başlatma
+• Yeni: işlemci bazında anonim "Bende Stabil / Isındı" topluluk geri bildirimi
+• Türkçe ve İngilizce

@@ -1,0 +1,38 @@
+FrameSafe telefonunun gerçek donanımını okur ve oyunun kendi ayar menüsünde hangi seçenekleri seçmen gerektiğini adım adım gösterir. Böylece uzun maçlar daha akıcı, daha serin ve daha stabil geçer. Oyun dosyalarına asla dokunmaz.
+
+FrameSafe mucize vaat etmez; telefonunun donanım sınırlarını yükseltemez. Yaptığı iş şudur: işlemcine (SoC), GPU'na, RAM'ine, ekran yenileme hızına ve o anki sıcaklığa bakarak ısınmayı, ani kare düşüşlerini ve hızlı pil tüketimini önleyen ayarları seçmene yardım eder.
+
+NASIL ÇALIŞIR?
+• Cihazını tanır: marka, model, işlemci (SoC), GPU, RAM, ekran yenileme hızı ve Android sürümü. Özel bir izin gerekmez.
+• İşlemcini bir performans sınıfıyla eşleştirir ve seçtiğin oyun için ayar reçetesi hazırlar.
+• Konfor modunu seç: Serin & Uzun Pil, Dengeli Akıcı veya Maksimum Stabil FPS.
+• Oyunun kendi menü adlarını kullanan adım adım kontrol listesini takip et; her ayarın yanında tek satırlık "neden" açıklaması bulunur.
+
+OYUN ÖNCESİ KONTROL
+• Canlı pil sıcaklığı, termal durum, pil seviyesi ve şarjdayken oynama uyarısı.
+• Kullanılabilir bellek ve ekran parlaklığı önerileri.
+• Maçtan önce isteğe bağlı Rahatsız Etme (DND) anahtarı. İzni Android ayarlarından sen verirsin ya da hiç kullanmazsın.
+• Oyunu doğrudan FrameSafe içinden başlat.
+
+TOPLULUK GERİ BİLDİRİMİ
+• Maçtan sonra işlemcin ve oyun profilin için "Bende Stabil" veya "Isındı" de.
+• Aynı işlemciyi kullanan oyuncuların o profili nasıl değerlendirdiğini gör. Yüzdeler yalnızca yeterli bildirim biriktiğinde gösterilir; bir iki oya dayanan yanıltıcı rakamlar görmezsin.
+• Hesap yok, üyelik yok.
+
+TASARIMDAN GÜVENLİ VE ŞEFFAF
+• Oyun dosyalarını, OBB verisini veya oyun belleğini asla değiştirmez. Root, mod veya enjekte edilen betik yok.
+• Reklam yok, takip aracı yok, reklam kimliği yok.
+• Uygulama listeni taramaz; yalnızca desteklenen oyunların yüklü olup olmadığına bakar.
+• Çevrimdışı çalışır. Ayar veritabanı günde en fazla bir kez sessizce yenilenir.
+• Hafif uygulama; pilini arka planda tüketen servis yok.
+
+SÜRÜM 0.2'DE DESTEKLENEN OYUNLAR
+PUBG Mobile, Call of Duty: Mobile, Mobile Legends: Bang Bang, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Free Fire, Roblox ve EA SPORTS FC Mobile gibi popüler oyunlar için reçeteler hazırdır. Yeni oyunlar ve cihazlar veritabanı güncellemeleriyle eklenir.
+
+DİLLER
+Türkçe ve İngilizce; uygulama içinden anında değiştirilebilir.
+
+GERİ BİLDİRİM
+Reçete telefonuna uymadı mı? Ayarlar ekranından GitHub üzerinden bildir ya da huseyinyalciinn@gmail.com adresine yaz. Her bildirim aynı cihazı kullanan bir sonraki oyuncuya yardım eder.
+
+FrameSafe bağımsız bir araçtır. Yukarıda adı geçen oyun yayıncılarının hiçbiriyle bağlantılı değildir, onlar tarafından onaylanmamış veya desteklenmemiştir. Tüm oyun adları ve ticari markalar sahiplerine aittir.

@@ -173,7 +173,7 @@ Her profil kaydı `v0.2.0` topluluk oylamasıyla uyumlu olacak şekilde benzersi
 ## 7. Fonksiyonel Olmayan Gereksinimler
 
 - **Performans & Boyut:** Soğuk başlangıç < 1.0 sn, APK/AAB boyutu < 10 MB (hedef 5–7 MB), sıfır arka plan pil tüketen servis.
-- **Gizlilik & Sıfır Veri Toplama (MVP):** MVP'de hiçbir kullanıcı kimliği, reklam kimliği (AD_ID) veya yüklü tüm uygulama listesi dışarı gönderilmez. Play Store Data Safety beyanı *"No data collected"* olarak tutulabilir (yalnızca pasif CDN JSON indirmesi yapılır).
+- **Gizlilik & Sıfır Veri Toplama (MVP):** MVP'de hiçbir kullanıcı kimliği, reklam kimliği (AD_ID) veya yüklü tüm uygulama listesi dışarı gönderilmez. Play Store Data Safety beyanı *"No data collected"* olarak tutulabilir (yalnızca pasif CDN JSON indirmesi yapılır). **Güncelleme (2026-12-16, `v0.2.0`):** Topluluk oylaması ile bu beyan değişti → bkz. `docs/DATA_SAFETY.md` (Uygulama etkinliği + takma adlı kimlik, isteğe bağlı, paylaşılmıyor).
 - **Lokalizasyon:** Tüm UI ve profil reçeteleri ilk günden **Türkçe (`tr`)** ve **İngilizce (`en`)** tam destekli olmalıdır.
 - **Erişilebilirlik & Tasarım:** Koyu tema öncelikli (OLED dostu koyu zemin), yüksek kontrastlı okunabilir tipografi, büyük dokunma hedefleri (`≥ 48dp`).
 
