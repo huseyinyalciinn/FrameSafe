@@ -1,0 +1,60 @@
+name: Pages (landing + privacy)
+
+# Deploys site/ to GitHub Pages: https://huseyinyalciinn.github.io/FrameSafe/
+# One-time setup: repo Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+on:
+  push:
+    branches: [master]
+    paths:
+      - "site/**"
+      - "tools/**"
+      - "docs/PRIVACY_POLICY.md"
+      - "fastlane/metadata/**"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    paths:
+      - "site/**"
+      - "tools/**"
+      - "docs/PRIVACY_POLICY.md"
+      - "fastlane/metadata/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Store listing lint (limits + banned words)
+        run: node tools/check_store_metadata.mjs
+      - name: Generated site is up to date
+        run: node tools/build_site.mjs --check
+      - name: Site SEO lint (hreflang, JSON-LD, sitemap, links)
+        run: node tools/check_site.mjs
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: lint
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

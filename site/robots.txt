@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://huseyinyalciinn.github.io/FrameSafe/sitemap.xml

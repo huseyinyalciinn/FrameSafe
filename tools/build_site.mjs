@@ -1,0 +1,487 @@
+#!/usr/bin/env node
+// FpsPal static site generator for GitHub Pages ($0 hosting).
+// Single source of truth -> site/: 6 localized landing pages with reciprocal
+// hreflang + canonical, MobileApplication JSON-LD, /privacy/, sitemap.xml,
+// robots.txt, 404.html. No external fonts, scripts, cookies or analytics.
+// Usage: node tools/build_site.mjs          (writes site/)
+//        node tools/build_site.mjs --check  (fails if site/ is out of date)
+import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const outDir = join(root, "site");
+
+// Change this single line if the GitHub repo is renamed or a custom domain is added.
+export const SITE_URL = "https://huseyinyalciinn.github.io/FrameSafe/";
+const BRAND = "FpsPal";
+const PACKAGE_ID = "com.huseyindev.framesafe";
+const VERSION = "0.2.2";
+const LAST_MOD = "2026-12-16";
+const PLAY_LIVE = false; // flip to true once the production listing is public
+const PLAY_URL = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}&utm_source=web&utm_medium=landing&utm_campaign=seo`;
+const GITHUB_URL = "https://github.com/huseyinyalciinn/FrameSafe";
+const CONTACT = "huseyinyalciinn@gmail.com";
+
+const GAMES =
+  "PUBG Mobile / BGMI, Call of Duty: Mobile (Garena, VNG), Mobile Legends: Bang Bang, Free Fire, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Roblox, EA SPORTS FC Mobile";
+
+export const LOCALES = [
+  {
+    code: "en", hreflang: "en", path: "", ogLocale: "en_US", label: "English",
+    title: `${BRAND}: Game Settings Guide for Android`,
+    description: "FpsPal reads your phone's chipset, GPU, RAM and temperature and shows which in-game settings keep long matches smoother and cooler. No root, no ads.",
+    h1: "In-game settings matched to your phone",
+    lead: "FpsPal reads your real hardware and tells you which options to pick in your game's own settings menu, so long matches stay smoother, cooler and steadier. It never touches game files.",
+    ctaSoon: "Coming soon to Google Play", ctaPlay: "Get it on Google Play", ctaSource: "View on GitHub",
+    howTitle: "How it works",
+    how: [
+      "Detects brand, model, chipset (SoC), GPU, RAM, refresh rate and Android version. No special permission.",
+      "Matches your chipset to a performance class and picks a settings recipe for your game.",
+      "Choose a comfort mode: Cool & Battery, Balanced Smooth or Max Stable FPS, then follow the step-by-step checklist.",
+    ],
+    safeTitle: "Safe and transparent",
+    safe: [
+      "Never modifies game files, OBB data or game memory. No root, no mods.",
+      "No ads, no trackers, no advertising ID, no account.",
+      "Checks only whether supported games are installed. It does not scan your app list.",
+      "Works offline. The settings database refreshes at most once a day.",
+    ],
+    honestTitle: "Honest by design",
+    honest: "FpsPal cannot raise your phone's hardware limits. It helps you pick settings that avoid overheating, sudden frame drops and fast battery drain.",
+    gamesTitle: "Supported games",
+    gamesNote: "New games and devices arrive through database updates.",
+    langNote: "App interface: English and Turkish. More languages are on the way.",
+    privacy: "Privacy Policy", contact: "Contact",
+    disclaimer: "FpsPal is an independent tool and is not affiliated with, endorsed by or sponsored by any game publisher. All game names and trademarks belong to their respective owners.",
+    langMenu: "Language",
+  },
+  {
+    code: "tr", hreflang: "tr", path: "tr/", ogLocale: "tr_TR", label: "Türkçe",
+    title: `${BRAND}: Android Oyun Ayar Rehberi`,
+    description: "FpsPal telefonunun işlemcisini, GPU'sunu, RAM'ini ve sıcaklığını okur; uzun maçları daha akıcı ve serin tutan oyun içi ayarları gösterir. Root yok, reklam yok.",
+    h1: "Telefonuna özel oyun içi ayarlar",
+    lead: "FpsPal gerçek donanımını okur ve oyunun kendi ayar menüsünde hangi seçenekleri seçmen gerektiğini gösterir; uzun maçlar daha akıcı, daha serin ve daha stabil geçer. Oyun dosyalarına asla dokunmaz.",
+    ctaSoon: "Yakında Google Play'de", ctaPlay: "Google Play'den edinin", ctaSource: "GitHub'da incele",
+    howTitle: "Nasıl çalışır?",
+    how: [
+      "Marka, model, işlemci (SoC), GPU, RAM, yenileme hızı ve Android sürümünü tanır. Özel izin gerekmez.",
+      "İşlemcini bir performans sınıfıyla eşleştirir ve oyunun için ayar reçetesi seçer.",
+      "Konfor modunu seç: Serin & Uzun Pil, Dengeli Akıcı veya Maksimum Stabil FPS; ardından adım adım kontrol listesini izle.",
+    ],
+    safeTitle: "Güvenli ve şeffaf",
+    safe: [
+      "Oyun dosyalarını, OBB verisini veya oyun belleğini asla değiştirmez. Root yok, mod yok.",
+      "Reklam yok, takip aracı yok, reklam kimliği yok, hesap yok.",
+      "Yalnızca desteklenen oyunların yüklü olup olmadığına bakar; uygulama listeni taramaz.",
+      "Çevrimdışı çalışır. Ayar veritabanı günde en fazla bir kez yenilenir.",
+    ],
+    honestTitle: "Dürüst tasarım",
+    honest: "FpsPal telefonunun donanım sınırlarını yükseltemez. Isınmayı, ani kare düşüşlerini ve hızlı pil tüketimini önleyen ayarları seçmene yardım eder.",
+    gamesTitle: "Desteklenen oyunlar",
+    gamesNote: "Yeni oyunlar ve cihazlar veritabanı güncellemeleriyle eklenir.",
+    langNote: "Uygulama arayüzü: Türkçe ve İngilizce. Yeni diller yolda.",
+    privacy: "Gizlilik Politikası", contact: "İletişim",
+    disclaimer: "FpsPal bağımsız bir araçtır; hiçbir oyun yayıncısıyla bağlantılı değildir, onlar tarafından onaylanmamış veya desteklenmemiştir. Tüm oyun adları ve ticari markalar sahiplerine aittir.",
+    langMenu: "Dil",
+  },
+  {
+    code: "id", hreflang: "id", path: "id/", ogLocale: "id_ID", label: "Bahasa Indonesia",
+    title: `${BRAND}: Panduan Setting Game Android`,
+    description: "FpsPal membaca chipset, GPU, RAM dan suhu HP kamu, lalu menunjukkan setting grafik game agar match panjang lebih lancar dan adem. Tanpa root, tanpa iklan.",
+    h1: "Setting game yang pas untuk HP kamu",
+    lead: "FpsPal membaca spesifikasi asli HP kamu dan menunjukkan opsi yang sebaiknya dipilih di menu setting game itu sendiri, supaya match panjang lebih lancar, lebih adem dan FPS lebih stabil. FpsPal tidak pernah menyentuh file game.",
+    ctaSoon: "Segera hadir di Google Play", ctaPlay: "Dapatkan di Google Play", ctaSource: "Lihat di GitHub",
+    howTitle: "Cara kerjanya",
+    how: [
+      "Mengenali merek, model, chipset (SoC), GPU, RAM, refresh rate dan versi Android. Tanpa izin khusus.",
+      "Mencocokkan chipset kamu dengan kelas performa dan memilih resep setting untuk game kamu.",
+      "Pilih mode: Adem & Hemat Baterai, Seimbang Lancar atau FPS Stabil Maksimal, lalu ikuti checklist langkah demi langkah.",
+    ],
+    safeTitle: "Aman dan transparan",
+    safe: [
+      "Tidak pernah mengubah file game, data OBB atau memori game. Tanpa root, tanpa mod.",
+      "Tanpa iklan, tanpa pelacak, tanpa ID iklan, tanpa akun.",
+      "Hanya mengecek apakah game yang didukung terpasang. Tidak memindai daftar aplikasi kamu.",
+      "Bisa offline. Database setting diperbarui paling banyak sekali sehari.",
+    ],
+    honestTitle: "Jujur sejak awal",
+    honest: "FpsPal tidak bisa melampaui batas hardware HP kamu. FpsPal membantu memilih setting yang mengurangi HP cepat panas, frame drop mendadak dan baterai cepat habis.",
+    gamesTitle: "Game yang didukung",
+    gamesNote: "Game dan perangkat baru ditambahkan lewat pembaruan database.",
+    langNote: "Tampilan aplikasi saat ini dalam bahasa Inggris dan Turki. Bahasa Indonesia sedang disiapkan.",
+    privacy: "Kebijakan Privasi", contact: "Kontak",
+    disclaimer: "FpsPal adalah alat independen dan tidak berafiliasi dengan, didukung atau disponsori oleh penerbit game mana pun. Semua nama game dan merek dagang adalah milik pemiliknya masing-masing.",
+    langMenu: "Bahasa",
+  },
+  {
+    code: "pt-BR", hreflang: "pt-BR", path: "pt-br/", ogLocale: "pt_BR", label: "Português (Brasil)",
+    title: `${BRAND}: Ajustes para Jogos no Android`,
+    description: "O FpsPal lê o chipset, a GPU, a RAM e a temperatura do seu celular e mostra ajustes do jogo para partidas mais fluidas e frias. Sem root, sem anúncios.",
+    h1: "Ajustes do jogo certos para o seu celular",
+    lead: "O FpsPal lê o hardware real do seu celular e mostra quais opções escolher no próprio menu de configurações do jogo, para partidas longas mais fluidas, mais frias e estáveis. Ele nunca mexe nos arquivos do jogo.",
+    ctaSoon: "Em breve no Google Play", ctaPlay: "Disponível no Google Play", ctaSource: "Ver no GitHub",
+    howTitle: "Como funciona",
+    how: [
+      "Identifica marca, modelo, chipset (SoC), GPU, RAM, taxa de atualização e versão do Android. Sem permissões especiais.",
+      "Associa seu chipset a uma classe de desempenho e escolhe uma receita de ajustes para o seu jogo.",
+      "Escolha um modo: Frio e Economia de Bateria, Equilibrado e Fluido ou FPS Estável Máximo, e siga o checklist passo a passo.",
+    ],
+    safeTitle: "Seguro e transparente",
+    safe: [
+      "Nunca altera arquivos do jogo, dados OBB ou a memória do jogo. Sem root, sem mods.",
+      "Sem anúncios, sem rastreadores, sem ID de publicidade, sem conta.",
+      "Só verifica se os jogos suportados estão instalados. Não vasculha sua lista de apps.",
+      "Funciona offline. O banco de ajustes é atualizado no máximo uma vez por dia.",
+    ],
+    honestTitle: "Honesto por princípio",
+    honest: "O FpsPal não ultrapassa os limites do hardware do seu celular. Ele ajuda você a escolher ajustes que evitam o celular esquentando, quedas bruscas de quadros e bateria acabando rápido.",
+    gamesTitle: "Jogos suportados",
+    gamesNote: "Novos jogos e aparelhos chegam por atualizações do banco de dados.",
+    langNote: "Interface do app: inglês e turco. O português está em preparação.",
+    privacy: "Política de Privacidade", contact: "Contato",
+    disclaimer: "O FpsPal é uma ferramenta independente e não é afiliado, endossado ou patrocinado por nenhuma publicadora de jogos. Todos os nomes de jogos e marcas pertencem aos seus respectivos donos.",
+    langMenu: "Idioma",
+  },
+  {
+    code: "es-419", hreflang: "es-419", path: "es/", ogLocale: "es_LA", label: "Español (Latinoamérica)",
+    title: `${BRAND}: Ajustes para Juegos en Android`,
+    description: "FpsPal lee el chipset, la GPU, la RAM y la temperatura de tu celular y te muestra ajustes del juego para partidas más fluidas y frescas. Sin root, sin anuncios.",
+    h1: "Ajustes del juego pensados para tu celular",
+    lead: "FpsPal lee el hardware real de tu celular y te muestra qué opciones elegir en el propio menú de ajustes del juego, para que las partidas largas sean más fluidas, más frescas y estables. Nunca toca los archivos del juego.",
+    ctaSoon: "Muy pronto en Google Play", ctaPlay: "Disponible en Google Play", ctaSource: "Ver en GitHub",
+    howTitle: "Cómo funciona",
+    how: [
+      "Detecta marca, modelo, chipset (SoC), GPU, RAM, tasa de refresco y versión de Android. Sin permisos especiales.",
+      "Asocia tu chipset con una clase de rendimiento y elige una receta de ajustes para tu juego.",
+      "Elige un modo: Fresco y Ahorro de Batería, Equilibrado y Fluido o FPS Estables al Máximo, y sigue la lista paso a paso.",
+    ],
+    safeTitle: "Seguro y transparente",
+    safe: [
+      "Nunca modifica archivos del juego, datos OBB ni la memoria del juego. Sin root, sin mods.",
+      "Sin anuncios, sin rastreadores, sin ID de publicidad, sin cuenta.",
+      "Solo verifica si los juegos compatibles están instalados. No revisa tu lista de apps.",
+      "Funciona sin conexión. La base de ajustes se actualiza como máximo una vez al día.",
+    ],
+    honestTitle: "Honesto desde el diseño",
+    honest: "FpsPal no puede superar los límites del hardware de tu celular. Te ayuda a elegir ajustes que evitan el calentamiento, las caídas bruscas de cuadros y el consumo rápido de batería.",
+    gamesTitle: "Juegos compatibles",
+    gamesNote: "Nuevos juegos y dispositivos llegan con las actualizaciones de la base de datos.",
+    langNote: "Interfaz de la app: inglés y turco. El español está en preparación.",
+    privacy: "Política de Privacidad", contact: "Contacto",
+    disclaimer: "FpsPal es una herramienta independiente y no está afiliada, respaldada ni patrocinada por ninguna editora de juegos. Todos los nombres de juegos y marcas pertenecen a sus respectivos dueños.",
+    langMenu: "Idioma",
+  },
+  {
+    code: "hi", hreflang: "hi", path: "hi/", ogLocale: "hi_IN", label: "हिन्दी",
+    title: `${BRAND}: Android गेम सेटिंग्स गाइड`,
+    description: "FpsPal आपके फ़ोन का चिपसेट, GPU, RAM और तापमान पढ़कर बताता है कि कौन-सी गेम सेटिंग्स लंबे मैच को स्मूथ और कम गर्म रखती हैं। न रूट, न विज्ञापन।",
+    h1: "आपके फ़ोन के हिसाब से गेम सेटिंग्स",
+    lead: "FpsPal आपके फ़ोन का असली हार्डवेयर पढ़ता है और बताता है कि गेम के अपने सेटिंग्स मेनू में कौन-से विकल्प चुनें, ताकि लंबे मैच ज़्यादा स्मूथ, कम गर्म और स्थिर रहें। यह गेम फ़ाइलों को कभी नहीं छूता।",
+    ctaSoon: "जल्द ही Google Play पर", ctaPlay: "Google Play पर पाएँ", ctaSource: "GitHub पर देखें",
+    howTitle: "यह कैसे काम करता है",
+    how: [
+      "ब्रांड, मॉडल, चिपसेट (SoC), GPU, RAM, रिफ़्रेश रेट और Android वर्ज़न पहचानता है। किसी ख़ास अनुमति की ज़रूरत नहीं।",
+      "आपके चिपसेट को परफ़ॉर्मेंस क्लास से मिलाकर आपके गेम के लिए सेटिंग्स की रेसिपी चुनता है।",
+      "मोड चुनें: Cool & Battery, Balanced Smooth या Max Stable FPS, फिर स्टेप-बाय-स्टेप चेकलिस्ट फ़ॉलो करें।",
+    ],
+    safeTitle: "सुरक्षित और पारदर्शी",
+    safe: [
+      "गेम फ़ाइलें, OBB डेटा या गेम मेमोरी कभी नहीं बदलता। न रूट, न मॉड।",
+      "कोई विज्ञापन नहीं, कोई ट्रैकर नहीं, कोई विज्ञापन ID नहीं, कोई अकाउंट नहीं।",
+      "सिर्फ़ यह देखता है कि सपोर्टेड गेम इंस्टॉल हैं या नहीं। आपकी ऐप लिस्ट स्कैन नहीं करता।",
+      "ऑफ़लाइन काम करता है। सेटिंग्स डेटाबेस दिन में ज़्यादा से ज़्यादा एक बार अपडेट होता है।",
+    ],
+    honestTitle: "ईमानदार डिज़ाइन",
+    honest: "FpsPal आपके फ़ोन के हार्डवेयर की सीमा नहीं बढ़ा सकता। यह ऐसी सेटिंग्स चुनने में मदद करता है जिनसे फ़ोन गर्म होना, अचानक फ़्रेम ड्रॉप और बैटरी जल्दी ख़त्म होना कम हो।",
+    gamesTitle: "सपोर्टेड गेम",
+    gamesNote: "नए गेम और डिवाइस डेटाबेस अपडेट से जुड़ते रहते हैं।",
+    langNote: "ऐप इंटरफ़ेस: अंग्रेज़ी और तुर्की। हिंदी सपोर्ट पर काम चल रहा है।",
+    privacy: "प्राइवेसी पॉलिसी", contact: "संपर्क",
+    disclaimer: "FpsPal एक स्वतंत्र टूल है और किसी भी गेम पब्लिशर से जुड़ा, समर्थित या प्रायोजित नहीं है। सभी गेम नाम और ट्रेडमार्क उनके संबंधित मालिकों के हैं।",
+    langMenu: "भाषा",
+  },
+];
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const abs = (path) => SITE_URL + path;
+const rel = (fromPath, toPath) => "../".repeat(fromPath.split("/").filter(Boolean).length) + toPath;
+
+function hreflangLinks() {
+  const lines = LOCALES.map((l) => `  <link rel="alternate" hreflang="${l.hreflang}" href="${abs(l.path)}">`);
+  lines.push(`  <link rel="alternate" hreflang="x-default" href="${abs("")}">`);
+  return lines.join("\n");
+}
+
+function jsonLd(l) {
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    name: BRAND,
+    alternateName: "FpsPal: Game Settings Guide",
+    description: l.description,
+    url: abs(l.path),
+    inLanguage: l.hreflang,
+    operatingSystem: "Android 8.0+",
+    applicationCategory: "UtilitiesApplication",
+    softwareVersion: VERSION,
+    installUrl: PLAY_URL,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    author: { "@type": "Person", name: "Hüseyin Yalçın", url: GITHUB_URL },
+    sameAs: [GITHUB_URL],
+    // Intentionally no aggregateRating until real Google Play ratings exist.
+  };
+  return JSON.stringify(data, null, 2).replace(/</g, "\\u003c");
+}
+
+function langSwitcher(current) {
+  const items = LOCALES.map((l) =>
+    l.code === current.code
+      ? `<li><span aria-current="page" lang="${l.hreflang}">${esc(l.label)}</span></li>`
+      : `<li><a href="${rel(current.path, l.path) || "./"}" hreflang="${l.hreflang}" lang="${l.hreflang}">${esc(l.label)}</a></li>`
+  );
+  return `<nav class="langs" aria-label="${esc(current.langMenu)}"><ul>${items.join("")}</ul></nav>`;
+}
+
+function head({ lang, title, description, canonical, path, ogLocale, extra = "" }) {
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="canonical" href="${canonical}">
+${extra}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="${BRAND}">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="${canonical}">
+  <meta property="og:locale" content="${ogLocale}">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="${rel(path, "favicon.svg")}" type="image/svg+xml">
+  <link rel="stylesheet" href="${rel(path, "styles.css")}">
+</head>`;
+}
+
+function footer(l, path) {
+  return `<footer>
+    <p><a href="${rel(path, "privacy/")}">${esc(l.privacy)}</a> · ${esc(l.contact)}: <a href="mailto:${CONTACT}">${CONTACT}</a> · <a href="${GITHUB_URL}" rel="noopener">GitHub</a></p>
+    <p class="small">${esc(l.disclaimer)}</p>
+    <p class="small">© 2026 Hüseyin Yalçın · ${BRAND} v${VERSION}</p>
+  </footer>`;
+}
+
+function landing(l) {
+  const cta = PLAY_LIVE
+    ? `<a class="btn primary" href="${esc(PLAY_URL)}" rel="noopener">${esc(l.ctaPlay)}</a>`
+    : `<span class="btn primary disabled" aria-disabled="true">${esc(l.ctaSoon)}</span>`;
+  return `${head({
+    lang: l.hreflang, title: l.title, description: l.description, canonical: abs(l.path), path: l.path, ogLocale: l.ogLocale,
+    extra: hreflangLinks() + `\n  <script type="application/ld+json">\n${jsonLd(l)}\n  </script>`,
+  })}
+<body>
+  <header class="top">
+    <span class="logo" aria-hidden="true">◆</span> <span class="brand">${BRAND}</span>
+    ${langSwitcher(l)}
+  </header>
+  <main>
+    <section class="hero">
+      <h1>${esc(l.h1)}</h1>
+      <p class="lead">${esc(l.lead)}</p>
+      <p class="ctas">${cta} <a class="btn" href="${GITHUB_URL}" rel="noopener">${esc(l.ctaSource)}</a></p>
+    </section>
+    <section>
+      <h2>${esc(l.howTitle)}</h2>
+      <ol>${l.how.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+    </section>
+    <section>
+      <h2>${esc(l.safeTitle)}</h2>
+      <ul class="checks">${l.safe.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    </section>
+    <section>
+      <h2>${esc(l.honestTitle)}</h2>
+      <p>${esc(l.honest)}</p>
+    </section>
+    <section>
+      <h2>${esc(l.gamesTitle)}</h2>
+      <p>${esc(GAMES)}.</p>
+      <p class="small">${esc(l.gamesNote)} ${esc(l.langNote)}</p>
+    </section>
+  </main>
+  ${footer(l, l.path)}
+</body>
+</html>
+`;
+}
+
+// --- /privacy/ : rendered from docs/PRIVACY_POLICY.md (single source) ---
+function mdInline(s) {
+  return esc(s)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\[([^\]]+)\]\((#[^)]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/(^|[\s(])(https:\/\/[^\s<)]+)/g, '$1<a href="$2" rel="noopener">$2</a>')
+    .replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>');
+}
+function slug(s) {
+  return s.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, "").trim().replace(/\s+/g, "-");
+}
+function mdToHtml(md) {
+  const out = [];
+  let list = false;
+  const closeList = () => { if (list) { out.push("</ul>"); list = false; } };
+  for (const raw of md.split(/\r?\n/)) {
+    const line = raw.trimEnd();
+    let m;
+    if ((m = line.match(/^(#{1,3}) (.+)$/))) {
+      closeList();
+      const level = m[1].length;
+      const id = level === 2 ? ` id="${slug(m[2])}"` : "";
+      const lang = level === 2 && m[2] === "Türkçe" ? ' lang="tr"' : "";
+      out.push(`<h${level}${id}${lang}>${mdInline(m[2])}</h${level}>`);
+    } else if ((m = line.match(/^- (.+)$/))) {
+      if (!list) { out.push("<ul>"); list = true; }
+      out.push(`<li>${mdInline(m[1])}</li>`);
+    } else if (line === "---") {
+      closeList(); out.push("<hr>");
+    } else if (line === "") {
+      closeList();
+    } else {
+      closeList(); out.push(`<p>${mdInline(line)}</p>`);
+    }
+  }
+  closeList();
+  return out.join("\n");
+}
+
+function privacyPage() {
+  const md = readFileSync(join(root, "docs", "PRIVACY_POLICY.md"), "utf8");
+  const path = "privacy/";
+  const en = LOCALES[0];
+  // Mark the Turkish half with lang="tr" for screen readers and search engines.
+  let body = mdToHtml(md);
+  const trStart = body.indexOf('<h2 id="türkçe"');
+  if (trStart >= 0) body = body.slice(0, trStart) + '<div lang="tr">\n' + body.slice(trStart) + "\n</div>";
+  return `${head({
+    lang: "en", title: `${BRAND} Privacy Policy / Gizlilik Politikası`,
+    description: "FpsPal privacy policy: no account, no ads, no advertising ID, no tracking. What stays on your device, what optional community votes send, and why.",
+    canonical: abs(path), path, ogLocale: "en_US",
+  })}
+<body>
+  <header class="top">
+    <a class="brand" href="../">${BRAND}</a>
+  </header>
+  <main class="doc">
+${body}
+  </main>
+  ${footer(en, path)}
+</body>
+</html>
+`;
+}
+
+function notFound() {
+  // 404.html is served from any depth, so it must use absolute URLs.
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found · ${BRAND}</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="${SITE_URL}styles.css">
+</head>
+<body>
+  <main class="hero">
+    <h1>404</h1>
+    <p class="lead">This page does not exist.</p>
+    <p class="ctas"><a class="btn primary" href="${SITE_URL}">${BRAND}</a> <a class="btn" href="${SITE_URL}privacy/">Privacy Policy</a></p>
+  </main>
+</body>
+</html>
+`;
+}
+
+function sitemap() {
+  const alternates = LOCALES.map((l) => `    <xhtml:link rel="alternate" hreflang="${l.hreflang}" href="${abs(l.path)}"/>`)
+    .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${abs("")}"/>`).join("\n");
+  const urls = LOCALES.map((l) => `  <url>\n    <loc>${abs(l.path)}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n${alternates}\n  </url>`);
+  urls.push(`  <url>\n    <loc>${abs("privacy/")}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n  </url>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.join("\n")}
+</urlset>
+`;
+}
+
+const CSS = `:root{--bg:#0b1020;--card:#141b31;--text:#e8ecf7;--muted:#a7b0c8;--accent:#4fd1c5;--line:#26304d}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif}
+a{color:var(--accent)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;max-width:56rem;margin:0 auto;padding:1rem 1.25rem}
+.brand{font-weight:700;font-size:1.25rem;color:var(--text);text-decoration:none}
+.logo{color:var(--accent)}
+.langs{margin-left:auto}
+.langs ul{display:flex;flex-wrap:wrap;gap:.25rem .75rem;list-style:none;margin:0;padding:0;font-size:.9rem}
+.langs span[aria-current]{color:var(--muted)}
+main{max-width:56rem;margin:0 auto;padding:0 1.25rem 2rem}
+.hero{padding:2.5rem 0 1rem}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.2;margin:0 0 1rem}
+h2{font-size:1.3rem;margin:2rem 0 .75rem}
+.lead{font-size:1.15rem;color:var(--muted);max-width:44rem}
+section{border-top:1px solid var(--line)}
+.hero{border-top:0}
+.ctas{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}
+.btn{display:inline-block;padding:.7rem 1.2rem;border:1px solid var(--line);border-radius:.75rem;color:var(--text);text-decoration:none;background:var(--card)}
+.btn.primary{background:var(--accent);color:#06201d;border-color:var(--accent);font-weight:600}
+.btn.disabled{opacity:.75;cursor:default}
+.checks{list-style:none;padding:0}
+.checks li{padding-left:1.6rem;position:relative;margin:.4rem 0}
+.checks li::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
+.doc h1{font-size:1.8rem}
+.doc h2{border-top:1px solid var(--line);padding-top:1.5rem}
+.doc h3{font-size:1.05rem;margin:1.5rem 0 .5rem}
+code{background:var(--card);padding:.1rem .35rem;border-radius:.3rem;font-size:.9em}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+footer{max-width:56rem;margin:0 auto;padding:1.5rem 1.25rem 3rem;border-top:1px solid var(--line);color:var(--muted)}
+.small{font-size:.85rem;color:var(--muted)}
+a:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+`;
+
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b1020"/><path d="M32 10 52 32 32 54 12 32Z" fill="#4fd1c5"/></svg>
+`;
+
+export function buildFiles() {
+  const files = {};
+  for (const l of LOCALES) files[join(l.path, "index.html")] = landing(l);
+  files["privacy/index.html"] = privacyPage();
+  files["404.html"] = notFound();
+  files["sitemap.xml"] = sitemap();
+  files["robots.txt"] = `User-agent: *\nAllow: /\n\nSitemap: ${abs("sitemap.xml")}\n`;
+  files["styles.css"] = CSS;
+  files["favicon.svg"] = FAVICON;
+  files[".nojekyll"] = "";
+  return files;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const check = process.argv.includes("--check");
+  let stale = 0;
+  for (const [file, content] of Object.entries(buildFiles())) {
+    const p = join(outDir, file);
+    if (check) {
+      if (!existsSync(p) || readFileSync(p, "utf8") !== content) { console.error(`stale: site/${file}`); stale++; }
+    } else {
+      mkdirSync(dirname(p), { recursive: true });
+      writeFileSync(p, content);
+      console.log(`wrote site/${file.replace(/\\/g, "/")}`);
+    }
+  }
+  if (check && stale) { console.error("site/ is out of date: run node tools/build_site.mjs"); process.exit(1); }
+  if (check) console.log("site/ is up to date.");
+}
