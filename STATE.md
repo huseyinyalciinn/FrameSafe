@@ -1,10 +1,10 @@
 # Durum Defteri — MobileGameOptimizer (STATE)
 
-> Son güncelleme: 2026-12-16 09:35 (Europe/Istanbul)
+> Son güncelleme: 2026-12-16 09:57 (Europe/Istanbul)
 
 ## Mevcut Aşama
-- **Durum:** **P2.5 (`v0.2.1`, `versionCode 3`) — Uygulama içi Gizlilik Politikası linki + Data Safety ile tutarlı oy kartı metni + CI düzeltmesi tamamlandı; imzalı AAB hazır (henüz commit/push edilmedi).** (Sırada: commit + push [gizlilik URL'si push'a kadar 404] → ekran görüntüleri → Play hesabı onayı → 12×14 kapalı test)
-- **Çalışma Adı:** **FrameSafe** *(Alternatif: PlayFit)*
+- **Durum:** **P2.5 (`v0.2.1`, `versionCode 3`) — `master` push + CI yeşil (`#4` / `49737265957`) + gizlilik URL'si aktif (`HTTP 200`); Global Ürün Kimliği (İsim + ASO/SEO + Pazar & Dil Stratejisi) EAÜ 8 boyutlu ön araştırması tamamlandı ve Karar Kapısında Hüseyin Bey'in isim onayını bekliyor.** (Sırada: Hüseyin Bey isim & dil dalgası onayı → dil dalgası 1 → mağaza görselleri → Play hesabı onayı → 12×14 kapalı test)
+- **Çalışma Adı:** **FrameSafe** *(Karar Kapısı Adayları: **FpsPal** [Tavsiye] · **FrameSafe** [Mevcut] · **CoolFPS** [Alternatif]; eski alternatif `PlayFit` çakışma nedeniyle elendi)*
 - **Paket Kimliği:** `com.huseyindev.framesafe`
 - **GitHub Deposu:** `https://github.com/huseyinyalciinn/FrameSafe`
 - **Sosyal & Büyüme Merkezi:** `C:\Users\husey\.gemini\antigravity\scratch\HuseyinDevHQ\projects\mobile-game-optimizer.md`
@@ -39,3 +39,7 @@
    - **Gizlilik Linki:** `SystemShortcuts.PRIVACY_POLICY_URL` + `openPrivacyPolicy()`, `SettingsScreen` içinde yeni `privacy_card` (PrivacyTip ikonu, açıklama + "Gizlilik Politikasını Aç" butonu); 3 yeni TR/EN anahtar (`settings_privacy_title/body/action`) → **107 anahtar** her iki dilde.
    - **Oy Kartı Metni:** `community_vote_privacy_note` → TR "Anonim · Üyeliksiz · Kimlik ve konum yok" / EN "Anonymous · No account · No name, email or location".
    - **Sürüm & Doğrulama:** `versionCode 3` / `0.2.1`, `fastlane/.../changelogs/3.txt` (TR/EN); `testDebugUnitTest lintRelease bundleRelease` → **55/55 test, 0 lint sorunu**, `app-release.aab` **`2.77 MB`**, `jarsigner -verify` → `jar verified.` (CN=FrameSafe, RSA 4096, SHA384withRSA), birleşik manifest `versionCode=3`/`versionName=0.2.1`.
+   - **Git Push, CI & Canlı Gizlilik URL Doğrulaması:** `3b4dc27` (`docs(store)`) ve `35853a1` (`feat(v0.2.1)`) commit'leri `huseyinyalciinn/FrameSafe` `master`'a push edildi. GitHub Actions koşusu `#4` (`49737265957`, job `153217259119`) ~3 dk'da tüm adımlarıyla (JVM test, Debug/Release Lint, R8 Full Mode AAB + artifact yüklemeleri) **`success`** döndü. `https://github.com/huseyinyalciinn/FrameSafe/blob/master/docs/PRIVACY_POLICY.md` oturum açmadan **`HTTP 200`** ile doğrulandı.
+11. **P2.5 Global Ürün Kimliği EAÜ 8 Boyutlu Ön Araştırması (`2026-12-16` — Karar Kapısı):**
+   - **İsim & Marka Taraması:** `PlayFit`, `FrameFit`, `CoolFrame`, `Framio`, `FramePal`, `FrameCalm`, `PlayCalm`, `PlayTune`, `SpecFit`, `TuneFPS` Play Store/marka çakışmasıyla elendi; finale **`FpsPal` (Tavsiye)**, **`FrameSafe` (Mevcut)** ve **`CoolFPS` (Alternatif)** kaldı (`RESEARCH_AND_DEV.md`). Onay alınmadan kodda/metinde isim değişikliği yapılmadı.
+   - **Pazar, Dil Dalgası & SEO Planı:** 11 dilde `≤30` kr `<Marka>: <Anahtar Kelime>` başlık matrisi, Dalga 1A (`id`, `pt-BR`, `es-419`, `hi-IN`/`en-IN`) + Dalga 1B (`fil`, `vi`, `th`, `ar`, `ru-RU`) sırası, bölgesel oyun paket kimlikleri (`BGMI`, `Garena CoDM`, `VNG`), geriye uyumlu `Map` tabanlı `profiles_v1.json` şeması ve `$0` GitHub Pages (`hreflang` + `MobileApplication` JSON-LD + `sitemap.xml` + `/privacy/`) planı hazırlandı.
