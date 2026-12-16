@@ -1,0 +1,38 @@
+FpsPal lee el hardware real de tu celular y te muestra qué opciones elegir en el propio menú de ajustes gráficos del juego, para que las partidas largas sean más fluidas, más frescas y estables. Nunca toca los archivos del juego.
+
+FpsPal no promete milagros ni puede superar los límites del hardware de tu celular. Lo que hace es ayudarte a elegir ajustes que evitan el calentamiento, las caídas bruscas de cuadros y el consumo rápido de batería, según tu chipset (SoC), GPU, RAM, tasa de refresco de la pantalla y temperatura actual.
+
+CÓMO FUNCIONA
+• Detecta tu dispositivo: marca, modelo, chipset (SoC), GPU, RAM, tasa de refresco y versión de Android. No necesita permisos especiales.
+• Asocia tu chipset con una clase de rendimiento y elige una receta de ajustes para el juego que selecciones.
+• Elige un modo de confort: Fresco y Ahorro de Batería, Equilibrado y Fluido o FPS Estables al Máximo.
+• Sigue una lista paso a paso con los nombres reales del menú del juego y un motivo breve para cada ajuste.
+
+REVISIÓN ANTES DE JUGAR
+• Temperatura de la batería en vivo, estado térmico, nivel de batería y aviso cuando juegas mientras cargas.
+• Memoria disponible y consejos de brillo de pantalla.
+• Opción de activar No Molestar antes de la partida. Tú das el acceso en los ajustes de Android, o simplemente lo omites.
+• Abre el juego directamente desde FpsPal.
+
+OPINIÓN DE LA COMUNIDAD
+• Después de la partida, toca "Va fluido" o "Se calentó" para tu chipset y perfil de juego.
+• Mira cómo calificaron ese perfil los jugadores con el mismo chipset. Los porcentajes solo aparecen cuando hay suficientes reportes, así nunca ves cifras basadas en uno o dos votos.
+• Sin cuenta y sin registro.
+
+SEGURO Y TRANSPARENTE
+• Nunca modifica archivos del juego, datos OBB ni la memoria del juego. Sin root, sin mods, sin scripts inyectados.
+• Sin anuncios, sin rastreadores y sin ID de publicidad.
+• No revisa tu lista de apps. Solo verifica si los juegos compatibles están instalados.
+• Funciona sin conexión. La base de ajustes se actualiza en silencio como máximo una vez al día.
+• App ligera, sin servicios en segundo plano que gasten tu batería.
+
+JUEGOS COMPATIBLES EN LA VERSIÓN 0.2
+Hay recetas para juegos populares como Free Fire, Call of Duty: Mobile, Roblox, EA SPORTS FC Mobile, Brawl Stars, PUBG Mobile, Mobile Legends: Bang Bang, Genshin Impact, League of Legends: Wild Rift y eFootball. Nuevos juegos y dispositivos llegan con las actualizaciones de la base de datos.
+
+IDIOMAS
+Por ahora, la interfaz de la app está en inglés y turco. El soporte en español dentro de la app está en preparación.
+
+COMENTARIOS
+¿La receta no le queda a tu celular? Repórtalo desde la pantalla de Ajustes a través de GitHub o escribe a huseyinyalciinn@gmail.com. Cada reporte ayuda al siguiente jugador con el mismo dispositivo.
+
+FpsPal es una herramienta independiente. No está afiliada, respaldada ni patrocinada por ninguna de las editoras de juegos mencionadas. Todos los nombres de juegos y marcas registradas pertenecen a sus respectivos dueños.

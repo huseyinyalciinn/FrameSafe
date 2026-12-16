@@ -1,0 +1,5 @@
+FpsPal 0.2.2
+• Yeni isim: FrameSafe artık FpsPal. Aynı uygulama, aynı gizlilik sözü
+• Bölgesel oyun sürümleri tanınıyor: BGMI, Garena Call of Duty: Mobile, VNG PUBG Mobile, Call of Duty: Mobile ve Wild Rift
+• Mağaza sayfası artık Endonezce, Portekizce (Brezilya), İspanyolca (Latin Amerika) ve Hintçe
+• Uygulama arayüzü: Türkçe ve İngilizce

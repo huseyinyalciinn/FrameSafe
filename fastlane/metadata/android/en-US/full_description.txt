@@ -1,6 +1,6 @@
-FrameSafe reads your phone's real hardware and shows you which options to pick inside your game's own settings menu, so long matches stay smooth, cooler and steady. It never touches game files.
+FpsPal reads your phone's real hardware and shows you which options to pick inside your game's own settings menu, so long matches stay smooth, cooler and steady. It never touches game files.
 
-FrameSafe makes no miracle promises. It cannot raise your phone's hardware limits. What it does is help you choose settings that avoid overheating, sudden frame drops and fast battery drain, based on your chipset, GPU, RAM, display refresh rate and current temperature.
+FpsPal makes no miracle promises. It cannot raise your phone's hardware limits. What it does is help you choose settings that avoid overheating, sudden frame drops and fast battery drain, based on your chipset, GPU, RAM, display refresh rate and current temperature.
 
 HOW IT WORKS
 • Detects your device: brand, model, chipset (SoC), GPU, RAM, display refresh rate and Android version. No special permission is needed.
@@ -12,7 +12,7 @@ PRE-GAME CHECK
 • Live battery temperature, thermal status, battery level and a warning when you play while charging.
 • Available memory and screen brightness tips.
 • Optional Do Not Disturb switch before a match. You grant access in Android settings, or simply skip it.
-• Start the game directly from FrameSafe.
+• Start the game directly from FpsPal.
 
 COMMUNITY FEEDBACK
 • After a match, tap "Runs Smooth" or "Ran Hot" for your chipset and game profile.
@@ -27,7 +27,7 @@ SAFE AND TRANSPARENT BY DESIGN
 • Lightweight app with no background service draining your battery.
 
 SUPPORTED GAMES IN VERSION 0.2
-Recipes are included for popular titles such as PUBG Mobile, Call of Duty: Mobile, Mobile Legends: Bang Bang, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Free Fire, Roblox and EA SPORTS FC Mobile. New games and devices arrive through database updates.
+Recipes are included for popular titles such as PUBG Mobile, Call of Duty: Mobile, Mobile Legends: Bang Bang, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Free Fire, Roblox and EA SPORTS FC Mobile. Regional editions are recognized too, including BGMI in India, the Garena edition of Call of Duty: Mobile and the VNG editions in Vietnam. New games and devices arrive through database updates.
 
 LANGUAGES
 English and Turkish, switchable inside the app.
@@ -35,4 +35,4 @@ English and Turkish, switchable inside the app.
 FEEDBACK
 Recipe not right for your phone? Report it from the Settings screen through GitHub, or write to huseyinyalciinn@gmail.com. Every report helps the next player with the same device.
 
-FrameSafe is an independent tool. It is not affiliated with, endorsed by or sponsored by any game publisher mentioned above. All game names and trademarks belong to their respective owners.
+FpsPal is an independent tool. It is not affiliated with, endorsed by or sponsored by any game publisher mentioned above. All game names and trademarks belong to their respective owners.

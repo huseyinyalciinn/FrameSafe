@@ -1,0 +1,38 @@
+FpsPal membaca spesifikasi asli HP kamu, lalu menunjukkan opsi mana yang sebaiknya dipilih di menu setting grafik game itu sendiri. Hasilnya, match panjang terasa lebih lancar, lebih adem dan FPS lebih stabil. FpsPal tidak pernah menyentuh file game.
+
+FpsPal tidak menjanjikan keajaiban dan tidak bisa melampaui batas hardware HP kamu. Yang dilakukannya: membantu kamu memilih setting yang mengurangi HP cepat panas, frame drop mendadak dan baterai cepat habis, berdasarkan chipset (SoC), GPU, RAM, refresh rate layar dan suhu saat itu.
+
+CARA KERJANYA
+• Mengenali perangkat kamu: merek, model, chipset (SoC), GPU, RAM, refresh rate layar dan versi Android. Tidak perlu izin khusus.
+• Mencocokkan chipset kamu dengan kelas performa, lalu memilih resep setting untuk game yang kamu pilih.
+• Pilih mode kenyamanan: Adem & Hemat Baterai, Seimbang Lancar, atau FPS Stabil Maksimal.
+• Ikuti checklist langkah demi langkah yang memakai nama menu asli di dalam game, lengkap dengan alasan singkat untuk setiap setting.
+
+CEK SEBELUM MAIN
+• Suhu baterai langsung, status termal, level baterai dan peringatan saat main sambil dicas.
+• Info memori yang tersedia dan saran kecerahan layar.
+• Tombol Jangan Ganggu (DND) opsional sebelum match. Izin diberikan lewat setelan Android, atau lewati saja.
+• Buka game langsung dari FpsPal.
+
+MASUKAN KOMUNITAS
+• Setelah match, pilih "Lancar" atau "Panas" untuk chipset dan profil game kamu.
+• Lihat penilaian pemain lain dengan chipset yang sama. Persentase baru muncul setelah laporan cukup banyak, jadi kamu tidak melihat angka yang hanya berasal dari satu atau dua suara.
+• Tanpa akun dan tanpa daftar.
+
+AMAN DAN TRANSPARAN
+• Tidak pernah mengubah file game, data OBB atau memori game. Tanpa root, tanpa mod, tanpa script.
+• Tanpa iklan, tanpa pelacak dan tanpa ID iklan.
+• Tidak memindai daftar aplikasi kamu. Hanya mengecek apakah game yang didukung sudah terpasang.
+• Bisa offline. Database setting diperbarui diam-diam paling banyak sekali sehari.
+• Aplikasi ringan tanpa layanan latar belakang yang menguras baterai.
+
+GAME YANG DIDUKUNG DI VERSI 0.2
+Resep tersedia untuk game populer seperti Mobile Legends: Bang Bang, Free Fire, PUBG Mobile, Call of Duty: Mobile (termasuk edisi Garena), Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Roblox dan EA SPORTS FC Mobile. Game dan perangkat baru ditambahkan lewat pembaruan database.
+
+BAHASA
+Tampilan aplikasi saat ini dalam bahasa Inggris dan Turki. Dukungan bahasa Indonesia di dalam aplikasi sedang disiapkan.
+
+MASUKAN
+Resep tidak cocok dengan HP kamu? Laporkan dari layar Setelan lewat GitHub, atau kirim email ke huseyinyalciinn@gmail.com. Setiap laporan membantu pemain berikutnya dengan perangkat yang sama.
+
+FpsPal adalah alat independen. FpsPal tidak berafiliasi dengan, tidak didukung oleh dan tidak disponsori oleh penerbit game mana pun yang disebutkan di atas. Semua nama game dan merek dagang adalah milik pemiliknya masing-masing.

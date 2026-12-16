@@ -1,0 +1,5 @@
+FpsPal 0.2.2
+• New name: FrameSafe is now FpsPal. Same app, same privacy promise
+• Regional game editions recognized: BGMI, Garena Call of Duty: Mobile, VNG PUBG Mobile, Call of Duty: Mobile and Wild Rift
+• Store listing now available in Indonesian, Portuguese (Brazil), Spanish (Latin America) and Hindi
+• App interface: English and Turkish

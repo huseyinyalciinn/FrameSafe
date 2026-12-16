@@ -1,1 +1,1 @@
-FrameSafe: Oyun Ayar Rehberi
+FpsPal: Oyun Ayar Rehberi

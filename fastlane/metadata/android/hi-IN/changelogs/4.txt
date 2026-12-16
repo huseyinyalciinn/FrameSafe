@@ -1,0 +1,5 @@
+FpsPal 0.2.2
+• नया नाम: FrameSafe अब FpsPal है। वही ऐप, वही प्राइवेसी वादा
+• रीजनल गेम एडिशन पहचाने जाते हैं: BGMI, Garena Call of Duty: Mobile और VNG एडिशन (PUBG Mobile, Call of Duty: Mobile, Wild Rift)
+• स्टोर पेज अब हिंदी में
+• ऐप इंटरफ़ेस: अंग्रेज़ी और तुर्की
