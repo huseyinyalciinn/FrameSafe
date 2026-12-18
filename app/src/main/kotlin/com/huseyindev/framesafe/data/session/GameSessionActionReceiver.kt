@@ -33,8 +33,7 @@ class GameSessionActionReceiver : BroadcastReceiver() {
                 syncStore.writeActiveSession(updated)
                 syncStore.updateSavedModeForGame(updated.gameId, targetMode)
                 GameSessionNotificationController.showOrUpdate(appContext, updated)
-                FpsPalQuickLaunchWidgetProvider.refreshAll(appContext)
-                reconcileDataStoreAsync(appContext)
+                refreshWidgetAndReconcileAsync(appContext)
             }
 
             ACTION_END_SESSION, ACTION_DISMISSED -> {
@@ -46,20 +45,19 @@ class GameSessionActionReceiver : BroadcastReceiver() {
                     DndController(appContext).setDndEnabled(false)
                     syncStore.writeDndEnabledByApp(false)
                 }
-                FpsPalQuickLaunchWidgetProvider.refreshAll(appContext)
-                reconcileDataStoreAsync(appContext)
+                refreshWidgetAndReconcileAsync(appContext)
             }
         }
     }
 
-    private fun reconcileDataStoreAsync(appContext: Context) {
-        val app = appContext as? FrameSafeApp ?: return
+    private fun refreshWidgetAndReconcileAsync(appContext: Context) {
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                app.container.userPreferences.reconcileFromCockpitSync()
+                FpsPalQuickLaunchWidgetProvider.refreshAllNow(appContext)
+                (appContext as? FrameSafeApp)?.container?.userPreferences?.reconcileFromCockpitSync()
             } finally {
-                pendingResult.finish()
+                pendingResult?.finish()
             }
         }
     }

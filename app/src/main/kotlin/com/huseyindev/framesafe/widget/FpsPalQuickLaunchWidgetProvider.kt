@@ -20,7 +20,20 @@ import com.huseyindev.framesafe.data.session.CockpitLogic
 import com.huseyindev.framesafe.data.session.GameSessionNotificationController
 import com.huseyindev.framesafe.data.system.BatteryTempQuickReader
 import com.huseyindev.framesafe.ui.common.withAppLanguage
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.atomic.AtomicLong
+
+internal interface PendingBroadcastToken {
+    fun finish()
+}
 
 /**
  * 4x2 Home Screen Quick-Launch Game Dock Widget.
@@ -32,10 +45,18 @@ import java.io.File
 class FpsPalQuickLaunchWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent?) {
-        super.onReceive(context, intent)
         if (intent?.action == ACTION_REFRESH_WIDGET) {
-            refreshAll(context)
+            val appContext = context.applicationContext
+            val pendingResult = goAsync()
+            launchBackgroundWork(
+                pendingToken = pendingResult.toToken(),
+                dispatcher = Dispatchers.IO
+            ) {
+                refreshAllNow(appContext)
+            }
+            return
         }
+        super.onReceive(context, intent)
     }
 
     override fun onUpdate(
@@ -43,9 +64,26 @@ class FpsPalQuickLaunchWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        val views = buildRemoteViews(context.applicationContext)
-        for (widgetId in appWidgetIds) {
-            appWidgetManager.updateAppWidget(widgetId, views)
+        if (appWidgetIds.isEmpty()) return
+        val appContext = context.applicationContext
+        val idsCopy = appWidgetIds.copyOf()
+        val pendingResult = goAsync()
+        launchBackgroundWork(
+            pendingToken = pendingResult.toToken(),
+            dispatcher = Dispatchers.IO
+        ) {
+            val views = buildRemoteViews(appContext)
+            for (widgetId in idsCopy) {
+                appWidgetManager.updateAppWidget(widgetId, views)
+            }
+        }
+    }
+
+    private fun PendingResult?.toToken(): PendingBroadcastToken? = this?.let { result ->
+        object : PendingBroadcastToken {
+            override fun finish() {
+                result.finish()
+            }
         }
     }
 
@@ -73,15 +111,54 @@ class FpsPalQuickLaunchWidgetProvider : AppWidgetProvider() {
             R.id.widget_slot_3_mode
         )
 
+        private val widgetScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        private val cacheGeneration = AtomicLong(0L)
+
         @Volatile
         private var cachedGames: List<GameCatalogEntry>? = null
 
+        internal fun launchBackgroundWork(
+            pendingToken: PendingBroadcastToken?,
+            dispatcher: CoroutineDispatcher = Dispatchers.IO,
+            block: suspend () -> Unit
+        ): Job = CoroutineScope(SupervisorJob() + dispatcher).launch {
+            try {
+                try {
+                    block()
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (_: Throwable) {
+                    // Prevent transient AppWidget/PackageManager binder failures from crashing receiver
+                }
+            } finally {
+                pendingToken?.finish()
+            }
+        }
+
+        fun invalidateCatalogCache() {
+            cacheGeneration.incrementAndGet()
+            cachedGames = null
+        }
+
+        internal fun hasCachedGamesForTest(): Boolean = cachedGames != null
+
+        internal fun seedCachedGamesForTest(games: List<GameCatalogEntry>) {
+            cachedGames = games
+        }
+
         fun refreshAll(context: Context) {
+            val appContext = context.applicationContext
+            widgetScope.launch {
+                refreshAllNow(appContext)
+            }
+        }
+
+        suspend fun refreshAllNow(context: Context) = withContext(Dispatchers.IO) {
             val appContext = context.applicationContext
             val manager = AppWidgetManager.getInstance(appContext)
             val component = ComponentName(appContext, FpsPalQuickLaunchWidgetProvider::class.java)
-            val ids = runCatching { manager.getAppWidgetIds(component) }.getOrNull() ?: return
-            if (ids.isEmpty()) return
+            val ids = runCatching { manager.getAppWidgetIds(component) }.getOrNull() ?: return@withContext
+            if (ids.isEmpty()) return@withContext
             val views = buildRemoteViews(appContext)
             for (id in ids) {
                 manager.updateAppWidget(id, views)
@@ -249,6 +326,7 @@ class FpsPalQuickLaunchWidgetProvider : AppWidgetProvider() {
 
         private fun loadCatalogGames(appContext: Context): List<GameCatalogEntry> {
             cachedGames?.let { return it }
+            val genAtStart = cacheGeneration.get()
             val loaded = runCatching {
                 val cachedFile = File(appContext.filesDir, "catalog_cache/profiles_cached.json")
                 val rawJson = if (cachedFile.isFile && cachedFile.canRead()) {
@@ -260,7 +338,7 @@ class FpsPalQuickLaunchWidgetProvider : AppWidgetProvider() {
                 }
                 CatalogJsonParser.decodeCatalog(rawJson).games
             }.getOrDefault(emptyList())
-            if (loaded.isNotEmpty()) {
+            if (loaded.isNotEmpty() && cacheGeneration.get() == genAtStart) {
                 cachedGames = loaded
             }
             return loaded
