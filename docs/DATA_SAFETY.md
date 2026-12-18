@@ -21,7 +21,7 @@
 | **Oy özeti okuma** (`GET /v1/votes`) | `profileId`, `socKey`, `tier` sorgu parametreleri | Worker (edge cache) | Saklanmaz | Hayır |
 | **Katalog manifest/JSON** (günde en fazla 1) | Standart HTTPS isteği, gövde yok | Worker manifest + `raw.githubusercontent.com` | Uygulama saklamaz | Hayır |
 
-**Cihazda kalan (sunucuya gönderilmez):** GPU, RAM, ekran Hz, canlı pil sıcaklığı/termal durum, yüklü desteklenen oyun listesi, kontrol listesi ilerlemesi, dil, oyun başına seçili konfor modu, son oynanan oyun sırası, aktif oyun bildirimi ve Ana Ekran Widget durumu, DND bayrağı, çevrimdışı kuyruklar.
+**Cihazda kalan (sunucuya gönderilmez):** GPU, RAM, ekran Hz, canlı pil sıcaklığı/termal durum, yüklü desteklenen oyun listesi, kontrol listesi ilerlemesi, dil, oyun başına seçili konfor modu, son oynanan oyun sırası, aktif oyun bildirimi ve Ana Ekran Widget durumu, DND bayrağı, çevrimdışı kuyruklar, **maç karnesi geçmişi (son 200 seans, yalnızca cihazda saklanır)**. Paylaşılabilir maç karnesi görseli yalnızca kullanıcı "Kartı Paylaş" butonuna bastığında Android sistem paylaşım menüsüyle paylaşılır (Google Play kullanıcı-başlatımlı paylaşım istisnası); bu nedenle `v0.4.0` sürümünde Play Console Veri Güvenliği formunda ek veri türü gerekmez.
 
 ---
 

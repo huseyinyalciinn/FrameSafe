@@ -1,0 +1,3 @@
+• Laporan Suhu Pasca-Pertandingan: lihat durasi main, perubahan suhu awal-akhir, dan status termal saat selesai.
+• Kartu OLED Siap Bagikan: bagikan kartu laporanmu dalam 1 ketukan lewat menu berbagi Android.
+• Riwayat Pertandingan di Perangkat: pantau sesi terakhir dan rata-rata suhu per game di Kesehatan Perangkat.

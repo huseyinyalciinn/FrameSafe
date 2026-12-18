@@ -18,6 +18,7 @@ The following is read or stored only on your phone and is never sent to us autom
 - Battery temperature, battery level, charging state and thermal status (including readings shown in the optional home screen widget and active game notification bar).
 - Whether the supported games are installed and the order in which you launch them through FpsPal. FpsPal checks only the specific games it supports; it does not read your full app list.
 - Your preferences: language, checklist progress, per-game comfort mode, Do Not Disturb session flag, last update check time, and votes or feedback waiting to be sent while offline.
+- Post-match thermal report history (up to the last 200 sessions, stored solely on your device). Shareable match report images are generated on-device and only shared when you explicitly tap "Share card" via Android's system share sheet.
 - A random value ("local salt") created on first use, used only to build the per-profile vote key described below.
 
 These preferences may be included in Android's standard encrypted device backup to your own Google account if you have backups enabled.
@@ -81,6 +82,7 @@ Aşağıdakiler yalnızca telefonunda okunur veya saklanır, kendiliğinden bize
 - Pil sıcaklığı, pil seviyesi, şarj durumu ve termal durum (ana ekran widget'ı ve aktif oyun bildirim çubuğunda gösterilen canlı sıcaklık dahil).
 - Desteklenen oyunların yüklü olup olmadığı ve FpsPal üzerinden son oynama sıran. FpsPal yalnızca desteklediği belirli oyunları kontrol eder; tüm uygulama listeni okumaz.
 - Tercihlerin: dil, kontrol listesi ilerlemesi, oyun başına seçili konfor modu, Rahatsız Etme oturum bayrağı, son güncelleme kontrol zamanı ve çevrimdışıyken gönderilmeyi bekleyen oylar/geri bildirimler.
+- Maç sonu termal karne geçmişi (son 200 seansa kadar, yalnızca cihazında saklanır). Paylaşılabilir maç karnesi görselleri cihazda üretilir ve yalnızca sen "Kartı Paylaş" butonuna bastığında Android sistem paylaşım menüsüyle paylaşılır.
 - İlk kullanımda oluşturulan ve yalnızca aşağıdaki oy anahtarını üretmek için kullanılan rastgele bir değer ("yerel tuz").
 
 Yedekleme açıksa bu tercihler Android'in standart, şifreli cihaz yedeğine (kendi Google hesabına) dahil edilebilir.

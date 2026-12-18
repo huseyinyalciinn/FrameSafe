@@ -1,0 +1,3 @@
+• Reporte Térmico Post-Partida: consulta duración, cambio de temperatura y resultado térmico al terminar tu juego.
+• Tarjeta OLED Compartible: comparte tu reporte en 1 toque desde el menú de Android.
+• Historial en tu Dispositivo: revisa tus partidas recientes y promedios por juego en Salud del Dispositivo.

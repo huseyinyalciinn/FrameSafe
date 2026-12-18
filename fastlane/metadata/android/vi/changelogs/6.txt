@@ -1,0 +1,3 @@
+• Báo cáo nhiệt độ sau trận: xem thời lượng chơi, mức thay đổi nhiệt độ và đánh giá nhiệt ngay khi kết thúc.
+• Thẻ OLED chia sẻ nhanh: chia sẻ báo cáo trận đấu chỉ với 1 chạm qua menu chia sẻ Android.
+• Lịch sử trên thiết bị: xem lại các trận gần đây và mức nhiệt trung bình theo từng game.

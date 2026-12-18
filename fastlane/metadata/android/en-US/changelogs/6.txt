@@ -1,0 +1,3 @@
+• Post-Match Thermal Report: see match duration, start-to-end temperature change, and thermal verdict when you finish a game.
+• Shareable OLED Report Card: share your match thermal card in 1 tap via Android's share sheet.
+• On-Device Match History: review your recent matches and per-game temperature averages in Device Health (stored only on your device).

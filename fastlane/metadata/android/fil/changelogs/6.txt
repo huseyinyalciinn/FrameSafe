@@ -1,0 +1,3 @@
+• Post-Match Thermal Report: tingnan ang tagal ng laro, pagbabago ng temperatura, at resulta pagkatapos maglaro.
+• Shareable OLED Card: i-share ang iyong match card sa 1 tap gamit ang Android share menu.
+• On-Device Match History: suriin ang mga nakaraang laro at average na init sa Device Health.

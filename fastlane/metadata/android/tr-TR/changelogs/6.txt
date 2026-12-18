@@ -1,0 +1,3 @@
+• Maç Sonu Termal Karnesi: oyundan döndüğünde veya Bitir'e bastığında maç süresini, başlangıç-bitiş sıcaklık farkını ve termal sonucu gör.
+• Paylaşılabilir OLED Karne: maç karneni tek dokunuşla arkadaşlarınla paylaş.
+• Cihaz İçi Maç Geçmişi: Cihaz Sağlığı sekmesinde son maçlarını ve oyun bazlı ortalama sıcaklık farklarını incele (tümü yalnızca cihazında).
