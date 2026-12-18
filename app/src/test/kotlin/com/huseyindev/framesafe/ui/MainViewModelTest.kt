@@ -28,6 +28,7 @@ import com.huseyindev.framesafe.data.prefs.AppLanguage
 import com.huseyindev.framesafe.data.prefs.UserPreferencesSnapshot
 import com.huseyindev.framesafe.data.prefs.UserPreferencesStore
 import com.huseyindev.framesafe.data.session.ActiveGameSession
+import com.huseyindev.framesafe.data.session.SessionThermalSummary
 import com.huseyindev.framesafe.data.system.DndGateway
 import com.huseyindev.framesafe.data.system.DndStatus
 import com.huseyindev.framesafe.data.voting.CommunityVoteApiClient
@@ -55,6 +56,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -123,13 +125,13 @@ class MainViewModelTest {
         }
     """.trimIndent()
 
-    private fun sampleHardware(): HardwareScanResult = HardwareScanResult(
+    private fun sampleHardware(tempCelsius: Float = 33.5f): HardwareScanResult = HardwareScanResult(
         identity = DeviceIdentity("Samsung", "samsung", "SM-G975F", "beyond2", "12", 31),
         soc = SocInfo("Exynos 9820", "Samsung", "", "", "", SocDetectionSource.BUILD_SOC_MODEL),
         gpu = GpuInfo("Mali-G76 MP12", "ARM", true),
         memory = MemorySnapshot(8L * 1024 * 1024 * 1024, 4L * 1024 * 1024 * 1024, false),
         display = DisplaySnapshot(60, listOf(60), 1080, 2280),
-        battery = BatterySnapshot(85, 33.5f, false),
+        battery = BatterySnapshot(85, tempCelsius, false),
         thermal = ThermalSnapshot(ThermalSeverity.NONE, 10, 0.7f),
         preFlight = PreFlightAssessment(false, false, false, false),
         scannedAtEpochMs = 1_700_000_000_000L
@@ -170,7 +172,17 @@ class MainViewModelTest {
         override suspend fun saveGameMode(gameId: String, mode: ComfortMode) {
             delay(writeDelayMs)
             stateFlow.update { cur ->
-                cur.copy(savedModeByGameId = cur.savedModeByGameId + (gameId to mode))
+                val updatedSession = cur.activeSession?.let { active ->
+                    if (active.gameId == gameId && active.mode != mode) {
+                        active.withMode(mode)
+                    } else {
+                        active
+                    }
+                }
+                cur.copy(
+                    savedModeByGameId = cur.savedModeByGameId + (gameId to mode),
+                    activeSession = updatedSession
+                )
             }
             eventLog += "sync:mode:$gameId:$mode"
         }
@@ -180,6 +192,7 @@ class MainViewModelTest {
             stateFlow.update { cur ->
                 cur.copy(
                     activeSession = session,
+                    lastThermalSummary = null,
                     savedModeByGameId = cur.savedModeByGameId + (session.gameId to session.mode)
                 )
             }
@@ -192,13 +205,20 @@ class MainViewModelTest {
             eventLog += "sync:clearSession"
         }
 
+        override suspend fun saveLastThermalSummary(summary: SessionThermalSummary?) {
+            stateFlow.update { it.copy(lastThermalSummary = summary) }
+        }
+
         override suspend fun setWidgetPromoDismissed(dismissed: Boolean) {
             stateFlow.update { it.copy(widgetPromoDismissed = dismissed) }
         }
 
         override suspend fun getOrCreateVoterSalt(): String = "salt"
-        override suspend fun getRecordedVotes(): Map<String, VoteChoice> = emptyMap()
-        override suspend fun saveRecordedVote(entryKey: String, choice: VoteChoice) = Unit
+        override suspend fun getRecordedVotes(): Map<String, VoteChoice> =
+            stateFlow.value.recordedVotes
+        override suspend fun saveRecordedVote(entryKey: String, choice: VoteChoice) {
+            stateFlow.update { it.copy(recordedVotes = it.recordedVotes + (entryKey to choice)) }
+        }
         override suspend fun getPendingVotes(): List<PendingVoteEntry> = emptyList()
         override suspend fun savePendingVotes(entries: List<PendingVoteEntry>) = Unit
         override suspend fun getPendingFeedback(): List<PendingFeedbackEntry> = emptyList()
@@ -206,7 +226,10 @@ class MainViewModelTest {
     }
 
     private fun createHarness(
-        v2Json: String? = null
+        v2Json: String? = null,
+        tempProvider: () -> Float = { 33.5f },
+        nowProvider: () -> Long = { System.currentTimeMillis() },
+        submittedVotes: MutableList<VoteSubmitRequestDto> = mutableListOf()
     ): Triple<MainViewModel, MutableList<String>, MutableList<Boolean>> {
         val events = mutableListOf<String>()
         val widgetRefreshInvalidations = mutableListOf<Boolean>()
@@ -243,8 +266,10 @@ class MainViewModelTest {
             apiClient = object : CommunityVoteApiClient {
                 override suspend fun fetchSummary(profileId: String, socKey: String, tier: ComfortTier) =
                     VoteSummaryDto(profileId, socKey, tier)
-                override suspend fun submitVote(request: VoteSubmitRequestDto) =
-                    VoteSummaryDto(request.profileId, request.socKey, request.tier)
+                override suspend fun submitVote(request: VoteSubmitRequestDto): VoteSummaryDto {
+                    submittedVotes += request
+                    return VoteSummaryDto(request.profileId, request.socKey, request.tier)
+                }
             },
             localStore = prefs
         )
@@ -257,7 +282,7 @@ class MainViewModelTest {
         )
         val vm = MainViewModel(
             hardwareScanner = object : HardwareScanner {
-                override suspend fun scan(): HardwareScanResult = sampleHardware()
+                override suspend fun scan(): HardwareScanResult = sampleHardware(tempProvider())
             },
             installedGamesChecker = object : InstalledGamesLocator {
                 override fun findInstalledPackage(packageNames: List<String>) =
@@ -276,7 +301,8 @@ class MainViewModelTest {
                 events += "widget:refresh:$invalidateCache"
                 widgetRefreshInvalidations += invalidateCache
             },
-            ioDispatcher = testDispatcher
+            ioDispatcher = testDispatcher,
+            nowProvider = nowProvider
         )
         return Triple(vm, events, widgetRefreshInvalidations)
     }
@@ -358,5 +384,59 @@ class MainViewModelTest {
         assertEquals("2026.12.19.1", vm.uiState.value.catalog?.catalogVersion)
         assertTrue(events.contains("catalog:cached"))
         assertTrue(invalidations.contains(true))
+    }
+
+    @Test
+    fun `EXP-05 endActiveSession captures live thermal delta and tracks mode switch voting`() = runTest(testDispatcher) {
+        var nowMs = 1_700_000_000_000L
+        var tempC = 33.5f
+        val submittedVotes = mutableListOf<VoteSubmitRequestDto>()
+        val (vm, _, _) = createHarness(
+            tempProvider = { tempC },
+            nowProvider = { nowMs },
+            submittedVotes = submittedVotes
+        )
+        advanceUntilIdle()
+
+        // Launch in BALANCED at 33.5 C
+        vm.prepareGameLaunchSession("pubg_mobile", ComfortMode.BALANCED)
+        advanceUntilIdle()
+
+        // Mid-match mode switch to COOL_BATTERY updates profileId cleanly
+        vm.switchActiveSessionMode(ComfortMode.COOL_BATTERY)
+        advanceUntilIdle()
+
+        // 18 minutes later, device warmed up to 38.2 C
+        nowMs += 18 * 60_000L
+        tempC = 38.2f
+        vm.endActiveSession()
+        advanceUntilIdle()
+
+        val summary = vm.uiState.value.preferences.lastThermalSummary
+        assertNotNull(summary)
+        summary!!
+        assertEquals("pubg_mobile", summary.gameId)
+        assertEquals(ComfortMode.COOL_BATTERY, summary.mode)
+        assertEquals("pubg_b_cool", summary.profileId)
+        assertEquals("exynos_9820", summary.socKey)
+        assertEquals(18, summary.durationMinutes)
+        assertEquals(33.5f, summary.startTempCelsius!!, 0.01f)
+        assertEquals(38.2f, summary.endTempCelsius!!, 0.01f)
+        assertEquals(4.7f, summary.deltaTempCelsius!!, 0.01f)
+        assertNull(summary.votedChoice)
+
+        // 1-tap vote casts on exact switched session profile and records locally
+        vm.voteCompletedSession(VoteChoice.STABLE)
+        advanceUntilIdle()
+
+        assertEquals(VoteChoice.STABLE, vm.uiState.value.preferences.lastThermalSummary?.votedChoice)
+        assertEquals(1, submittedVotes.size)
+        assertEquals("pubg_b_cool", submittedVotes.first().profileId)
+        assertEquals(VoteChoice.STABLE, submittedVotes.first().vote)
+
+        // Dismiss removes card cleanly
+        vm.dismissLastThermalSummary()
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.preferences.lastThermalSummary)
     }
 }

@@ -188,4 +188,12 @@
     <string name="feedback_error_too_short">Tulis setidaknya beberapa kata sebelum mengirim.</string>
     <string name="games_feedback_banner_title">Game favoritmu belum ada atau punya saran?</string>
     <string name="games_feedback_banner_action">Tulis &amp; Kirim Cepat</string>
+
+    <!-- Ringkasan Termal Sesi (EXP-05) & Estimasi Bayesian -->
+    <string name="community_vote_bayesian_estimate">Estimasi stabil: ~%1$d%% (digabung dengan dasar %2$s saat laporan chip &lt; 5)</string>
+    <string name="session_summary_title">Ringkasan Sesi: %1$s</string>
+    <string name="session_summary_meta_temp">%1$d mnt · %2$s · %3$s → %4$s (%5$s)</string>
+    <string name="session_summary_meta_plain">%1$d mnt · %2$s</string>
+    <string name="session_summary_vote_prompt">Bagaimana rasanya? Nilai 1 ketukan untuk chip ini.</string>
+    <string name="session_summary_vote_saved">Tersimpan! Suaramu membantu pengguna chip ini.</string>
 </resources>

@@ -386,6 +386,7 @@ fun FrameSafeRoot(
                             savedModeByGameId = state.preferences.savedModeByGameId,
                             recentGameIds = state.preferences.recentGameIds,
                             activeSession = state.preferences.activeSession,
+                            lastThermalSummary = state.preferences.lastThermalSummary,
                             showWidgetPinCard = !hasHomeWidgetInstalled &&
                                 !state.preferences.widgetPromoDismissed,
                             onGameClick = { gameId -> viewModel.openGame(gameId) },
@@ -417,6 +418,12 @@ fun FrameSafeRoot(
                             onEndActiveSession = {
                                 viewModel.endActiveSession()
                                 GameSessionNotificationController.cancel(baseContext)
+                            },
+                            onVoteSessionSummary = { choice ->
+                                viewModel.voteCompletedSession(choice)
+                            },
+                            onDismissSessionSummary = {
+                                viewModel.dismissLastThermalSummary()
                             },
                             onRequestPinWidget = {
                                 val requested = SystemShortcuts.requestPinQuickLaunchWidget(baseContext)

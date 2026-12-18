@@ -23,7 +23,6 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -74,6 +73,7 @@ import com.huseyindev.framesafe.ui.common.readableSocName
 import com.huseyindev.framesafe.ui.common.thermalLabel
 import com.huseyindev.framesafe.ui.common.thermalStatusColor
 import com.huseyindev.framesafe.ui.common.tierLabel
+import com.huseyindev.framesafe.ui.components.VoteChoiceButtonsRow
 import com.huseyindev.framesafe.ui.theme.FrameSafeColors
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -785,6 +785,18 @@ private fun CommunityFeedbackCard(
                 fontWeight = if (report?.stablePercent != null) FontWeight.SemiBold else FontWeight.Normal
             )
 
+            if (report?.isBayesianBlended == true && report.bayesianStablePercent != null) {
+                Text(
+                    text = stringResource(
+                        R.string.community_vote_bayesian_estimate,
+                        report.bayesianStablePercent,
+                        tierText
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
             if (report?.shouldWarnThermal == true && resolved.requestedMode != ComfortMode.COOL_BATTERY) {
                 Surface(
                     color = FrameSafeColors.Warning.copy(alpha = 0.14f),
@@ -813,89 +825,11 @@ private fun CommunityFeedbackCard(
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                val isStableSelected = communityVote.userVote == VoteChoice.STABLE
-                val isHeatedSelected = communityVote.userVote == VoteChoice.HEATED
-
-                OutlinedButton(
-                    onClick = { onVote(VoteChoice.STABLE) },
-                    enabled = !communityVote.isSubmitting,
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(
-                        width = if (isStableSelected) 1.5.dp else 1.dp,
-                        color = if (isStableSelected) FrameSafeColors.Success else FrameSafeColors.OutlineSubtle
-                    ),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = if (isStableSelected) {
-                            FrameSafeColors.Success.copy(alpha = 0.18f)
-                        } else {
-                            Color.Transparent
-                        },
-                        contentColor = if (isStableSelected) {
-                            FrameSafeColors.Success
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        }
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ThumbUp,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.community_vote_btn_stable),
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                OutlinedButton(
-                    onClick = { onVote(VoteChoice.HEATED) },
-                    enabled = !communityVote.isSubmitting,
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(
-                        width = if (isHeatedSelected) 1.5.dp else 1.dp,
-                        color = if (isHeatedSelected) FrameSafeColors.Warning else FrameSafeColors.OutlineSubtle
-                    ),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = if (isHeatedSelected) {
-                            FrameSafeColors.Warning.copy(alpha = 0.18f)
-                        } else {
-                            Color.Transparent
-                        },
-                        contentColor = if (isHeatedSelected) {
-                            FrameSafeColors.Warning
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        }
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_ui_whatshot),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.community_vote_btn_heated),
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
+            VoteChoiceButtonsRow(
+                selectedVote = communityVote.userVote,
+                enabled = !communityVote.isSubmitting,
+                onVote = onVote
+            )
 
             if (communityVote.isQueuedOffline) {
                 Text(

@@ -188,4 +188,12 @@
     <string name="feedback_error_too_short">Please write at least a few words before sending.</string>
     <string name="games_feedback_banner_title">Missing your favorite game or have an idea?</string>
     <string name="games_feedback_banner_action">Send in 5 Seconds</string>
+
+    <!-- Post-Session Thermal Summary (EXP-05) & Bayesian Blend -->
+    <string name="community_vote_bayesian_estimate">Estimated stability: ~%1$d%% (blended with %2$s baseline while chip reports &lt; 5)</string>
+    <string name="session_summary_title">Session Summary: %1$s</string>
+    <string name="session_summary_meta_temp">%1$dm · %2$s · %3$s → %4$s (%5$s)</string>
+    <string name="session_summary_meta_plain">%1$dm · %2$s</string>
+    <string name="session_summary_vote_prompt">How did this run feel? Rate in 1 tap for your chip.</string>
+    <string name="session_summary_vote_saved">Saved! Your vote helps players on this chip.</string>
 </resources>

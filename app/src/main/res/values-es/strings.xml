@@ -188,4 +188,12 @@
     <string name="feedback_error_too_short">Escribe al menos unas palabras antes de enviar.</string>
     <string name="games_feedback_banner_title">¿Falta tu juego favorito o tienes una idea?</string>
     <string name="games_feedback_banner_action">Enviar en 5 Segundos</string>
+
+    <!-- Resumen Térmico de Sesión (EXP-05) y Mezcla Bayesiana -->
+    <string name="community_vote_bayesian_estimate">Estabilidad estimada: ~%1$d%% (combinada con la base %2$s con menos de 5 reportes)</string>
+    <string name="session_summary_title">Resumen de Sesión: %1$s</string>
+    <string name="session_summary_meta_temp">%1$dm · %2$s · %3$s → %4$s (%5$s)</string>
+    <string name="session_summary_meta_plain">%1$dm · %2$s</string>
+    <string name="session_summary_vote_prompt">¿Cómo se sintió esta partida? Califica con 1 toque.</string>
+    <string name="session_summary_vote_saved">¡Guardado! Tu voto ayuda a jugadores con este chip.</string>
 </resources>

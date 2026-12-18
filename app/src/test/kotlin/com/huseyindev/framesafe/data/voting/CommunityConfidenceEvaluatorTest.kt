@@ -3,6 +3,7 @@ package com.huseyindev.framesafe.data.voting
 import com.huseyindev.framesafe.data.model.ComfortTier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -43,6 +44,59 @@ class CommunityConfidenceEvaluatorTest {
         assertEquals(2, report.totalCount)
         assertNull(report.stablePercent)
         assertFalse(report.shouldWarnThermal)
+        assertTrue(report.isBayesianBlended)
+        // Blended toward neutral 0.75 prior: (2 + 5 * 0.75) / (2 + 5) = 82%
+        assertEquals(82, report.bayesianStablePercent)
+    }
+
+    @Test
+    fun `bayesian blending smooths sparse SoC samples under 5 using other devices in same tier`() {
+        // 1 heated report out of 1 on this SoC while 18 of 19 other Tier B devices run smooth
+        val singleOutlier = VoteSummaryDto(
+            profileId = "pubg_tier_b_balanced_v1",
+            socKey = "exynos_9820",
+            tier = ComfortTier.TIER_B,
+            socStable = 0,
+            socHeated = 1,
+            tierStable = 18,
+            tierHeated = 2
+        )
+        val report = CommunityConfidenceEvaluator.evaluate(singleOutlier)
+
+        assertTrue(report.isBayesianBlended)
+        assertNotNull(report.bayesianStablePercent)
+        assertTrue(
+            "Single outlier should not collapse estimate below 65%: got ${report.bayesianStablePercent}",
+            report.bayesianStablePercent!! in 70..85
+        )
+        assertEquals(77, report.bayesianStablePercent)
+
+        // Adding 1 stable vote on same SoC increases Bayesian estimate monotonically
+        val withOneMoreStable = singleOutlier.copy(
+            socStable = 1,
+            tierStable = 19
+        )
+        val updatedReport = CommunityConfidenceEvaluator.evaluate(withOneMoreStable)
+        assertTrue(updatedReport.isBayesianBlended)
+        assertTrue(updatedReport.bayesianStablePercent!! >= report.bayesianStablePercent!!)
+    }
+
+    @Test
+    fun `bayesian blending turns off at 5 or more SoC samples and uses exact empirical rate`() {
+        val summary = VoteSummaryDto(
+            profileId = "mlbb_tier_b_balanced_v1",
+            socKey = "exynos_9820",
+            tier = ComfortTier.TIER_B,
+            socStable = 4,
+            socHeated = 1,
+            tierStable = 4,
+            tierHeated = 11
+        )
+        val report = CommunityConfidenceEvaluator.evaluate(summary)
+
+        assertFalse(report.isBayesianBlended)
+        assertEquals(80, report.bayesianStablePercent)
+        assertEquals(80, report.stablePercent)
     }
 
     @Test

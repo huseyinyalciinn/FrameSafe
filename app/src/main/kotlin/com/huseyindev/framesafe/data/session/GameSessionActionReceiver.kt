@@ -6,6 +6,7 @@ import android.content.Intent
 import com.huseyindev.framesafe.FrameSafeApp
 import com.huseyindev.framesafe.data.model.ComfortMode
 import com.huseyindev.framesafe.data.prefs.CockpitSyncStore
+import com.huseyindev.framesafe.data.system.BatteryTempQuickReader
 import com.huseyindev.framesafe.data.system.DndController
 import com.huseyindev.framesafe.widget.FpsPalQuickLaunchWidgetProvider
 import kotlinx.coroutines.CoroutineScope
@@ -37,6 +38,16 @@ class GameSessionActionReceiver : BroadcastReceiver() {
             }
 
             ACTION_END_SESSION, ACTION_DISMISSED -> {
+                val endedSession = syncStore.readActiveSession()
+                if (endedSession != null) {
+                    val endTemp = BatteryTempQuickReader.read(appContext).temperatureCelsius
+                    val summary = CockpitLogic.buildThermalSummary(
+                        session = endedSession,
+                        endedAtEpochMs = System.currentTimeMillis(),
+                        endTempCelsius = endTemp
+                    )
+                    syncStore.writeLastThermalSummary(summary)
+                }
                 syncStore.writeActiveSession(null)
                 if (intent.action == ACTION_END_SESSION) {
                     GameSessionNotificationController.cancel(appContext)

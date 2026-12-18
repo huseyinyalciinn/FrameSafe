@@ -39,6 +39,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import com.huseyindev.framesafe.ui.components.FpsPalChoiceChip
+import com.huseyindev.framesafe.ui.components.VoteChoiceButtonsRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -61,8 +62,11 @@ import com.huseyindev.framesafe.data.model.GameCatalogEntry
 import com.huseyindev.framesafe.data.model.ProfileCatalog
 import com.huseyindev.framesafe.data.session.ActiveGameSession
 import com.huseyindev.framesafe.data.session.CockpitLogic
+import com.huseyindev.framesafe.data.session.SessionThermalSummary
+import com.huseyindev.framesafe.data.voting.VoteChoice
 import com.huseyindev.framesafe.domain.resolver.DeviceClassification
 import com.huseyindev.framesafe.domain.resolver.ProfileResolver
+import com.huseyindev.framesafe.ui.common.formatTempDeltaCelsius
 import com.huseyindev.framesafe.ui.common.readableSocName
 import com.huseyindev.framesafe.ui.common.shortComfortModeLabel
 import com.huseyindev.framesafe.ui.common.thermalLabel
@@ -81,12 +85,15 @@ fun GamesScreen(
     savedModeByGameId: Map<String, ComfortMode>,
     recentGameIds: List<String>,
     activeSession: ActiveGameSession?,
+    lastThermalSummary: SessionThermalSummary?,
     showWidgetPinCard: Boolean,
     onGameClick: (String) -> Unit,
     onQuickLaunchGame: (String) -> Unit,
     onCycleGameMode: (String) -> Unit,
     onSwitchActiveSessionMode: (ComfortMode) -> Unit,
     onEndActiveSession: () -> Unit,
+    onVoteSessionSummary: (VoteChoice) -> Unit,
+    onDismissSessionSummary: () -> Unit,
     onRequestPinWidget: () -> Unit,
     onDismissWidgetPinCard: () -> Unit,
     onOpenFeedback: (FeedbackCategory) -> Unit,
@@ -170,6 +177,14 @@ fun GamesScreen(
                     onSwitchMode = onSwitchActiveSessionMode,
                     onOpenRecipe = { onGameClick(activeSession.gameId) },
                     onEndSession = onEndActiveSession
+                )
+            }
+        } else if (lastThermalSummary != null) {
+            item(key = "last_thermal_summary") {
+                SessionThermalSummaryCard(
+                    summary = lastThermalSummary,
+                    onVote = onVoteSessionSummary,
+                    onDismiss = onDismissSessionSummary
                 )
             }
         }
@@ -392,6 +407,115 @@ private fun ActiveSessionCockpitCard(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SessionThermalSummaryCard(
+    summary: SessionThermalSummary,
+    onVote: (VoteChoice) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val isHotDelta = (summary.deltaTempCelsius != null && summary.deltaTempCelsius >= 4.0f) ||
+        (summary.endTempCelsius != null && summary.endTempCelsius >= 40.0f)
+    val accent = if (isHotDelta) FrameSafeColors.Warning else FrameSafeColors.Success
+
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.55f)),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_ui_thermostat),
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.session_summary_title, summary.gameTitle),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                IconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = stringResource(R.string.profile_back),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+
+            val metaLine = if (
+                summary.startTempCelsius != null &&
+                summary.endTempCelsius != null &&
+                summary.deltaTempCelsius != null
+            ) {
+                stringResource(
+                    R.string.session_summary_meta_temp,
+                    summary.durationMinutes,
+                    shortComfortModeLabel(summary.mode),
+                    stringResource(R.string.hw_temp_format, summary.startTempCelsius),
+                    stringResource(R.string.hw_temp_format, summary.endTempCelsius),
+                    formatTempDeltaCelsius(summary.deltaTempCelsius)
+                )
+            } else {
+                stringResource(
+                    R.string.session_summary_meta_plain,
+                    summary.durationMinutes,
+                    shortComfortModeLabel(summary.mode)
+                )
+            }
+
+            Text(
+                text = metaLine,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = accent
+            )
+
+            Text(
+                text = if (summary.votedChoice != null) {
+                    stringResource(R.string.session_summary_vote_saved)
+                } else {
+                    stringResource(R.string.session_summary_vote_prompt)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (summary.votedChoice != null) {
+                    FrameSafeColors.Success
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+            )
+
+            VoteChoiceButtonsRow(
+                selectedVote = summary.votedChoice,
+                onVote = onVote
+            )
         }
     }
 }

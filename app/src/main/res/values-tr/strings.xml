@@ -188,4 +188,12 @@
     <string name="feedback_error_too_short">Göndermeden önce lütfen birkaç kelime yazın.</string>
     <string name="games_feedback_banner_title">Oynadığın oyun yok mu veya bir önerin mi var?</string>
     <string name="games_feedback_banner_action">5 Saniyede Yaz &amp; Gönder</string>
+
+    <!-- Oturum Sonu Termal Özet (EXP-05) & Bayesçi Harman -->
+    <string name="community_vote_bayesian_estimate">Tahmini stabilite: ~%%%1$d (işlemci raporu &lt; 5 iken %2$s temeliyle harmanlandı)</string>
+    <string name="session_summary_title">Oturum Özeti: %1$s</string>
+    <string name="session_summary_meta_temp">%1$d dk · %2$s · %3$s → %4$s (%5$s)</string>
+    <string name="session_summary_meta_plain">%1$d dk · %2$s</string>
+    <string name="session_summary_vote_prompt">Bu oyun nasıldı? İşlemcin için tek dokunuşla oyla.</string>
+    <string name="session_summary_vote_saved">Kaydedildi! Oyun bu işlemcideki oyunculara yol gösterir.</string>
 </resources>

@@ -16,6 +16,7 @@ import com.huseyindev.framesafe.ui.theme.FrameSafeColors
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.abs
 
 /**
  * Resolves the active UI language tag ("tr", "en", "id", "pt-BR", or "es") for localized
@@ -118,4 +119,13 @@ fun shortComfortModeLabel(mode: ComfortMode): String = when (mode) {
     ComfortMode.COOL_BATTERY -> stringResource(R.string.mode_short_cool)
     ComfortMode.BALANCED -> stringResource(R.string.mode_short_balanced)
     ComfortMode.MAX_STABLE -> stringResource(R.string.mode_short_max)
+}
+
+fun formatTempDeltaCelsius(deltaCelsius: Float, locale: Locale = Locale.getDefault()): String {
+    val sign = when {
+        deltaCelsius > 0.05f -> "+"
+        deltaCelsius < -0.05f -> "-"
+        else -> "±"
+    }
+    return String.format(locale, "%s%.1f°C", sign, abs(deltaCelsius))
 }

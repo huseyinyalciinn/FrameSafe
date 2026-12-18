@@ -15,12 +15,14 @@ import com.huseyindev.framesafe.data.hardware.HardwareScanResult
 import com.huseyindev.framesafe.data.hardware.HardwareScanner
 import com.huseyindev.framesafe.data.hardware.InstalledGamesLocator
 import com.huseyindev.framesafe.data.model.ComfortMode
+import com.huseyindev.framesafe.data.model.ComfortTier
 import com.huseyindev.framesafe.data.model.ProfileCatalog
 import com.huseyindev.framesafe.data.prefs.AppLanguage
 import com.huseyindev.framesafe.data.prefs.UserPreferencesSnapshot
 import com.huseyindev.framesafe.data.prefs.UserPreferencesStore
 import com.huseyindev.framesafe.data.session.ActiveGameSession
 import com.huseyindev.framesafe.data.session.CockpitLogic
+import com.huseyindev.framesafe.data.session.SessionThermalSummary
 import com.huseyindev.framesafe.data.system.DndGateway
 import com.huseyindev.framesafe.data.system.DndStatus
 import com.huseyindev.framesafe.data.voting.CommunityVoteRepository
@@ -127,7 +129,8 @@ class MainViewModel(
     private val communityVoteRepository: CommunityVoteRepository,
     private val feedbackRepository: FeedbackRepository,
     private val onWidgetRefresh: (invalidateCatalogCache: Boolean) -> Unit = {},
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val nowProvider: () -> Long = { System.currentTimeMillis() }
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FrameSafeUiState())
@@ -397,14 +400,20 @@ class MainViewModel(
         val installedPkg = state.installedPackageByGameId[gameId] ?: return null
 
         val chosenMode = modeOverride ?: resolvePreferredModeForGame(gameId)
-        val fpsByMode = if (hardware != null) {
+        val resolvedByMode = if (hardware != null) {
             ComfortMode.entries.mapNotNull { m ->
-                profileResolver.resolveForGame(catalog, game, hardware, m)
-                    ?.effectiveTargetFps
-                    ?.let { fps -> m to fps }
+                profileResolver.resolveForGame(catalog, game, hardware, m)?.let { m to it }
             }.toMap()
         } else {
             emptyMap()
+        }
+        val fpsByMode = resolvedByMode.mapValues { (_, res) -> res.effectiveTargetFps }
+        val profileIdsByMode = resolvedByMode.mapValues { (_, res) -> res.profile.profileId }
+        val chosenResolved = resolvedByMode[chosenMode]
+        val socKey = if (hardware != null && chosenResolved != null) {
+            DeviceVoteBucketer.resolveSocKey(hardware, chosenResolved.classification)
+        } else {
+            null
         }
 
         val session = ActiveGameSession(
@@ -414,7 +423,12 @@ class MainViewModel(
             mode = chosenMode,
             targetFps = fpsByMode[chosenMode],
             targetFpsByMode = fpsByMode,
-            startedAtEpochMs = System.currentTimeMillis()
+            startedAtEpochMs = nowProvider(),
+            startedTempCelsius = hardware?.battery?.temperatureCelsius,
+            profileId = profileIdsByMode[chosenMode],
+            profileIdsByMode = profileIdsByMode,
+            socKey = socKey,
+            effectiveTier = chosenResolved?.classification?.effectiveTier
         )
 
         updateUiState { current ->
@@ -426,6 +440,7 @@ class MainViewModel(
                 selectedMode = if (current.selectedGameId == game.id) chosenMode else current.selectedMode,
                 preferences = current.preferences.copy(
                     activeSession = session,
+                    lastThermalSummary = null,
                     recentGameIds = updatedRecent,
                     savedModeByGameId = current.preferences.savedModeByGameId + (game.id to chosenMode)
                 )
@@ -459,6 +474,8 @@ class MainViewModel(
     }
 
     fun endActiveSession() {
+        val currentSession = _uiState.value.preferences.activeSession
+        val fallbackTemp = _uiState.value.hardwareScan?.battery?.temperatureCelsius
         val dndWasByApp = _uiState.value.preferences.dndEnabledByFrameSafe
         if (dndWasByApp) {
             dndController.setDndEnabled(false)
@@ -474,11 +491,87 @@ class MainViewModel(
             )
         }
         viewModelScope.launch {
+            val liveTemp = runCatching { hardwareScanner.scan().battery.temperatureCelsius }.getOrNull()
+                ?: fallbackTemp
+            val summary = currentSession?.let {
+                CockpitLogic.buildThermalSummary(
+                    session = it,
+                    endedAtEpochMs = nowProvider(),
+                    endTempCelsius = liveTemp
+                )
+            }
             userPreferences.clearActiveGameSession()
+            if (summary != null) {
+                userPreferences.saveLastThermalSummary(summary)
+                updateUiState { state ->
+                    if (state.preferences.activeSession == null) {
+                        state.copy(preferences = state.preferences.copy(lastThermalSummary = summary))
+                    } else {
+                        state
+                    }
+                }
+            }
             if (dndWasByApp) {
                 userPreferences.setDndEnabledByFrameSafe(false)
             }
             onWidgetRefresh(false)
+        }
+    }
+
+    fun voteCompletedSession(choice: VoteChoice) {
+        val state = _uiState.value
+        val summary = state.preferences.lastThermalSummary ?: return
+        val hardware = state.hardwareScan
+        val catalog = state.catalog
+
+        val profileId: String
+        val socKey: String
+        val tier: ComfortTier
+
+        if (summary.profileId != null && summary.socKey != null && summary.effectiveTier != null) {
+            profileId = summary.profileId
+            socKey = summary.socKey
+            tier = summary.effectiveTier
+        } else {
+            val hw = hardware ?: return
+            val cat = catalog ?: return
+            val resolved = profileResolver.resolveForGameId(cat, summary.gameId, hw, summary.mode)
+                ?: return
+            profileId = resolved.profile.profileId
+            socKey = DeviceVoteBucketer.resolveSocKey(hw, resolved.classification)
+            tier = resolved.classification.effectiveTier
+        }
+
+        val updatedSummary = summary.copy(
+            profileId = profileId,
+            socKey = socKey,
+            effectiveTier = tier,
+            votedChoice = choice
+        )
+        updateUiState { current ->
+            current.copy(
+                preferences = current.preferences.copy(lastThermalSummary = updatedSummary)
+            )
+        }
+
+        viewModelScope.launch {
+            userPreferences.saveLastThermalSummary(updatedSummary)
+            communityVoteRepository.castVote(
+                profileId = profileId,
+                socKey = socKey,
+                tier = tier,
+                vote = choice,
+                appVersion = BuildConfig.VERSION_NAME
+            )
+        }
+    }
+
+    fun dismissLastThermalSummary() {
+        updateUiState { current ->
+            current.copy(preferences = current.preferences.copy(lastThermalSummary = null))
+        }
+        viewModelScope.launch {
+            userPreferences.saveLastThermalSummary(null)
         }
     }
 

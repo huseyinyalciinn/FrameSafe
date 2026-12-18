@@ -62,7 +62,9 @@ data class CommunityConfidenceReport(
     val heatedCount: Int,
     val totalCount: Int,
     val stablePercent: Int?,
-    val shouldWarnThermal: Boolean
+    val shouldWarnThermal: Boolean,
+    val bayesianStablePercent: Int? = stablePercent,
+    val isBayesianBlended: Boolean = false
 )
 
 /**
@@ -122,8 +124,12 @@ object DeviceVoteBucketer {
  */
 object CommunityConfidenceEvaluator {
     const val MIN_PERCENT_SAMPLE = 3
+    const val BAYESIAN_TARGET_SAMPLE = 5
     const val THERMAL_WARN_MIN_SAMPLE = 5
     const val THERMAL_WARN_RATIO_PERCENT = 40
+    const val BAYESIAN_PRIOR_WEIGHT = 5.0
+    const val NEUTRAL_PRIOR_RATE = 0.75
+    private const val TIER_SHRINK_WEIGHT = 2.0
 
     fun evaluate(summary: VoteSummaryDto): CommunityConfidenceReport {
         val socStable = summary.socStable.coerceAtLeast(0)
@@ -149,6 +155,30 @@ object CommunityConfidenceEvaluator {
             null
         }
 
+        val (bayesianStablePercent, isBayesianBlended) = when {
+            socTotal == 0 && tierTotal == 0 -> null to false
+            socTotal >= BAYESIAN_TARGET_SAMPLE -> {
+                val empirical = ((socStable.toDouble() * 100.0) / socTotal.toDouble())
+                    .roundToInt()
+                    .coerceIn(0, 100)
+                empirical to false
+            }
+            else -> {
+                // Exclude this chip's own samples if the backend tier rollup already contains them.
+                val otherTierTotal = (tierTotal - socTotal).coerceAtLeast(0)
+                val otherTierStable = (tierStable - socStable).coerceAtLeast(0)
+                val tierPriorRate = if (otherTierTotal > 0) {
+                    (otherTierStable.toDouble() + TIER_SHRINK_WEIGHT * NEUTRAL_PRIOR_RATE) /
+                        (otherTierTotal.toDouble() + TIER_SHRINK_WEIGHT)
+                } else {
+                    NEUTRAL_PRIOR_RATE
+                }
+                val blendedRate = (socStable.toDouble() + BAYESIAN_PRIOR_WEIGHT * tierPriorRate) /
+                    (socTotal.toDouble() + BAYESIAN_PRIOR_WEIGHT)
+                (blendedRate * 100.0).roundToInt().coerceIn(0, 100) to true
+            }
+        }
+
         val shouldWarnThermal = total >= THERMAL_WARN_MIN_SAMPLE &&
             (heated * 100) >= (total * THERMAL_WARN_RATIO_PERCENT)
 
@@ -158,7 +188,9 @@ object CommunityConfidenceEvaluator {
             heatedCount = heated,
             totalCount = total,
             stablePercent = stablePercent,
-            shouldWarnThermal = shouldWarnThermal
+            shouldWarnThermal = shouldWarnThermal,
+            bayesianStablePercent = bayesianStablePercent,
+            isBayesianBlended = isBayesianBlended
         )
     }
 }

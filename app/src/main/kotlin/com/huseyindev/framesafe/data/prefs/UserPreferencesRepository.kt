@@ -14,6 +14,7 @@ import com.huseyindev.framesafe.data.feedback.PendingFeedbackEntry
 import com.huseyindev.framesafe.data.model.ComfortMode
 import com.huseyindev.framesafe.data.session.ActiveGameSession
 import com.huseyindev.framesafe.data.session.CockpitLogic
+import com.huseyindev.framesafe.data.session.SessionThermalSummary
 import com.huseyindev.framesafe.data.voting.CommunityVoteLocalStore
 import com.huseyindev.framesafe.data.voting.PendingVoteEntry
 import com.huseyindev.framesafe.data.voting.VoteChoice
@@ -56,6 +57,7 @@ data class UserPreferencesSnapshot(
     val savedModeByGameId: Map<String, ComfortMode> = emptyMap(),
     val recentGameIds: List<String> = emptyList(),
     val activeSession: ActiveGameSession? = null,
+    val lastThermalSummary: SessionThermalSummary? = null,
     val widgetPromoDismissed: Boolean = false
 )
 
@@ -166,6 +168,24 @@ class CockpitSyncStore(context: Context) {
         prefs.edit().putBoolean(KEY_DND_BY_APP, enabled).apply()
     }
 
+    fun readLastThermalSummary(): SessionThermalSummary? {
+        val raw = prefs.getString(KEY_LAST_THERMAL_SUMMARY, null) ?: return null
+        return runCatching { json.decodeFromString(SessionThermalSummary.serializer(), raw) }.getOrNull()
+    }
+
+    fun writeLastThermalSummary(summary: SessionThermalSummary?) {
+        prefs.edit().apply {
+            if (summary == null) {
+                remove(KEY_LAST_THERMAL_SUMMARY)
+            } else {
+                putString(
+                    KEY_LAST_THERMAL_SUMMARY,
+                    json.encodeToString(SessionThermalSummary.serializer(), summary)
+                )
+            }
+        }.apply()
+    }
+
     companion object {
         private const val PREFS_NAME = "fpspal_cockpit_sync"
         private const val KEY_LANGUAGE = "language"
@@ -173,6 +193,7 @@ class CockpitSyncStore(context: Context) {
         private const val KEY_SAVED_MODES = "saved_modes_json"
         private const val KEY_RECENT_GAMES = "recent_games_csv"
         private const val KEY_DND_BY_APP = "dnd_enabled_by_app"
+        private const val KEY_LAST_THERMAL_SUMMARY = "last_thermal_summary_json"
     }
 }
 
@@ -191,6 +212,7 @@ interface UserPreferencesStore {
     suspend fun saveGameMode(gameId: String, mode: ComfortMode)
     suspend fun startActiveGameSession(session: ActiveGameSession)
     suspend fun clearActiveGameSession()
+    suspend fun saveLastThermalSummary(summary: SessionThermalSummary?)
     suspend fun setWidgetPromoDismissed(dismissed: Boolean)
 }
 
@@ -217,6 +239,7 @@ class UserPreferencesRepository(
         val SAVED_MODES_JSON = stringPreferencesKey("saved_modes_by_game_json")
         val RECENT_GAME_IDS_CSV = stringPreferencesKey("recent_game_ids_csv")
         val ACTIVE_SESSION_JSON = stringPreferencesKey("active_game_session_json")
+        val LAST_THERMAL_SUMMARY_JSON = stringPreferencesKey("last_thermal_summary_json")
         val WIDGET_PROMO_DISMISSED = booleanPreferencesKey("widget_promo_dismissed")
     }
 
@@ -225,6 +248,7 @@ class UserPreferencesRepository(
         val savedModes = decodeSavedModes(prefs[Keys.SAVED_MODES_JSON])
         val recentGames = decodeCsvList(prefs[Keys.RECENT_GAME_IDS_CSV])
         val activeSession = decodeActiveSession(prefs[Keys.ACTIVE_SESSION_JSON])
+        val lastThermalSummary = decodeLastThermalSummary(prefs[Keys.LAST_THERMAL_SUMMARY_JSON])
         val dndByApp = prefs[Keys.DND_ENABLED_BY_APP] ?: false
 
         UserPreferencesSnapshot(
@@ -236,6 +260,7 @@ class UserPreferencesRepository(
             savedModeByGameId = savedModes,
             recentGameIds = recentGames,
             activeSession = activeSession,
+            lastThermalSummary = lastThermalSummary,
             widgetPromoDismissed = prefs[Keys.WIDGET_PROMO_DISMISSED] ?: false
         )
     }
@@ -246,6 +271,7 @@ class UserPreferencesRepository(
      */
     override suspend fun reconcileFromCockpitSync() {
         val syncSession = cockpitSyncStore.readActiveSession()
+        val syncSummary = cockpitSyncStore.readLastThermalSummary()
         val syncModes = cockpitSyncStore.readSavedModes()
         val syncRecent = cockpitSyncStore.readRecentGameIds()
         val syncDnd = cockpitSyncStore.isDndEnabledByApp()
@@ -256,6 +282,23 @@ class UserPreferencesRepository(
             } else {
                 prefs[Keys.ACTIVE_SESSION_JSON] =
                     voteJson.encodeToString(ActiveGameSession.serializer(), syncSession)
+            }
+            if (syncSession != null || syncSummary == null) {
+                prefs.remove(Keys.LAST_THERMAL_SUMMARY_JSON)
+            } else {
+                val existingSummary = decodeLastThermalSummary(prefs[Keys.LAST_THERMAL_SUMMARY_JSON])
+                val resolvedSummary = if (
+                    existingSummary != null &&
+                    existingSummary.startedAtEpochMs == syncSummary.startedAtEpochMs &&
+                    existingSummary.votedChoice != null &&
+                    syncSummary.votedChoice == null
+                ) {
+                    existingSummary
+                } else {
+                    syncSummary
+                }
+                prefs[Keys.LAST_THERMAL_SUMMARY_JSON] =
+                    voteJson.encodeToString(SessionThermalSummary.serializer(), resolvedSummary)
             }
             if (syncModes.isNotEmpty()) {
                 val merged = decodeSavedModes(prefs[Keys.SAVED_MODES_JSON]).toMutableMap()
@@ -346,6 +389,7 @@ class UserPreferencesRepository(
             cockpitSyncStore.writeRecentGameIds(updatedRecent)
             cockpitSyncStore.writeSavedModes(updatedModes)
             cockpitSyncStore.writeActiveSession(session)
+            cockpitSyncStore.writeLastThermalSummary(null)
 
             prefs[Keys.RECENT_GAME_IDS_CSV] = updatedRecent.joinToString(",")
             prefs[Keys.SAVED_MODES_JSON] = voteJson.encodeToString(
@@ -354,6 +398,7 @@ class UserPreferencesRepository(
             )
             prefs[Keys.ACTIVE_SESSION_JSON] =
                 voteJson.encodeToString(ActiveGameSession.serializer(), session)
+            prefs.remove(Keys.LAST_THERMAL_SUMMARY_JSON)
         }
     }
 
@@ -361,6 +406,18 @@ class UserPreferencesRepository(
         cockpitSyncStore.writeActiveSession(null)
         context.frameSafeDataStore.edit { prefs ->
             prefs.remove(Keys.ACTIVE_SESSION_JSON)
+        }
+    }
+
+    override suspend fun saveLastThermalSummary(summary: SessionThermalSummary?) {
+        cockpitSyncStore.writeLastThermalSummary(summary)
+        context.frameSafeDataStore.edit { prefs ->
+            if (summary == null) {
+                prefs.remove(Keys.LAST_THERMAL_SUMMARY_JSON)
+            } else {
+                prefs[Keys.LAST_THERMAL_SUMMARY_JSON] =
+                    voteJson.encodeToString(SessionThermalSummary.serializer(), summary)
+            }
         }
     }
 
@@ -464,6 +521,13 @@ class UserPreferencesRepository(
         if (raw.isNullOrBlank()) return null
         return runCatching {
             voteJson.decodeFromString(ActiveGameSession.serializer(), raw)
+        }.getOrNull()
+    }
+
+    private fun decodeLastThermalSummary(raw: String?): SessionThermalSummary? {
+        if (raw.isNullOrBlank()) return null
+        return runCatching {
+            voteJson.decodeFromString(SessionThermalSummary.serializer(), raw)
         }.getOrNull()
     }
 

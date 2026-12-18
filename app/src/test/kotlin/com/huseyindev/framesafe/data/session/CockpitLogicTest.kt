@@ -1,7 +1,11 @@
 package com.huseyindev.framesafe.data.session
 
 import com.huseyindev.framesafe.data.model.ComfortMode
+import com.huseyindev.framesafe.data.model.ComfortTier
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class CockpitLogicTest {
@@ -50,7 +54,7 @@ class CockpitLogicTest {
     }
 
     @Test
-    fun `ActiveGameSession withMode updates mode and targetFps from precomputed map`() {
+    fun `ActiveGameSession withMode updates mode, targetFps, and profileId from precomputed maps`() {
         val session = ActiveGameSession(
             gameId = "mobile_legends",
             gameTitle = "Mobile Legends: Bang Bang",
@@ -62,11 +66,89 @@ class CockpitLogicTest {
                 ComfortMode.BALANCED to 60,
                 ComfortMode.MAX_STABLE to 60
             ),
-            startedAtEpochMs = 1234L
+            startedAtEpochMs = 1234L,
+            startedTempCelsius = 33.0f,
+            profileId = "mlbb_b_bal",
+            profileIdsByMode = mapOf(
+                ComfortMode.COOL_BATTERY to "mlbb_b_cool",
+                ComfortMode.BALANCED to "mlbb_b_bal",
+                ComfortMode.MAX_STABLE to "mlbb_b_max"
+            ),
+            socKey = "exynos_9820",
+            effectiveTier = ComfortTier.TIER_B
         )
 
         val cooled = session.withMode(ComfortMode.COOL_BATTERY)
         assertEquals(ComfortMode.COOL_BATTERY, cooled.mode)
         assertEquals(45, cooled.targetFps)
+        assertEquals("mlbb_b_cool", cooled.profileId)
+    }
+
+    @Test
+    fun `buildThermalSummary computes rounded duration and delta celsius and tolerates missing temps`() {
+        val session = ActiveGameSession(
+            gameId = "pubg_mobile",
+            gameTitle = "PUBG Mobile",
+            packageName = "com.tencent.ig",
+            mode = ComfortMode.BALANCED,
+            targetFps = 60,
+            startedAtEpochMs = 1_000_000L,
+            startedTempCelsius = 33.2f,
+            profileId = "pubg_b_bal",
+            socKey = "exynos_9820",
+            effectiveTier = ComfortTier.TIER_B
+        )
+
+        // 24 minutes 40 seconds later -> rounds to 25 min, +4.8 C
+        val summary = CockpitLogic.buildThermalSummary(
+            session = session,
+            endedAtEpochMs = 1_000_000L + (24 * 60_000L) + 40_000L,
+            endTempCelsius = 38.04f
+        )
+        assertNotNull(summary)
+        summary!!
+        assertEquals(25, summary.durationMinutes)
+        assertEquals(33.2f, summary.startTempCelsius!!, 0.01f)
+        assertEquals(38.04f, summary.endTempCelsius!!, 0.01f)
+        assertEquals(4.8f, summary.deltaTempCelsius!!, 0.01f)
+        assertEquals("pubg_b_bal", summary.profileId)
+
+        // Missing end temp yields null delta while preserving duration
+        val plainSummary = CockpitLogic.buildThermalSummary(
+            session = session,
+            endedAtEpochMs = 1_000_000L + 15_000L,
+            endTempCelsius = null
+        )
+        assertNotNull(plainSummary)
+        assertEquals(1, plainSummary!!.durationMinutes)
+        assertNull(plainSummary.deltaTempCelsius)
+
+        // Zero startedAt returns null
+        assertNull(
+            CockpitLogic.buildThermalSummary(
+                session = session.copy(startedAtEpochMs = 0L),
+                endedAtEpochMs = 2_000_000L,
+                endTempCelsius = 36.0f
+            )
+        )
+    }
+
+    @Test
+    fun `old ActiveGameSession json without EXP-05 fields deserializes safely`() {
+        val legacyJson = """
+            {
+              "gameId": "pubg_mobile",
+              "gameTitle": "PUBG Mobile",
+              "packageName": "com.tencent.ig",
+              "mode": "balanced",
+              "targetFps": 60,
+              "startedAtEpochMs": 1700000000000
+            }
+        """.trimIndent()
+        val parser = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+        val decoded = parser.decodeFromString(ActiveGameSession.serializer(), legacyJson)
+        assertEquals("pubg_mobile", decoded.gameId)
+        assertNull(decoded.startedTempCelsius)
+        assertNull(decoded.profileId)
     }
 }
