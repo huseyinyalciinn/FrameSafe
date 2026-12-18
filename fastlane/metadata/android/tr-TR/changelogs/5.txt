@@ -1,0 +1,3 @@
+• Ana Ekran Hızlı Oyun Widget'ı (4x2): cihaz sıcaklığını gör ve yüklü oyunlara tek dokunuşla gir.
+• Aktif Oyun Kokpiti Bildirimi: oyun sırasında üst bildirim çubuğundan Serin, Dengeli ve Maks FPS modları arasında anında geçiş yap.
+• Basit Uygulama İçi Geri Bildirim: harici sayfaya gitmeden 5 saniyede oyun isteği, ayar önerisi veya hata gönder.

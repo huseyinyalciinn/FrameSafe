@@ -1,19 +1,20 @@
 package com.huseyindev.framesafe.data.system
 
+import android.appwidget.AppWidgetManager
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import com.huseyindev.framesafe.data.hardware.InstalledGamesChecker
+import com.huseyindev.framesafe.widget.FpsPalQuickLaunchWidgetProvider
 
 /**
- * Safe Android intent helpers for launching games, Play Store pages, and official system settings.
+ * Safe Android intent helpers for launching games, Play Store pages, widget pinning,
+ * and official system settings.
  */
 object SystemShortcuts {
-
-    private const val FEEDBACK_URL =
-        "https://github.com/huseyinyalciinn/FrameSafe/issues/new"
 
     /** Public privacy policy (EN + TR) required by Google Play User Data policy. */
     const val PRIVACY_POLICY_URL =
@@ -33,8 +34,10 @@ object SystemShortcuts {
         checker: InstalledGamesChecker,
         packageName: String
     ): Boolean {
-        val marketIntent = checker.buildPlayStoreIntent(packageName)
-        if (safeStartActivity(context, marketIntent)) {
+        if (safeStartActivity(context, checker.buildPlayStoreIntent(packageName, preferGooglePlay = true))) {
+            return true
+        }
+        if (safeStartActivity(context, checker.buildPlayStoreIntent(packageName, preferGooglePlay = false))) {
             return true
         }
         val webIntent = Intent(
@@ -44,6 +47,23 @@ object SystemShortcuts {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         return safeStartActivity(context, webIntent)
+    }
+
+    fun hasInstalledQuickLaunchWidget(context: Context): Boolean {
+        return runCatching {
+            val manager = AppWidgetManager.getInstance(context)
+            val component = ComponentName(context, FpsPalQuickLaunchWidgetProvider::class.java)
+            manager.getAppWidgetIds(component).isNotEmpty()
+        }.getOrDefault(false)
+    }
+
+    fun requestPinQuickLaunchWidget(context: Context): Boolean {
+        return runCatching {
+            val manager = AppWidgetManager.getInstance(context)
+            if (!manager.isRequestPinAppWidgetSupported) return false
+            val component = ComponentName(context, FpsPalQuickLaunchWidgetProvider::class.java)
+            manager.requestPinAppWidget(component, null, null)
+        }.getOrDefault(false)
     }
 
     fun openDisplaySettings(context: Context): Boolean {
@@ -62,8 +82,6 @@ object SystemShortcuts {
             Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
     }
-
-    fun openFeedbackPage(context: Context): Boolean = openWebPage(context, FEEDBACK_URL)
 
     fun openPrivacyPolicy(context: Context): Boolean = openWebPage(context, PRIVACY_POLICY_URL)
 

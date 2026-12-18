@@ -1,0 +1,3 @@
+• Widget Layar Utama (4x2): cek suhu HP langsung dan buka game terpasang dalam 1 ketukan.
+• Notifikasi Kokpit Game Aktif: ganti mode Adem, Seimbang, dan FPS Maks langsung dari bilah notifikasi saat bermain.
+• Masukan Cepat di Aplikasi: kirim permintaan game, saran setting, atau laporan bug langsung tanpa akun.

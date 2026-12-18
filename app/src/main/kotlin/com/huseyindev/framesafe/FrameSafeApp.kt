@@ -4,6 +4,8 @@ import android.app.Application
 import com.huseyindev.framesafe.data.catalog.CatalogRepository
 import com.huseyindev.framesafe.data.catalog.FileCatalogLocalStore
 import com.huseyindev.framesafe.data.catalog.HttpUrlConnectionCatalogClient
+import com.huseyindev.framesafe.data.feedback.FeedbackRepository
+import com.huseyindev.framesafe.data.feedback.HttpUrlConnectionFeedbackApiClient
 import com.huseyindev.framesafe.data.hardware.AndroidHardwareScanner
 import com.huseyindev.framesafe.data.hardware.HardwareScanner
 import com.huseyindev.framesafe.data.hardware.InstalledGamesChecker
@@ -28,6 +30,12 @@ class AppContainer(app: Application) {
     val communityVoteRepository: CommunityVoteRepository by lazy {
         CommunityVoteRepository(
             apiClient = HttpUrlConnectionVoteApiClient(),
+            localStore = userPreferences
+        )
+    }
+    val feedbackRepository: FeedbackRepository by lazy {
+        FeedbackRepository(
+            apiClient = HttpUrlConnectionFeedbackApiClient(),
             localStore = userPreferences
         )
     }

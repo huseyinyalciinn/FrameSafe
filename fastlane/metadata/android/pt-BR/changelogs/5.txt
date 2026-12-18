@@ -1,0 +1,3 @@
+• Widget Rápido na Tela Inicial (4x2): veja a temperatura do celular e abra seus jogos com 1 toque.
+• Notificação do Painel de Jogo Ativo: troque entre os modos Frio, Equilibrado e FPS Máx direto na barra de notificações.
+• Envio Simples no App: mande pedidos de jogos, sugestões de ajustes ou erros direto pelo aplicativo sem precisar de conta.

@@ -56,7 +56,6 @@
     <string name="section_installed_games">Yüklü Oyunlar</string>
     <string name="section_catalog_games">Desteklenen Katalog</string>
     <string name="empty_installed_games">Desteklenen 10 oyundan hiçbiri şu an yüklü değil. Aşağıdan tüm oyun reçetelerini inceleyebilirsiniz.</string>
-    <string name="badge_ready_to_tune">Optimizasyona Hazır</string>
     <string name="badge_not_installed">Yüklü Değil</string>
     <string name="target_fps_format">%1$d FPS</string>
     <string name="catalog_footer_format">Katalog v%1$s · %2$s</string>
@@ -136,12 +135,57 @@
     <string name="settings_update_updated">Katalog v%1$s sürümüne güncellendi.</string>
     <string name="settings_update_failed">Güncelleme denetimi başarısız: %1$s</string>
     <string name="settings_permissions_title">Şeffaf İzin Listesi</string>
-    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Pasif CDN katalog kontrolü ve anonim topluluk profil oylaması.\n• ACCESS_NOTIFICATION_POLICY: İsteğe bağlı kullanıcı onaylı DND anahtarı.\n• Hedefli &lt;queries&gt;: Sadece desteklenen 10 oyunu algılar (QUERY_ALL_PACKAGES, Depolama veya Ekran Üstü izin yok).</string>
+    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Pasif CDN katalog kontrolü, anonim topluluk oylaması ve isteğe bağlı uygulama içi geri bildirim.\n• POST_NOTIFICATIONS: İsteğe bağlı oyun sırasında üst bildirim mod geçiş çubuğu.\n• ACCESS_NOTIFICATION_POLICY: İsteğe bağlı kullanıcı onaylı DND anahtarı.\n• Hedefli &lt;queries&gt;: Sadece desteklenen 10 oyunu algılar (QUERY_ALL_PACKAGES, Depolama veya Ekran Üstü izin yok).</string>
     <string name="settings_privacy_title">Gizlilik Politikası</string>
-    <string name="settings_privacy_body">Topluluk oyları anonimdir ve üyelik gerektirmez. Adınız, e-postanız veya konumunuz asla toplanmaz. Neyin, neden gönderildiğini açıkça okuyun.</string>
+    <string name="settings_privacy_body">Topluluk oyları ve geri bildirimler üyelik gerektirmez. Adınız, e-postanız veya konumunuz asla toplanmaz. Neyin, neden gönderildiğini açıkça okuyun.</string>
     <string name="settings_privacy_action">Gizlilik Politikasını Aç</string>
-    <string name="settings_feedback_title">Profil &amp; Cihaz Talebi</string>
-    <string name="settings_feedback_body">Telefonunuz için hatalı bir ayar gördüyseniz veya yeni cihaz/oyun eklenmesini istiyorsanız GitHub üzerinden bildirin.</string>
-    <string name="settings_feedback_action">Ayar Bildir / Cihaz İste</string>
+    <string name="settings_feedback_title">Öneri, Oyun İsteği veya Hata Gönder</string>
+    <string name="settings_feedback_body">Listede olmayan bir oyun mu var, daha iyi bir ayar mı buldun veya bir hata mı gördün? Hiç uğraşmadan doğrudan buradan yazıp gönder.</string>
+    <string name="settings_feedback_action">Hemen Yaz &amp; Gönder</string>
     <string name="settings_app_version_format">FpsPal v%1$s · Reklamsız · İzleme Yok</string>
+
+    <!-- Hızlı Başlatma Güvertesi & Ana Ekran Widget (v0.3.0) -->
+    <string name="quick_launch_headline">Şimdi hangi oyunu oynayacaksın?</string>
+    <string name="quick_launch_subtitle">Tek dokunuşla başlat · Üst bildirimden mod değiştir</string>
+    <string name="action_quick_play">Oyna</string>
+    <string name="action_open_recipe">Ayar Reçetesi</string>
+    <string name="mode_short_cool">Serin</string>
+    <string name="mode_short_balanced">Dengeli</string>
+    <string name="mode_short_max">Maks FPS</string>
+    <string name="widget_pin_card_title">Ana Ekrana Hızlı Oyun Widget\'ı Ekle</string>
+    <string name="widget_pin_card_body">Telefon sıcaklığını gör ve her oyuna ana ekranından tek dokunuşla gir.</string>
+    <string name="widget_pin_card_action">Widget Ekle</string>
+    <string name="widget_pin_unsupported_toast">Ana ekrana basılı tutup Widget\'lar → FpsPal menüsünden ekleyebilirsiniz.</string>
+    <string name="widget_description">Canlı cihaz sıcaklığı ve tek dokunuşlu hızlı oyun başlatıcı</string>
+    <string name="widget_pick_game">Oyun Seç</string>
+    <string name="widget_empty_hint">Oyun seçmek ve ayarları görmek için dokun</string>
+
+    <!-- Aktif Oyun Kokpiti Bildirimi (v0.3.0) -->
+    <string name="notif_channel_session_name">Aktif Oyun Kokpiti</string>
+    <string name="notif_channel_session_desc">FpsPal üzerinden açılan oyun çalışırken aktif modu ve hızlı mod geçiş tuşlarını gösterir.</string>
+    <string name="notif_session_title_fps">%1$s · %2$s (%3$d FPS)</string>
+    <string name="notif_session_title_plain">%1$s · %2$s</string>
+    <string name="notif_session_body">Sıcaklık: %1$s · %2$s · Aşağıdan mod değiştir veya reçete için dokun</string>
+    <string name="notif_dnd_on">DND Açık</string>
+    <string name="notif_dnd_off">DND Kapalı</string>
+    <string name="notif_action_end_session">Bitir</string>
+    <string name="active_session_banner_title">Aktif Oyun Kokpiti: %1$s</string>
+    <string name="active_session_banner_subtitle">Modunu buradan veya üst bildirim çubuğundan anında değiştirebilirsin.</string>
+
+    <!-- Sıfır Sürtünmeli Uygulama İçi Geri Bildirim (v0.3.0) -->
+    <string name="feedback_sheet_title">Hızlı Öneri &amp; Hata Bildirimi</string>
+    <string name="feedback_sheet_subtitle">Üyelik veya e-posta gerekmez. Dilediğini yazıp tek tuşla gönder.</string>
+    <string name="feedback_cat_game_request">Oyun İsteği</string>
+    <string name="feedback_cat_recipe_tune">Ayar Önerisi</string>
+    <string name="feedback_cat_bug">Hata Bildir</string>
+    <string name="feedback_cat_idea">Fikir / Diğer</string>
+    <string name="feedback_input_placeholder">Örn: Şu oyunu da ekleyin / Benim telefonumda şu ayar daha akıcı oldu / Şurada hata var…</string>
+    <string name="feedback_context_note">Uğraşmaman için otomatik eklenen cihaz bilgisi: %1$s</string>
+    <string name="feedback_send_action">Gönder</string>
+    <string name="feedback_sending">Gönderiliyor…</string>
+    <string name="feedback_sent_success">Teşekkürler! Mesajın doğrudan FpsPal ekibine iletildi.</string>
+    <string name="feedback_sent_offline">Çevrimdışı kaydedildi — internet bağlandığında otomatik gönderilecek.</string>
+    <string name="feedback_error_too_short">Göndermeden önce lütfen birkaç kelime yazın.</string>
+    <string name="games_feedback_banner_title">Oynadığın oyun yok mu veya bir önerin mi var?</string>
+    <string name="games_feedback_banner_action">5 Saniyede Yaz &amp; Gönder</string>
 </resources>

@@ -9,6 +9,11 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.huseyindev.framesafe.data.feedback.FeedbackLocalStore
+import com.huseyindev.framesafe.data.feedback.PendingFeedbackEntry
+import com.huseyindev.framesafe.data.model.ComfortMode
+import com.huseyindev.framesafe.data.session.ActiveGameSession
+import com.huseyindev.framesafe.data.session.CockpitLogic
 import com.huseyindev.framesafe.data.voting.CommunityVoteLocalStore
 import com.huseyindev.framesafe.data.voting.PendingVoteEntry
 import com.huseyindev.framesafe.data.voting.VoteChoice
@@ -47,7 +52,11 @@ data class UserPreferencesSnapshot(
     val lastCatalogCheckEpochMs: Long = 0L,
     val checkedRecipeEntries: Set<String> = emptySet(),
     val dndEnabledByFrameSafe: Boolean = false,
-    val recordedVotes: Map<String, VoteChoice> = emptyMap()
+    val recordedVotes: Map<String, VoteChoice> = emptyMap(),
+    val savedModeByGameId: Map<String, ComfortMode> = emptyMap(),
+    val recentGameIds: List<String> = emptyList(),
+    val activeSession: ActiveGameSession? = null,
+    val widgetPromoDismissed: Boolean = false
 )
 
 object RecipeChecklistCodec {
@@ -86,11 +95,96 @@ object RecipeChecklistCodec {
     }
 }
 
+/**
+ * Lightweight synchronous mirror used by Android [android.appwidget.AppWidgetProvider] and
+ * notification action [android.content.BroadcastReceiver] so cold-process widget renders and
+ * in-game notification mode switches complete in <10 ms without blocking on coroutine startup.
+ */
+class CockpitSyncStore(context: Context) {
+    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
+
+    fun readLanguage(): AppLanguage = AppLanguage.fromStored(prefs.getString(KEY_LANGUAGE, null))
+
+    fun writeLanguage(language: AppLanguage) {
+        prefs.edit().apply {
+            if (language.code == null) remove(KEY_LANGUAGE) else putString(KEY_LANGUAGE, language.code)
+        }.apply()
+    }
+
+    fun readActiveSession(): ActiveGameSession? {
+        val raw = prefs.getString(KEY_ACTIVE_SESSION, null) ?: return null
+        return runCatching { json.decodeFromString(ActiveGameSession.serializer(), raw) }.getOrNull()
+    }
+
+    fun writeActiveSession(session: ActiveGameSession?) {
+        prefs.edit().apply {
+            if (session == null) {
+                remove(KEY_ACTIVE_SESSION)
+            } else {
+                putString(KEY_ACTIVE_SESSION, json.encodeToString(ActiveGameSession.serializer(), session))
+            }
+        }.apply()
+    }
+
+    fun readSavedModes(): Map<String, ComfortMode> {
+        val raw = prefs.getString(KEY_SAVED_MODES, null) ?: return emptyMap()
+        return runCatching {
+            json.decodeFromString(MapSerializer(String.serializer(), ComfortMode.serializer()), raw)
+        }.getOrDefault(emptyMap())
+    }
+
+    fun writeSavedModes(modes: Map<String, ComfortMode>) {
+        prefs.edit().putString(
+            KEY_SAVED_MODES,
+            json.encodeToString(MapSerializer(String.serializer(), ComfortMode.serializer()), modes)
+        ).apply()
+    }
+
+    fun updateSavedModeForGame(gameId: String, mode: ComfortMode): Map<String, ComfortMode> {
+        val updated = readSavedModes().toMutableMap().apply { put(gameId, mode) }
+        writeSavedModes(updated)
+        return updated
+    }
+
+    fun readRecentGameIds(): List<String> {
+        val raw = prefs.getString(KEY_RECENT_GAMES, null) ?: return emptyList()
+        if (raw.isBlank()) return emptyList()
+        return raw.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+    }
+
+    fun writeRecentGameIds(ids: List<String>) {
+        prefs.edit().putString(KEY_RECENT_GAMES, ids.joinToString(",")).apply()
+    }
+
+    fun isDndEnabledByApp(): Boolean = prefs.getBoolean(KEY_DND_BY_APP, false)
+
+    fun writeDndEnabledByApp(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_DND_BY_APP, enabled).apply()
+    }
+
+    companion object {
+        private const val PREFS_NAME = "fpspal_cockpit_sync"
+        private const val KEY_LANGUAGE = "language"
+        private const val KEY_ACTIVE_SESSION = "active_session_json"
+        private const val KEY_SAVED_MODES = "saved_modes_json"
+        private const val KEY_RECENT_GAMES = "recent_games_csv"
+        private const val KEY_DND_BY_APP = "dnd_enabled_by_app"
+    }
+}
+
 private val Context.frameSafeDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "framesafe_prefs"
 )
 
-class UserPreferencesRepository(private val context: Context) : CommunityVoteLocalStore {
+class UserPreferencesRepository(
+    private val context: Context
+) : CommunityVoteLocalStore, FeedbackLocalStore {
+
+    val cockpitSyncStore = CockpitSyncStore(context)
 
     private val voteJson = Json {
         ignoreUnknownKeys = true
@@ -105,19 +199,67 @@ class UserPreferencesRepository(private val context: Context) : CommunityVoteLoc
         val LOCAL_VOTE_SALT = stringPreferencesKey("local_vote_salt")
         val RECORDED_VOTES_JSON = stringPreferencesKey("recorded_votes_json")
         val PENDING_VOTES_JSON = stringPreferencesKey("pending_votes_json")
+        val PENDING_FEEDBACK_JSON = stringPreferencesKey("pending_feedback_json")
+        val SAVED_MODES_JSON = stringPreferencesKey("saved_modes_by_game_json")
+        val RECENT_GAME_IDS_CSV = stringPreferencesKey("recent_game_ids_csv")
+        val ACTIVE_SESSION_JSON = stringPreferencesKey("active_game_session_json")
+        val WIDGET_PROMO_DISMISSED = booleanPreferencesKey("widget_promo_dismissed")
     }
 
     val preferencesFlow: Flow<UserPreferencesSnapshot> = context.frameSafeDataStore.data.map { prefs ->
+        val language = AppLanguage.fromStored(prefs[Keys.LANGUAGE])
+        val savedModes = decodeSavedModes(prefs[Keys.SAVED_MODES_JSON])
+        val recentGames = decodeCsvList(prefs[Keys.RECENT_GAME_IDS_CSV])
+        val activeSession = decodeActiveSession(prefs[Keys.ACTIVE_SESSION_JSON])
+        val dndByApp = prefs[Keys.DND_ENABLED_BY_APP] ?: false
+
         UserPreferencesSnapshot(
-            language = AppLanguage.fromStored(prefs[Keys.LANGUAGE]),
+            language = language,
             lastCatalogCheckEpochMs = prefs[Keys.LAST_CATALOG_CHECK_MS] ?: 0L,
             checkedRecipeEntries = prefs[Keys.CHECKED_RECIPE_ENTRIES] ?: emptySet(),
-            dndEnabledByFrameSafe = prefs[Keys.DND_ENABLED_BY_APP] ?: false,
-            recordedVotes = decodeRecordedVotes(prefs[Keys.RECORDED_VOTES_JSON])
+            dndEnabledByFrameSafe = dndByApp,
+            recordedVotes = decodeRecordedVotes(prefs[Keys.RECORDED_VOTES_JSON]),
+            savedModeByGameId = savedModes,
+            recentGameIds = recentGames,
+            activeSession = activeSession,
+            widgetPromoDismissed = prefs[Keys.WIDGET_PROMO_DISMISSED] ?: false
         )
     }
 
+    /**
+     * Pulls any mode switches or session endings triggered from the status-bar notification
+     * BroadcastReceiver while the UI process was backgrounded back into DataStore.
+     */
+    suspend fun reconcileFromCockpitSync() {
+        val syncSession = cockpitSyncStore.readActiveSession()
+        val syncModes = cockpitSyncStore.readSavedModes()
+        val syncRecent = cockpitSyncStore.readRecentGameIds()
+        val syncDnd = cockpitSyncStore.isDndEnabledByApp()
+
+        context.frameSafeDataStore.edit { prefs ->
+            if (syncSession == null) {
+                prefs.remove(Keys.ACTIVE_SESSION_JSON)
+            } else {
+                prefs[Keys.ACTIVE_SESSION_JSON] =
+                    voteJson.encodeToString(ActiveGameSession.serializer(), syncSession)
+            }
+            if (syncModes.isNotEmpty()) {
+                val merged = decodeSavedModes(prefs[Keys.SAVED_MODES_JSON]).toMutableMap()
+                merged.putAll(syncModes)
+                prefs[Keys.SAVED_MODES_JSON] = voteJson.encodeToString(
+                    MapSerializer(String.serializer(), ComfortMode.serializer()),
+                    merged
+                )
+            }
+            if (syncRecent.isNotEmpty()) {
+                prefs[Keys.RECENT_GAME_IDS_CSV] = syncRecent.joinToString(",")
+            }
+            prefs[Keys.DND_ENABLED_BY_APP] = syncDnd
+        }
+    }
+
     suspend fun setLanguage(language: AppLanguage) {
+        cockpitSyncStore.writeLanguage(language)
         context.frameSafeDataStore.edit { prefs ->
             val code = language.code
             if (code == null) {
@@ -151,8 +293,66 @@ class UserPreferencesRepository(private val context: Context) : CommunityVoteLoc
     }
 
     suspend fun setDndEnabledByFrameSafe(enabled: Boolean) {
+        cockpitSyncStore.writeDndEnabledByApp(enabled)
         context.frameSafeDataStore.edit { prefs ->
             prefs[Keys.DND_ENABLED_BY_APP] = enabled
+        }
+    }
+
+    suspend fun saveGameMode(gameId: String, mode: ComfortMode) {
+        context.frameSafeDataStore.edit { prefs ->
+            val updated = decodeSavedModes(prefs[Keys.SAVED_MODES_JSON]).toMutableMap()
+            updated[gameId] = mode
+            cockpitSyncStore.writeSavedModes(updated)
+            prefs[Keys.SAVED_MODES_JSON] = voteJson.encodeToString(
+                MapSerializer(String.serializer(), ComfortMode.serializer()),
+                updated
+            )
+
+            val active = decodeActiveSession(prefs[Keys.ACTIVE_SESSION_JSON])
+            if (active != null && active.gameId == gameId && active.mode != mode) {
+                val updatedSession = active.withMode(mode)
+                cockpitSyncStore.writeActiveSession(updatedSession)
+                prefs[Keys.ACTIVE_SESSION_JSON] =
+                    voteJson.encodeToString(ActiveGameSession.serializer(), updatedSession)
+            }
+        }
+    }
+
+    suspend fun startActiveGameSession(session: ActiveGameSession) {
+        context.frameSafeDataStore.edit { prefs ->
+            val updatedRecent = CockpitLogic.recordRecentGame(
+                existingRecentIds = decodeCsvList(prefs[Keys.RECENT_GAME_IDS_CSV]),
+                launchedGameId = session.gameId
+            )
+            val updatedModes = decodeSavedModes(prefs[Keys.SAVED_MODES_JSON]).toMutableMap().apply {
+                put(session.gameId, session.mode)
+            }
+
+            cockpitSyncStore.writeRecentGameIds(updatedRecent)
+            cockpitSyncStore.writeSavedModes(updatedModes)
+            cockpitSyncStore.writeActiveSession(session)
+
+            prefs[Keys.RECENT_GAME_IDS_CSV] = updatedRecent.joinToString(",")
+            prefs[Keys.SAVED_MODES_JSON] = voteJson.encodeToString(
+                MapSerializer(String.serializer(), ComfortMode.serializer()),
+                updatedModes
+            )
+            prefs[Keys.ACTIVE_SESSION_JSON] =
+                voteJson.encodeToString(ActiveGameSession.serializer(), session)
+        }
+    }
+
+    suspend fun clearActiveGameSession() {
+        cockpitSyncStore.writeActiveSession(null)
+        context.frameSafeDataStore.edit { prefs ->
+            prefs.remove(Keys.ACTIVE_SESSION_JSON)
+        }
+    }
+
+    suspend fun setWidgetPromoDismissed(dismissed: Boolean) {
+        context.frameSafeDataStore.edit { prefs ->
+            prefs[Keys.WIDGET_PROMO_DISMISSED] = dismissed
         }
     }
 
@@ -205,6 +405,27 @@ class UserPreferencesRepository(private val context: Context) : CommunityVoteLoc
         }
     }
 
+    override suspend fun getPendingFeedback(): List<PendingFeedbackEntry> {
+        val raw = context.frameSafeDataStore.data.first()[Keys.PENDING_FEEDBACK_JSON]
+        if (raw.isNullOrBlank()) return emptyList()
+        return runCatching {
+            voteJson.decodeFromString(ListSerializer(PendingFeedbackEntry.serializer()), raw)
+        }.getOrDefault(emptyList())
+    }
+
+    override suspend fun savePendingFeedback(entries: List<PendingFeedbackEntry>) {
+        context.frameSafeDataStore.edit { prefs ->
+            if (entries.isEmpty()) {
+                prefs.remove(Keys.PENDING_FEEDBACK_JSON)
+            } else {
+                prefs[Keys.PENDING_FEEDBACK_JSON] = voteJson.encodeToString(
+                    ListSerializer(PendingFeedbackEntry.serializer()),
+                    entries
+                )
+            }
+        }
+    }
+
     private fun decodeRecordedVotes(raw: String?): Map<String, VoteChoice> {
         if (raw.isNullOrBlank()) return emptyMap()
         return runCatching {
@@ -213,5 +434,27 @@ class UserPreferencesRepository(private val context: Context) : CommunityVoteLoc
                 raw
             )
         }.getOrDefault(emptyMap())
+    }
+
+    private fun decodeSavedModes(raw: String?): Map<String, ComfortMode> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            voteJson.decodeFromString(
+                MapSerializer(String.serializer(), ComfortMode.serializer()),
+                raw
+            )
+        }.getOrDefault(emptyMap())
+    }
+
+    private fun decodeActiveSession(raw: String?): ActiveGameSession? {
+        if (raw.isNullOrBlank()) return null
+        return runCatching {
+            voteJson.decodeFromString(ActiveGameSession.serializer(), raw)
+        }.getOrNull()
+    }
+
+    private fun decodeCsvList(raw: String?): List<String> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return raw.split(',').map { it.trim() }.filter { it.isNotEmpty() }
     }
 }

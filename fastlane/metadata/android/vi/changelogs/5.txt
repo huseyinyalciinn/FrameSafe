@@ -1,0 +1,3 @@
+• Tiện ích Màn hình chính (4x2): xem nhiệt độ máy trực tiếp và mở nhanh trò chơi chỉ với 1 chạm.
+• Thanh thông báo Chế độ chơi: chuyển đổi nhanh giữa các chế độ Mát, Cân bằng và FPS ổn định ngay trên thanh thông báo.
+• Gửi góp ý ngay trong ứng dụng: yêu cầu thêm trò chơi hoặc gửi góp ý cài đặt dễ dàng không cần tài khoản.

@@ -25,54 +25,60 @@
   </header>
   <main class="doc">
 <h1>FpsPal Privacy Policy / Gizlilik Politikası</h1>
-<p><strong>Effective date / Yürürlük tarihi:</strong> 16 December 2026 / 16 Aralık 2026 (name update / isim güncellemesi)</p>
+<p><strong>Effective date / Yürürlük tarihi:</strong> 18 December 2026 / 18 Aralık 2026 (<code>v0.3.0</code> update)</p>
 <p><strong>App / Uygulama:</strong> FpsPal (formerly &quot;FrameSafe&quot; / eski adıyla &quot;FrameSafe&quot;; <code>com.huseyindev.framesafe</code>), version 0.2.0 and later</p>
 <p><strong>Developer / Geliştirici:</strong> Hüseyin Yalçın — <a href="mailto:huseyinyalciinn@gmail.com">huseyinyalciinn@gmail.com</a></p>
 <p><a href="#english">English</a> · <a href="#türkçe">Türkçe</a></p>
 <hr>
 <h2 id="english">English</h2>
-<p>FpsPal is an independent Android app that suggests in-game graphics and frame-rate settings for your phone. This policy explains what data the app uses, what leaves your device and why. In short: <strong>no account, no ads, no advertising ID, no tracking, no selling of data.</strong></p>
+<p>FpsPal is an independent Android app and quick-launch game cockpit that suggests hardware-matched in-game graphics and frame-rate settings for your phone. This policy explains what data the app uses, what leaves your device and why. In short: <strong>no account, no ads, no advertising ID, no tracking, no selling of data.</strong></p>
 <h3>1. Data that stays on your device</h3>
-<p>The following is read or stored only on your phone and is never sent to us:</p>
+<p>The following is read or stored only on your phone and is never sent to us automatically:</p>
 <ul>
 <li>Device hardware details: brand, model, device code name, chipset (SoC), GPU name, total and available RAM, screen resolution and refresh rate, Android version.</li>
-<li>Battery temperature, battery level, charging state and thermal status.</li>
-<li>Whether the supported games are installed. FpsPal checks only the specific games it supports; it does not read your full app list.</li>
-<li>Your preferences: language, checklist progress, Do Not Disturb session flag, last update check time and votes waiting to be sent while offline.</li>
-<li>A random value (&quot;local salt&quot;) created on first use, used only to build the vote key described below.</li>
+<li>Battery temperature, battery level, charging state and thermal status (including readings shown in the optional home screen widget and active game notification bar).</li>
+<li>Whether the supported games are installed and the order in which you launch them through FpsPal. FpsPal checks only the specific games it supports; it does not read your full app list.</li>
+<li>Your preferences: language, checklist progress, per-game comfort mode, Do Not Disturb session flag, last update check time, and votes or feedback waiting to be sent while offline.</li>
+<li>A random value (&quot;local salt&quot;) created on first use, used only to build the per-profile vote key described below.</li>
 </ul>
 <p>These preferences may be included in Android's standard encrypted device backup to your own Google account if you have backups enabled.</p>
 <h3>2. Data that leaves your device</h3>
 <p><strong>a) Community votes (optional).</strong> Only when you tap &quot;Runs Smooth&quot; or &quot;Ran Hot&quot;, the app sends:</p>
 <ul>
-<li>the settings profile identifier (for example a game + performance class + comfort mode code),</li>
+<li>the settings profile identifier (game + performance class + comfort mode code),</li>
 <li>a normalized chipset name (for example <code>exynos_9820</code>) and its performance class,</li>
 <li>your vote (stable or heated) and the app version,</li>
-<li>a vote key: a one-way SHA-256 hash of the local salt combined with that profile and chipset. It is different for every profile, cannot be linked across profiles, and contains no name, email, phone number, Android ID or advertising ID. It exists only so the same install cannot vote twice for the same profile.</li>
+<li>a vote key: a one-way SHA-256 hash of the local salt combined with that profile and chipset. It is different for every profile, cannot be linked across profiles, and contains no name, email, phone number, Android ID or advertising ID.</li>
 </ul>
-<p>Purpose: show other players how a profile performed on the same chipset and improve future recipes. Votes are stored for as long as the profile exists in the catalog; total counts may be kept longer in aggregate form.</p>
-<p><strong>b) Abuse protection.</strong> To limit spam, our server converts your IP address into an hourly salted hash and counts write requests. The raw IP address is not stored. These counters are deleted automatically after about three hours.</p>
-<p><strong>c) Settings database updates.</strong> At most once a day the app downloads a small catalog file over HTTPS. No personal data is included in these requests. As with any internet request, the hosting providers receive your IP address to deliver the file.</p>
+<p><strong>b) In-app suggestions &amp; bug reports (optional).</strong> Only when you write a message in the in-app feedback sheet and tap &quot;Send&quot;, the app sends:</p>
+<ul>
+<li>the selected category (game request, setting tip, bug report or idea) and the message you wrote,</li>
+<li>optional technical context so you do not have to type it manually: the related game ID (if opened from a game page), general device model name (for example <code>Samsung SM-G975F</code>), normalized chipset name, performance tier, app version and UI language code.</li>
+</ul>
+<p>No account, name or email address is requested. Please avoid typing personal contact details inside the message box unless you specifically want us to see them.</p>
+<p><strong>c) Abuse protection.</strong> To limit spam on votes and feedback, our server converts your IP address into an hourly salted hash and counts write requests. The raw IP address is not stored. These counters are deleted automatically after about three hours.</p>
+<p><strong>d) Settings database updates.</strong> At most once a day the app downloads a small catalog file over HTTPS. No personal data is included in these requests. As with any internet request, the hosting providers receive your IP address to deliver the file.</p>
 <h3>3. Service providers</h3>
 <ul>
-<li><strong>Cloudflare, Inc.</strong> (Workers and D1) hosts the voting API and processes data on our behalf.</li>
-<li><strong>GitHub, Inc.</strong> hosts the public settings catalog file.</li>
+<li><strong>Cloudflare, Inc.</strong> (Workers and D1) hosts the voting and feedback API and processes data on our behalf.</li>
+<li><strong>GitHub, Inc.</strong> hosts the public settings catalog file and static website.</li>
 </ul>
 <p>These providers may keep standard technical logs under their own privacy policies. We do not share or sell data to any other third party, and we do not use data for advertising or profiling.</p>
 <h3>4. Permissions</h3>
 <ul>
-<li><code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>: catalog updates and optional voting.</li>
+<li><code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>: catalog updates, optional community voting and optional in-app feedback.</li>
+<li><code>POST_NOTIFICATIONS</code> (Android 13+): optional status-bar notification while playing a game launched via FpsPal so you can switch between comfort modes from the notification shade.</li>
 <li><code>ACCESS_NOTIFICATION_POLICY</code>: only if you choose to use the Do Not Disturb switch; you grant it in Android settings and can revoke it any time.</li>
-<li>Targeted package visibility for the supported games only (no <code>QUERY_ALL_PACKAGES</code>). No location, camera, microphone, contacts, storage or overlay permissions.</li>
+<li>Targeted package visibility for the supported games only (no <code>QUERY_ALL_PACKAGES</code>). No location, camera, microphone, contacts, storage or screen-overlay (<code>SYSTEM_ALERT_WINDOW</code>) permissions.</li>
 </ul>
 <p>FpsPal never reads, modifies or injects anything into game files, OBB data or game memory.</p>
 <h3>5. Security</h3>
-<p>All network traffic uses HTTPS; the app refuses non-HTTPS connections for voting and catalog updates. Server inputs are validated and size-limited.</p>
+<p>All network traffic uses HTTPS; the app refuses non-HTTPS connections for voting, feedback and catalog updates. Server inputs are validated and size-limited.</p>
 <h3>6. Your choices and deletion</h3>
 <ul>
-<li>Voting is optional. If you never vote, nothing except catalog update requests leaves your device.</li>
-<li>Clearing FpsPal's app data or uninstalling the app deletes the local salt and all local data. Your earlier votes can then no longer be linked to your device and remain only as anonymous counts.</li>
-<li>Because there are no accounts, we cannot identify which votes belong to you. You can still contact us with any privacy question at <a href="mailto:huseyinyalciinn@gmail.com.">huseyinyalciinn@gmail.com.</a></li>
+<li>Voting and sending feedback are completely optional. If you never vote or send feedback, nothing except catalog update requests leaves your device.</li>
+<li>Clearing FpsPal's app data or uninstalling the app deletes the local salt and all local data.</li>
+<li>Because there are no accounts, we cannot match past anonymous votes or feedback entries to an individual person. You can contact us with any privacy question at <a href="mailto:huseyinyalciinn@gmail.com.">huseyinyalciinn@gmail.com.</a></li>
 </ul>
 <h3>7. Children</h3>
 <p>FpsPal is not directed to children under 13 and does not knowingly collect personal information from them.</p>
@@ -83,48 +89,54 @@
 <hr>
 <div lang="tr">
 <h2 id="türkçe" lang="tr">Türkçe</h2>
-<p>FpsPal, telefonuna uygun oyun içi grafik ve kare hızı ayarlarını öneren bağımsız bir Android uygulamasıdır. Bu politika, uygulamanın hangi verileri kullandığını, hangilerinin cihazından çıktığını ve nedenini açıklar. Kısaca: <strong>hesap yok, reklam yok, reklam kimliği yok, takip yok, veri satışı yok.</strong></p>
+<p>FpsPal, telefonunun donanımına uygun oyun içi grafik ve kare hızı ayarlarını öneren ve oyunlara tek dokunuşla girmene yardımcı olan bağımsız bir Android uygulamasıdır. Bu politika, uygulamanın hangi verileri kullandığını, hangilerinin cihazından çıktığını ve nedenini açıklar. Kısaca: <strong>hesap yok, reklam yok, reklam kimliği yok, takip yok, veri satışı yok.</strong></p>
 <h3>1. Cihazında kalan veriler</h3>
-<p>Aşağıdakiler yalnızca telefonunda okunur veya saklanır, bize asla gönderilmez:</p>
+<p>Aşağıdakiler yalnızca telefonunda okunur veya saklanır, kendiliğinden bize gönderilmez:</p>
 <ul>
 <li>Donanım bilgileri: marka, model, cihaz kod adı, işlemci (SoC), GPU adı, toplam ve kullanılabilir RAM, ekran çözünürlüğü ve yenileme hızı, Android sürümü.</li>
-<li>Pil sıcaklığı, pil seviyesi, şarj durumu ve termal durum.</li>
-<li>Desteklenen oyunların yüklü olup olmadığı. FpsPal yalnızca desteklediği belirli oyunları kontrol eder; tüm uygulama listeni okumaz.</li>
-<li>Tercihlerin: dil, kontrol listesi ilerlemesi, Rahatsız Etme oturum bayrağı, son güncelleme kontrol zamanı ve çevrimdışıyken gönderilmeyi bekleyen oylar.</li>
+<li>Pil sıcaklığı, pil seviyesi, şarj durumu ve termal durum (ana ekran widget'ı ve aktif oyun bildirim çubuğunda gösterilen canlı sıcaklık dahil).</li>
+<li>Desteklenen oyunların yüklü olup olmadığı ve FpsPal üzerinden son oynama sıran. FpsPal yalnızca desteklediği belirli oyunları kontrol eder; tüm uygulama listeni okumaz.</li>
+<li>Tercihlerin: dil, kontrol listesi ilerlemesi, oyun başına seçili konfor modu, Rahatsız Etme oturum bayrağı, son güncelleme kontrol zamanı ve çevrimdışıyken gönderilmeyi bekleyen oylar/geri bildirimler.</li>
 <li>İlk kullanımda oluşturulan ve yalnızca aşağıdaki oy anahtarını üretmek için kullanılan rastgele bir değer (&quot;yerel tuz&quot;).</li>
 </ul>
 <p>Yedekleme açıksa bu tercihler Android'in standart, şifreli cihaz yedeğine (kendi Google hesabına) dahil edilebilir.</p>
 <h3>2. Cihazından çıkan veriler</h3>
 <p><strong>a) Topluluk oyları (isteğe bağlı).</strong> Yalnızca &quot;Bende Stabil&quot; veya &quot;Isındı&quot; butonuna bastığında uygulama şunları gönderir:</p>
 <ul>
-<li>ayar profili kimliği (ör. oyun + performans sınıfı + konfor modu kodu),</li>
+<li>ayar profili kimliği (oyun + performans sınıfı + konfor modu kodu),</li>
 <li>normalize edilmiş işlemci adı (ör. <code>exynos_9820</code>) ve performans sınıfı,</li>
 <li>oyun (stabil veya ısındı) ve uygulama sürümü,</li>
-<li>oy anahtarı: yerel tuzun o profil ve işlemciyle birleştirilip tek yönlü SHA-256 ile hash'lenmiş hali. Her profil için farklıdır, profiller arasında ilişkilendirilemez; ad, e-posta, telefon numarası, Android kimliği veya reklam kimliği içermez. Tek amacı aynı kurulumun aynı profile iki kez oy vermesini önlemektir.</li>
+<li>oy anahtarı: yerel tuzun o profil ve işlemciyle birleştirilip tek yönlü SHA-256 ile hash'lenmiş hali. Her profil için farklıdır, profiller arasında ilişkilendirilemez; ad, e-posta, telefon numarası, Android kimliği veya reklam kimliği içermez.</li>
 </ul>
-<p>Amaç: diğer oyunculara bir profilin aynı işlemcide nasıl çalıştığını göstermek ve sonraki reçeteleri iyileştirmek. Oylar, profil katalogda kaldığı sürece saklanır; toplam sayılar daha uzun süre toplu (aggregate) halde tutulabilir.</p>
-<p><strong>b) Kötüye kullanım koruması.</strong> Spam'i sınırlamak için sunucumuz IP adresini saatlik, tuzlu bir hash'e dönüştürür ve yazma isteklerini sayar. Ham IP adresi saklanmaz. Bu sayaçlar yaklaşık üç saat sonra otomatik silinir.</p>
-<p><strong>c) Ayar veritabanı güncellemeleri.</strong> Uygulama günde en fazla bir kez HTTPS üzerinden küçük bir katalog dosyası indirir. Bu isteklerde kişisel veri bulunmaz. Her internet isteğinde olduğu gibi, dosyayı iletmek için barındırma sağlayıcıları IP adresini görür.</p>
+<p><strong>b) Uygulama içi öneri, oyun isteği ve hata bildirimleri (isteğe bağlı).</strong> Yalnızca uygulama içi geri bildirim penceresine mesaj yazıp &quot;Gönder&quot; butonuna bastığında uygulama şunları gönderir:</p>
+<ul>
+<li>seçtiğin kategori (oyun isteği, ayar önerisi, hata bildirimi veya fikir) ve yazdığın mesaj,</li>
+<li>elle yazmak zorunda kalmaman için otomatik eklenen teknik bağlam: ilgili oyun kimliği (oyun sayfasından açıldıysa), genel cihaz model adı (ör. <code>Samsung SM-G975F</code>), normalize işlemci kodu, performans sınıfı, uygulama sürümü ve arayüz dil kodu.</li>
+</ul>
+<p>Üyelik, ad veya e-posta adresi istenmez. Lütfen özellikle paylaşmak istemediğin sürece mesaj kutusuna kişisel iletişim bilgisi yazma.</p>
+<p><strong>c) Kötüye kullanım koruması.</strong> Oylama ve geri bildirimde spam'i sınırlamak için sunucumuz IP adresini saatlik, tuzlu bir hash'e dönüştürür ve yazma isteklerini sayar. Ham IP adresi saklanmaz. Bu sayaçlar yaklaşık üç saat sonra otomatik silinir.</p>
+<p><strong>d) Ayar veritabanı güncellemeleri.</strong> Uygulama günde en fazla bir kez HTTPS üzerinden küçük bir katalog dosyası indirir. Bu isteklerde kişisel veri bulunmaz. Her internet isteğinde olduğu gibi, dosyayı iletmek için barındırma sağlayıcıları IP adresini görür.</p>
 <h3>3. Hizmet sağlayıcılar</h3>
 <ul>
-<li><strong>Cloudflare, Inc.</strong> (Workers ve D1) oylama API'sini barındırır ve veriyi bizim adımıza işler.</li>
-<li><strong>GitHub, Inc.</strong> herkese açık ayar katalog dosyasını barındırır.</li>
+<li><strong>Cloudflare, Inc.</strong> (Workers ve D1) oylama ve geri bildirim API'sini barındırır ve veriyi bizim adımıza işler.</li>
+<li><strong>GitHub, Inc.</strong> herkese açık ayar katalog dosyasını ve statik bilgilendirme sitesini barındırır.</li>
 </ul>
 <p>Bu sağlayıcılar kendi gizlilik politikaları kapsamında standart teknik loglar tutabilir. Verileri başka hiçbir üçüncü tarafla paylaşmayız veya satmayız; reklam ya da profilleme için kullanmayız.</p>
 <h3>4. İzinler</h3>
 <ul>
-<li><code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>: katalog güncellemeleri ve isteğe bağlı oylama.</li>
+<li><code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>: katalog güncellemeleri, isteğe bağlı oylama ve isteğe bağlı uygulama içi geri bildirim.</li>
+<li><code>POST_NOTIFICATIONS</code> (Android 13+): FpsPal üzerinden oyun açtığında üst bildirim çubuğunda aktif modu görmek ve oyundan çıkmadan mod değiştirebilmek için isteğe bağlı bildirim izni.</li>
 <li><code>ACCESS_NOTIFICATION_POLICY</code>: yalnızca Rahatsız Etme anahtarını kullanmayı seçersen; izni Android ayarlarından sen verirsin ve istediğin zaman geri alabilirsin.</li>
-<li>Yalnızca desteklenen oyunlar için hedefli paket görünürlüğü (<code>QUERY_ALL_PACKAGES</code> yok). Konum, kamera, mikrofon, kişiler, depolama veya ekran üstü izni yok.</li>
+<li>Yalnızca desteklenen oyunlar için hedefli paket görünürlüğü (<code>QUERY_ALL_PACKAGES</code> yok). Konum, kamera, mikrofon, kişiler, depolama veya ekran üstü çizim (<code>SYSTEM_ALERT_WINDOW</code>) izni yok.</li>
 </ul>
 <p>FpsPal oyun dosyalarını, OBB verisini veya oyun belleğini asla okumaz, değiştirmez veya bunlara bir şey enjekte etmez.</p>
 <h3>5. Güvenlik</h3>
-<p>Tüm ağ trafiği HTTPS kullanır; uygulama oylama ve katalog güncellemelerinde HTTPS olmayan bağlantıları reddeder. Sunucu girdileri doğrulanır ve boyut sınırlıdır.</p>
+<p>Tüm ağ trafiği HTTPS kullanır; uygulama oylama, geri bildirim ve katalog güncellemelerinde HTTPS olmayan bağlantıları reddeder. Sunucu girdileri doğrulanır ve boyut sınırlıdır.</p>
 <h3>6. Seçimlerin ve silme</h3>
 <ul>
-<li>Oylama isteğe bağlıdır. Hiç oy vermezsen katalog güncelleme istekleri dışında cihazından hiçbir şey çıkmaz.</li>
-<li>FpsPal'in uygulama verilerini temizlemek veya uygulamayı kaldırmak yerel tuzu ve tüm yerel verileri siler. Önceki oyların artık cihazına bağlanamaz ve yalnızca anonim sayılar olarak kalır.</li>
-<li>Hesap olmadığı için hangi oyların sana ait olduğunu tespit edemeyiz. Her türlü gizlilik sorusu için <a href="mailto:huseyinyalciinn@gmail.com">huseyinyalciinn@gmail.com</a> adresinden bize ulaşabilirsin.</li>
+<li>Oy vermek ve geri bildirim göndermek tamamen isteğe bağlıdır. Bunları kullanmazsan katalog güncelleme istekleri dışında cihazından hiçbir şey çıkmaz.</li>
+<li>FpsPal'in uygulama verilerini temizlemek veya uygulamayı kaldırmak yerel tuzu ve tüm yerel verileri siler.</li>
+<li>Hesap olmadığı için geçmiş anonim oyları veya geri bildirimleri bir kişiyle eşleştiremeyiz. Her türlü gizlilik sorusu için <a href="mailto:huseyinyalciinn@gmail.com">huseyinyalciinn@gmail.com</a> adresinden bize ulaşabilirsin.</li>
 </ul>
 <h3>7. Çocuklar</h3>
 <p>FpsPal 13 yaş altındaki çocuklara yönelik değildir ve onlardan bilerek kişisel bilgi toplamaz.</p>

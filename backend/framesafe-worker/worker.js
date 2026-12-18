@@ -1,23 +1,59 @@
 /**
- * FrameSafe Community Profile Voting & Catalog Manifest API (Cloudflare Worker + D1)
+ * FpsPal (FrameSafe) Community Profile Voting, In-App Feedback & Catalog Manifest API
+ * (Cloudflare Worker + D1)
  *
  * Endpoints:
  *   GET  /health
  *   GET  /v1/catalog/manifest.json
  *   GET  /v1/votes?profileId=...&socKey=...&tier=...
  *   POST /v1/votes
+ *   POST /v1/feedback
  *
  * Privacy-by-design: zero user accounts, zero AD_ID/ANDROID_ID, zero raw IP persistence.
  */
 
 const VALID_PROFILE_ID = /^[a-z0-9_]{3,64}$/;
 const VALID_SOC_KEY = /^[a-z0-9_-]{2,48}$/;
+const VALID_GAME_ID = /^[a-z0-9_-]{0,64}$/;
 const VALID_VOTER_HASH = /^[0-9a-f]{64}$/;
 const VALID_TIERS = new Set(["TIER_S", "TIER_A", "TIER_B", "TIER_C", "TIER_D"]);
 const VALID_VOTES = new Set(["STABLE", "HEATED"]);
+const VALID_FEEDBACK_CATEGORIES = new Set([
+  "GAME_REQUEST",
+  "RECIPE_TUNE",
+  "BUG",
+  "IDEA",
+]);
 
 const MAX_BODY_BYTES = 2048;
+const MAX_FEEDBACK_BODY_BYTES = 4096;
 const MAX_WRITES_PER_HOUR = 30;
+const MAX_FEEDBACK_PER_HOUR = 12;
+const MIN_FEEDBACK_CHARS = 3;
+const MAX_FEEDBACK_CHARS = 1000;
+
+let feedbackTableEnsured = false;
+
+async function ensureFeedbackTable(db) {
+  if (feedbackTableEnsured) return;
+  await db
+    .prepare(
+      "CREATE TABLE IF NOT EXISTS user_feedback (" +
+        "feedback_id TEXT PRIMARY KEY, " +
+        "category TEXT NOT NULL CHECK (category IN ('GAME_REQUEST', 'RECIPE_TUNE', 'BUG', 'IDEA')), " +
+        "message TEXT NOT NULL, " +
+        "game_id TEXT NOT NULL DEFAULT '', " +
+        "soc_key TEXT NOT NULL DEFAULT '', " +
+        "tier TEXT NOT NULL DEFAULT '', " +
+        "device_model TEXT NOT NULL DEFAULT '', " +
+        "app_version TEXT NOT NULL DEFAULT '0.3.0', " +
+        "locale TEXT NOT NULL DEFAULT 'en', " +
+        "created_at INTEGER NOT NULL" +
+        ") WITHOUT ROWID"
+    )
+    .run();
+  feedbackTableEnsured = true;
+}
 
 const CATALOG_MANIFEST = {
   schemaVersion: 1,
@@ -88,6 +124,29 @@ async function readBoundedJson(request, maxBytes) {
   } catch {
     return { error: "Invalid JSON payload", status: 400 };
   }
+}
+
+async function checkHourlyRateLimit(env, ctx, request, saltSuffix, maxHits) {
+  const nowMs = Date.now();
+  const windowHour = Math.floor(nowMs / 3600000);
+  const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+  const ipBucket = await sha256Hex(`${clientIp}:${windowHour}:${saltSuffix}`);
+
+  const rlRow = await env.DB.prepare(
+    "INSERT INTO rate_limits (ip_bucket, window_hour, hit_count) VALUES (?1, ?2, 1) " +
+      "ON CONFLICT(ip_bucket, window_hour) DO UPDATE SET hit_count = hit_count + 1 " +
+      "RETURNING hit_count"
+  )
+    .bind(ipBucket, windowHour)
+    .first();
+
+  ctx.waitUntil(
+    env.DB.prepare("DELETE FROM rate_limits WHERE window_hour < ?1")
+      .bind(windowHour - 2)
+      .run()
+  );
+
+  return !(rlRow && Number(rlRow.hit_count) > maxHits);
 }
 
 function buildVoteCacheKey(origin, profileId, socKey, tier) {
@@ -193,20 +252,14 @@ async function handlePostVotes(request, url, env, ctx) {
     return jsonResponse({ error: "Invalid vote payload fields" }, 400);
   }
 
-  const nowMs = Date.now();
-  const windowHour = Math.floor(nowMs / 3600000);
-  const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
-  const ipBucket = await sha256Hex(`${clientIp}:${windowHour}:framesafe-rl-v1`);
-
-  const rlRow = await env.DB.prepare(
-    "INSERT INTO rate_limits (ip_bucket, window_hour, hit_count) VALUES (?1, ?2, 1) " +
-      "ON CONFLICT(ip_bucket, window_hour) DO UPDATE SET hit_count = hit_count + 1 " +
-      "RETURNING hit_count"
-  )
-    .bind(ipBucket, windowHour)
-    .first();
-
-  if (rlRow && Number(rlRow.hit_count) > MAX_WRITES_PER_HOUR) {
+  const allowed = await checkHourlyRateLimit(
+    env,
+    ctx,
+    request,
+    "framesafe-rl-v1",
+    MAX_WRITES_PER_HOUR
+  );
+  if (!allowed) {
     return jsonResponse(
       { error: "Rate limit exceeded. Please try again later." },
       429,
@@ -214,12 +267,7 @@ async function handlePostVotes(request, url, env, ctx) {
     );
   }
 
-  ctx.waitUntil(
-    env.DB.prepare("DELETE FROM rate_limits WHERE window_hour < ?1")
-      .bind(windowHour - 2)
-      .run()
-  );
-
+  const nowMs = Date.now();
   const existing = await env.DB.prepare(
     "SELECT vote FROM profile_votes WHERE profile_id = ?1 AND soc_key = ?2 AND voter_hash = ?3"
   )
@@ -290,6 +338,96 @@ async function handlePostVotes(request, url, env, ctx) {
   return jsonResponse(summary, 200, { "Cache-Control": "no-store" });
 }
 
+async function handlePostFeedback(request, env, ctx) {
+  const parsed = await readBoundedJson(request, MAX_FEEDBACK_BODY_BYTES);
+  if (parsed.error) {
+    return jsonResponse({ error: parsed.error }, parsed.status);
+  }
+
+  const body = parsed.data;
+  if (!body || typeof body !== "object") {
+    return jsonResponse({ error: "Expected JSON object" }, 400);
+  }
+
+  const category =
+    typeof body.category === "string" ? body.category.trim().toUpperCase() : "";
+  const rawMessage = typeof body.message === "string" ? body.message.trim() : "";
+  const message = rawMessage.replace(/\u0000/g, "").slice(0, MAX_FEEDBACK_CHARS);
+  const gameId =
+    typeof body.gameId === "string" ? body.gameId.trim().slice(0, 64) : "";
+  const socKey =
+    typeof body.socKey === "string" ? body.socKey.trim().slice(0, 48) : "";
+  const tier = typeof body.tier === "string" ? body.tier.trim() : "";
+  const deviceModel =
+    typeof body.deviceModel === "string"
+      ? body.deviceModel.replace(/[^\p{L}\p{N}\s._+-]/gu, "").trim().slice(0, 64)
+      : "";
+  const appVersion =
+    typeof body.appVersion === "string"
+      ? body.appVersion.trim().slice(0, 24) || "0.3.0"
+      : "0.3.0";
+  const locale =
+    typeof body.locale === "string"
+      ? body.locale.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 16) || "en"
+      : "en";
+
+  if (
+    !VALID_FEEDBACK_CATEGORIES.has(category) ||
+    message.length < MIN_FEEDBACK_CHARS ||
+    !VALID_GAME_ID.test(gameId) ||
+    (socKey !== "" && !VALID_SOC_KEY.test(socKey)) ||
+    (tier !== "" && !VALID_TIERS.has(tier))
+  ) {
+    return jsonResponse({ error: "Invalid feedback payload fields" }, 400);
+  }
+
+  const allowed = await checkHourlyRateLimit(
+    env,
+    ctx,
+    request,
+    "framesafe-fb-v1",
+    MAX_FEEDBACK_PER_HOUR
+  );
+  if (!allowed) {
+    return jsonResponse(
+      { error: "Rate limit exceeded. Please try again later." },
+      429,
+      { "Retry-After": "3600" }
+    );
+  }
+
+  const feedbackId = crypto.randomUUID();
+  const nowMs = Date.now();
+
+  await ensureFeedbackTable(env.DB);
+  await env.DB.prepare(
+    "INSERT INTO user_feedback (feedback_id, category, message, game_id, soc_key, tier, device_model, app_version, locale, created_at) " +
+      "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)"
+  )
+    .bind(
+      feedbackId,
+      category,
+      message,
+      gameId,
+      socKey,
+      tier,
+      deviceModel,
+      appVersion,
+      locale,
+      nowMs
+    )
+    .run();
+
+  return jsonResponse(
+    {
+      status: "accepted",
+      feedbackId,
+    },
+    201,
+    { "Cache-Control": "no-store" }
+  );
+}
+
 export default {
   async fetch(request, env, ctx) {
     const start = Date.now();
@@ -301,7 +439,7 @@ export default {
         response = jsonResponse({
           status: "ok",
           service: "framesafe-api",
-          version: "0.2.0",
+          version: "0.3.0",
         });
       } else if (
         request.method === "GET" &&
@@ -314,6 +452,8 @@ export default {
         response = await handleGetVotes(request, url, env, ctx);
       } else if (request.method === "POST" && url.pathname === "/v1/votes") {
         response = await handlePostVotes(request, url, env, ctx);
+      } else if (request.method === "POST" && url.pathname === "/v1/feedback") {
+        response = await handlePostFeedback(request, env, ctx);
       } else {
         response = jsonResponse({ error: "Not found" }, 404);
       }

@@ -3,12 +3,15 @@ package com.huseyindev.framesafe.data.hardware
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.net.Uri
 import android.os.Build
 
 /**
- * Checks whether catalog games declared in `<queries>` are installed and resolves
- * safe launch / Play Store intents without requiring `QUERY_ALL_PACKAGES`.
+ * Checks whether catalog games declared in `<queries>` are installed, loads their real
+ * launcher icons for the Quick-Launch Deck & Widget, and resolves safe launch / Play Store intents
+ * without requiring `QUERY_ALL_PACKAGES`.
  */
 class InstalledGamesChecker(private val context: Context) {
 
@@ -26,9 +29,26 @@ class InstalledGamesChecker(private val context: Context) {
         }
     }
 
-    fun buildPlayStoreIntent(packageName: String): Intent {
+    fun buildPlayStoreIntent(packageName: String, preferGooglePlay: Boolean = true): Intent {
         return Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName")).apply {
+            if (preferGooglePlay) {
+                setPackage(GOOGLE_PLAY_PACKAGE)
+            }
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+
+    fun loadAppIconBitmap(packageName: String, sizePx: Int = 96): Bitmap? {
+        return try {
+            val drawable = context.packageManager.getApplicationIcon(packageName)
+            val safeSize = sizePx.coerceIn(32, 256)
+            val bitmap = Bitmap.createBitmap(safeSize, safeSize, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            drawable.setBounds(0, 0, safeSize, safeSize)
+            drawable.draw(canvas)
+            bitmap
+        } catch (_: Throwable) {
+            null
         }
     }
 
@@ -44,5 +64,9 @@ class InstalledGamesChecker(private val context: Context) {
         } catch (_: PackageManager.NameNotFoundException) {
             false
         }
+    }
+
+    companion object {
+        private const val GOOGLE_PLAY_PACKAGE = "com.android.vending"
     }
 }

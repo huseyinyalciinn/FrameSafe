@@ -1,0 +1,3 @@
+• Widget Rápido en Inicio (4x2): consulta la temperatura en vivo e inicia tus juegos instalados con 1 toque.
+• Notificación de Juego Activo: cambia entre los modos Fresco, Equilibrado y FPS Máx desde la barra de notificaciones mientras juegas.
+• Comentarios Simples en la App: envía pedidos de juegos, sugerencias de ajustes o reportes sin salir de FpsPal.

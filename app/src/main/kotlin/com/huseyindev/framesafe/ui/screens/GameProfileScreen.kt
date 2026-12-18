@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
+import androidx.compose.material.icons.rounded.Feedback
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Memory
@@ -95,6 +96,7 @@ fun GameProfileScreen(
     communityVote: CommunityVoteUiState,
     onBack: () -> Unit,
     onRefreshPreFlight: () -> Unit,
+    onOpenFeedback: () -> Unit,
     onSelectMode: (ComfortMode) -> Unit,
     onVoteProfile: (VoteChoice) -> Unit,
     onToggleChecklistItem: (profileId: String, settingKey: String) -> Unit,
@@ -142,7 +144,14 @@ fun GameProfileScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onRefreshPreFlight, modifier = Modifier.size(48.dp)) {
+                    IconButton(onClick = onOpenFeedback, modifier = Modifier.size(44.dp)) {
+                        Icon(
+                            imageVector = Icons.Rounded.Feedback,
+                            contentDescription = stringResource(R.string.feedback_sheet_title),
+                            tint = FrameSafeColors.Warning
+                        )
+                    }
+                    IconButton(onClick = onRefreshPreFlight, modifier = Modifier.size(44.dp)) {
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
                             contentDescription = stringResource(R.string.action_refresh_scan),

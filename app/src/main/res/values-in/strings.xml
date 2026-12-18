@@ -56,7 +56,6 @@
     <string name="section_installed_games">Game Terpasang</string>
     <string name="section_catalog_games">Katalog Didukung</string>
     <string name="empty_installed_games">Belum ada dari 10 game yang didukung yang terpasang saat ini. Kamu tetap bisa melihat semua resep game di bawah.</string>
-    <string name="badge_ready_to_tune">Siap Diatur</string>
     <string name="badge_not_installed">Belum Terpasang</string>
     <string name="target_fps_format">%1$d FPS</string>
     <string name="catalog_footer_format">Katalog v%1$s · %2$s</string>
@@ -136,12 +135,57 @@
     <string name="settings_update_updated">Diperbarui ke katalog v%1$s.</string>
     <string name="settings_update_failed">Gagal mengecek pembaruan: %1$s</string>
     <string name="settings_permissions_title">Izin yang Transparan</string>
-    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Pemeriksaan pasif katalog CDN dan penilaian komunitas anonim.\n• ACCESS_NOTIFICATION_POLICY: Tombol DND opsional atas persetujuan pengguna.\n• &lt;queries&gt; terarah: Hanya mendeteksi 10 game yang didukung (tanpa QUERY_ALL_PACKAGES, tanpa Penyimpanan, tanpa Overlay).</string>
+    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Pemeriksaan pasif katalog CDN, penilaian komunitas anonim, dan masukan opsional.\n• POST_NOTIFICATIONS: Bilah notifikasi ganti mode opsional saat bermain.\n• ACCESS_NOTIFICATION_POLICY: Tombol DND opsional atas persetujuan pengguna.\n• &lt;queries&gt; terarah: Hanya mendeteksi 10 game yang didukung (tanpa QUERY_ALL_PACKAGES, tanpa Penyimpanan, tanpa Overlay).</string>
     <string name="settings_privacy_title">Kebijakan Privasi</string>
-    <string name="settings_privacy_body">Penilaian komunitas bersifat anonim dan tidak butuh akun. Kami tidak pernah mengumpulkan nama, email, atau lokasi kamu. Baca dengan jelas apa saja yang dikirim dan alasannya.</string>
+    <string name="settings_privacy_body">Penilaian komunitas dan masukan tidak butuh akun. Kami tidak pernah mengumpulkan nama, email, atau lokasi kamu. Baca dengan jelas apa saja yang dikirim dan alasannya.</string>
     <string name="settings_privacy_action">Buka Kebijakan Privasi</string>
-    <string name="settings_feedback_title">Masukan Profil &amp; Perangkat</string>
-    <string name="settings_feedback_body">Menemukan setting yang kurang pas untuk HP kamu atau ingin game lain ditambahkan? Kirim laporan lewat GitHub.</string>
-    <string name="settings_feedback_action">Laporkan Setting / Minta Perangkat</string>
+    <string name="settings_feedback_title">Kirim Saran, Permintaan Game, atau Bug</string>
+    <string name="settings_feedback_body">Ingin game baru ditambahkan, punya saran setting, atau menemukan bug? Tulis dan kirim langsung dari sini tanpa akun.</string>
+    <string name="settings_feedback_action">Tulis &amp; Kirim Sekarang</string>
     <string name="settings_app_version_format">FpsPal v%1$s · Tanpa Iklan · Tanpa Pelacak</string>
+
+    <!-- Dek Buka Cepat & Widget Layar Utama (v0.3.0) -->
+    <string name="quick_launch_headline">Mau main game apa sekarang?</string>
+    <string name="quick_launch_subtitle">Buka 1-ketuk · Ganti mode dari bilah notifikasi</string>
+    <string name="action_quick_play">Main</string>
+    <string name="action_open_recipe">Resep Setting</string>
+    <string name="mode_short_cool">Adem</string>
+    <string name="mode_short_balanced">Seimbang</string>
+    <string name="mode_short_max">FPS Maks</string>
+    <string name="widget_pin_card_title">Tambah Widget Buka Cepat ke Layar Utama</string>
+    <string name="widget_pin_card_body">Cek suhu HP dan buka game favoritmu dalam 1 ketukan langsung dari layar utama.</string>
+    <string name="widget_pin_card_action">Tambah Widget</string>
+    <string name="widget_pin_unsupported_toast">Tekan lama layar utama lalu pilih Widget → FpsPal untuk menambahkan.</string>
+    <string name="widget_description">Suhu perangkat langsung dan peluncur game cepat 1-ketuk</string>
+    <string name="widget_pick_game">Pilih Game</string>
+    <string name="widget_empty_hint">Ketuk untuk memilih game &amp; lihat setting</string>
+
+    <!-- Notifikasi Kokpit Game Aktif (v0.3.0) -->
+    <string name="notif_channel_session_name">Kokpit Game Aktif</string>
+    <string name="notif_channel_session_desc">Menampilkan mode aktif dan tombol ganti mode cepat saat bermain game dari FpsPal.</string>
+    <string name="notif_session_title_fps">%1$s · %2$s (%3$d FPS)</string>
+    <string name="notif_session_title_plain">%1$s · %2$s</string>
+    <string name="notif_session_body">Suhu: %1$s · %2$s · Ganti mode di bawah atau ketuk untuk resep</string>
+    <string name="notif_dnd_on">DND Aktif</string>
+    <string name="notif_dnd_off">DND Mati</string>
+    <string name="notif_action_end_session">Selesai</string>
+    <string name="active_session_banner_title">Sesi Aktif: %1$s</string>
+    <string name="active_session_banner_subtitle">Ganti mode kapan saja dari sini atau bilah notifikasi atas.</string>
+
+    <!-- Masukan Cepat di Dalam Aplikasi (v0.3.0) -->
+    <string name="feedback_sheet_title">Masukan &amp; Permintaan Cepat</string>
+    <string name="feedback_sheet_subtitle">Tanpa login atau email. Tulis apa saja lalu ketuk Kirim.</string>
+    <string name="feedback_cat_game_request">Minta Game</string>
+    <string name="feedback_cat_recipe_tune">Saran Setting</string>
+    <string name="feedback_cat_bug">Lapor Bug</string>
+    <string name="feedback_cat_idea">Ide / Lainnya</string>
+    <string name="feedback_input_placeholder">Contoh: Tolong tambahkan game ini, atau di HP saya setting ini lebih adem…</string>
+    <string name="feedback_context_note">Info perangkat dilampirkan otomatis agar praktis: %1$s</string>
+    <string name="feedback_send_action">Kirim Pesan</string>
+    <string name="feedback_sending">Mengirim…</string>
+    <string name="feedback_sent_success">Terima kasih! Pesanmu sudah terkirim langsung ke tim FpsPal.</string>
+    <string name="feedback_sent_offline">Tersimpan offline — akan terkirim otomatis saat online.</string>
+    <string name="feedback_error_too_short">Tulis setidaknya beberapa kata sebelum mengirim.</string>
+    <string name="games_feedback_banner_title">Game favoritmu belum ada atau punya saran?</string>
+    <string name="games_feedback_banner_action">Tulis &amp; Kirim Cepat</string>
 </resources>

@@ -2,9 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Passive CDN catalog update check (no background tracking or ad SDKs) -->
+    <!-- Passive CDN catalog update check, anonymous votes & optional in-app feedback -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Optional Android 13+ active game cockpit status-bar notification (mode switcher) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Optional user-initiated DND toggle during Pre-Flight check -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
@@ -67,16 +70,37 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.FrameSafe"
+        tools:ignore="UnusedTranslation"
         tools:targetApi="33">
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.FrameSafe">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Internal status-bar notification mode switcher & session end receiver -->
+        <receiver
+            android:name=".data.session.GameSessionActionReceiver"
+            android:exported="false" />
+
+        <!-- 4x2 Home Screen Quick-Launch Game Dock Widget -->
+        <receiver
+            android:name=".widget.FpsPalQuickLaunchWidgetProvider"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.huseyindev.framesafe.ACTION_REFRESH_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/fpspal_quick_launch_widget_info" />
+        </receiver>
     </application>
 
 </manifest>

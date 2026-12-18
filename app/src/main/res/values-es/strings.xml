@@ -56,7 +56,6 @@
     <string name="section_installed_games">Juegos Instalados</string>
     <string name="section_catalog_games">Catálogo Compatible</string>
     <string name="empty_installed_games">Ninguno de los 10 juegos compatibles está instalado ahora mismo. Igual puedes revisar cualquier receta abajo.</string>
-    <string name="badge_ready_to_tune">Listo para Ajustar</string>
     <string name="badge_not_installed">No Instalado</string>
     <string name="target_fps_format">%1$d FPS</string>
     <string name="catalog_footer_format">Catálogo v%1$s · %2$s</string>
@@ -136,12 +135,57 @@
     <string name="settings_update_updated">Actualizado al catálogo v%1$s.</string>
     <string name="settings_update_failed">Falló la búsqueda de actualizaciones: %1$s</string>
     <string name="settings_permissions_title">Permisos Transparentes</string>
-    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Consulta pasiva del catálogo en CDN y votación anónima de la comunidad.\n• ACCESS_NOTIFICATION_POLICY: Interruptor opcional de No Molestar activado por el usuario.\n• &lt;queries&gt; específicas: Solo detecta los 10 juegos compatibles (sin QUERY_ALL_PACKAGES, sin Almacenamiento, sin Superposición).</string>
+    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Consulta pasiva del catálogo en CDN, votación anónima y comentarios opcionales.\n• POST_NOTIFICATIONS: Barra opcional en notificaciones para cambiar de modo mientras juegas.\n• ACCESS_NOTIFICATION_POLICY: Interruptor opcional de No Molestar activado por el usuario.\n• &lt;queries&gt; específicas: Solo detecta los 10 juegos compatibles (sin QUERY_ALL_PACKAGES, sin Almacenamiento, sin Superposición).</string>
     <string name="settings_privacy_title">Política de Privacidad</string>
-    <string name="settings_privacy_body">Los votos de la comunidad son anónimos y no requieren cuenta. Nunca recopilamos tu nombre, correo ni ubicación. Consulta exactamente qué se envía y por qué.</string>
+    <string name="settings_privacy_body">Los votos y comentarios no requieren cuenta. Nunca recopilamos tu nombre, correo ni ubicación. Consulta exactamente qué se envía y por qué.</string>
     <string name="settings_privacy_action">Abrir Política de Privacidad</string>
-    <string name="settings_feedback_title">Solicitudes de Perfiles y Equipos</string>
-    <string name="settings_feedback_body">¿Viste un ajuste inexacto para tu celular o quieres pedir otro juego? Envía un reporte en GitHub.</string>
-    <string name="settings_feedback_action">Reportar Ajuste / Pedir Equipo</string>
+    <string name="settings_feedback_title">Enviar Sugerencia, Pedido de Juego o Error</string>
+    <string name="settings_feedback_body">¿Quieres pedir un juego nuevo, sugerir un mejor ajuste o reportar un error? Escríbelo y envíalo aquí mismo en segundos, sin cuenta.</string>
+    <string name="settings_feedback_action">Escribir y Enviar</string>
     <string name="settings_app_version_format">FpsPal v%1$s · Sin Anuncios · Sin Rastreo</string>
+
+    <!-- Panel Rápido y Widget en Inicio (v0.3.0) -->
+    <string name="quick_launch_headline">¿Qué juego vas a jugar ahora?</string>
+    <string name="quick_launch_subtitle">Inicia con 1 toque · Cambia de modo desde la notificación</string>
+    <string name="action_quick_play">Jugar</string>
+    <string name="action_open_recipe">Ver Receta</string>
+    <string name="mode_short_cool">Fresco</string>
+    <string name="mode_short_balanced">Equilibrado</string>
+    <string name="mode_short_max">FPS Máx</string>
+    <string name="widget_pin_card_title">Añadir Widget Rápido a la Pantalla de Inicio</string>
+    <string name="widget_pin_card_body">Mira la temperatura del celular e inicia tus juegos con 1 toque desde tu pantalla de inicio.</string>
+    <string name="widget_pin_card_action">Añadir Widget</string>
+    <string name="widget_pin_unsupported_toast">Mantén pulsada la pantalla de inicio y elige Widgets → FpsPal para añadirlo.</string>
+    <string name="widget_description">Temperatura en vivo y lanzador rápido de juegos con 1 toque</string>
+    <string name="widget_pick_game">Elegir Juego</string>
+    <string name="widget_empty_hint">Toca para elegir un juego y ver ajustes</string>
+
+    <!-- Notificación del Panel de Juego Activo (v0.3.0) -->
+    <string name="notif_channel_session_name">Panel de Juego Activo</string>
+    <string name="notif_channel_session_desc">Muestra el modo activo y botones rápidos para cambiar de modo al jugar desde FpsPal.</string>
+    <string name="notif_session_title_fps">%1$s · %2$s (%3$d FPS)</string>
+    <string name="notif_session_title_plain">%1$s · %2$s</string>
+    <string name="notif_session_body">Temp: %1$s · %2$s · Cambia el modo abajo o toca para ver la receta</string>
+    <string name="notif_dnd_on">DND Activo</string>
+    <string name="notif_dnd_off">DND Apagado</string>
+    <string name="notif_action_end_session">Terminar</string>
+    <string name="active_session_banner_title">Sesión Activa: %1$s</string>
+    <string name="active_session_banner_subtitle">Cambia el modo cuando quieras aquí o en la barra de notificaciones.</string>
+
+    <!-- Comentarios Rápidos en la App (v0.3.0) -->
+    <string name="feedback_sheet_title">Sugerencia o Reporte Rápido</string>
+    <string name="feedback_sheet_subtitle">Sin cuenta ni correo. Escribe lo que quieras y toca Enviar.</string>
+    <string name="feedback_cat_game_request">Pedir Juego</string>
+    <string name="feedback_cat_recipe_tune">Ajuste</string>
+    <string name="feedback_cat_bug">Reportar Error</string>
+    <string name="feedback_cat_idea">Idea / Otro</string>
+    <string name="feedback_input_placeholder">Ej.: Agreguen este juego, o en mi celular este ajuste va más fluido…</string>
+    <string name="feedback_context_note">Info del equipo adjuntada automáticamente para ayudarte: %1$s</string>
+    <string name="feedback_send_action">Enviar Mensaje</string>
+    <string name="feedback_sending">Enviando…</string>
+    <string name="feedback_sent_success">¡Gracias! Tu mensaje se envió directo al equipo de FpsPal.</string>
+    <string name="feedback_sent_offline">Guardado sin conexión — se enviará automáticamente al conectarte.</string>
+    <string name="feedback_error_too_short">Escribe al menos unas palabras antes de enviar.</string>
+    <string name="games_feedback_banner_title">¿Falta tu juego favorito o tienes una idea?</string>
+    <string name="games_feedback_banner_action">Enviar en 5 Segundos</string>
 </resources>

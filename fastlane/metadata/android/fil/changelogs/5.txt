@@ -1,0 +1,3 @@
+• Quick-Launch Home Screen Widget (4x2): tingnan ang temperatura ng phone at buksan ang laro sa 1 tap.
+• Active Game Cockpit Notification: magpalit ng Cool, Balanced, at Max FPS mode mula sa notification bar habang naglalaro.
+• Madaling In-App Feedback: magpadala ng game request, setting tip, o bug report nang direkta sa loob ng FpsPal.

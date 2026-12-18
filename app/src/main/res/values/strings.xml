@@ -56,7 +56,6 @@
     <string name="section_installed_games">Installed Games</string>
     <string name="section_catalog_games">Supported Catalog</string>
     <string name="empty_installed_games">None of the 10 supported games are currently installed. You can still inspect any game recipe below.</string>
-    <string name="badge_ready_to_tune">Ready to Tune</string>
     <string name="badge_not_installed">Not Installed</string>
     <string name="target_fps_format">%1$d FPS</string>
     <string name="catalog_footer_format">Catalog v%1$s · %2$s</string>
@@ -136,12 +135,57 @@
     <string name="settings_update_updated">Updated to catalog v%1$s.</string>
     <string name="settings_update_failed">Update check failed: %1$s</string>
     <string name="settings_permissions_title">Transparent Permissions</string>
-    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Passive CDN catalog checks and anonymous community profile voting.\n• ACCESS_NOTIFICATION_POLICY: Optional user-initiated DND toggle.\n• Targeted &lt;queries&gt;: Detects only the 10 supported games (no QUERY_ALL_PACKAGES, no Storage, no Overlay).</string>
+    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Passive CDN catalog checks, anonymous community voting, and optional in-app feedback.\n• POST_NOTIFICATIONS: Optional active game mode switcher bar while playing.\n• ACCESS_NOTIFICATION_POLICY: Optional user-initiated DND toggle.\n• Targeted &lt;queries&gt;: Detects only the 10 supported games (no QUERY_ALL_PACKAGES, no Storage, no Overlay).</string>
     <string name="settings_privacy_title">Privacy Policy</string>
-    <string name="settings_privacy_body">Community votes are anonymous and need no account. We never collect your name, email or location. Read exactly what is sent and why.</string>
+    <string name="settings_privacy_body">Community votes and in-app feedback need no account. We never collect your name, email or location. Read exactly what is sent and why.</string>
     <string name="settings_privacy_action">Open Privacy Policy</string>
-    <string name="settings_feedback_title">Profile &amp; Device Requests</string>
-    <string name="settings_feedback_body">Spotted an inaccurate setting for your phone or want a new game added? Send a report on GitHub.</string>
-    <string name="settings_feedback_action">Report Setting / Request Device</string>
+    <string name="settings_feedback_title">Send Suggestion, Game Request or Bug</string>
+    <string name="settings_feedback_body">Want a new game added, spotted a better setting, or hit a bug? Write and send right here in seconds — no account needed.</string>
+    <string name="settings_feedback_action">Write &amp; Send Now</string>
     <string name="settings_app_version_format">FpsPal v%1$s · No Ads · No Tracking</string>
+
+    <!-- Quick Launch Deck & Home Screen Widget (v0.3.0) -->
+    <string name="quick_launch_headline">What are you playing now?</string>
+    <string name="quick_launch_subtitle">1-tap launch activates the status-bar mode switcher</string>
+    <string name="action_quick_play">Play</string>
+    <string name="action_open_recipe">Settings Recipe</string>
+    <string name="mode_short_cool">Cool</string>
+    <string name="mode_short_balanced">Balanced</string>
+    <string name="mode_short_max">Max FPS</string>
+    <string name="widget_pin_card_title">Add Quick-Launch Game Widget</string>
+    <string name="widget_pin_card_body">Check phone temperature and launch your games in 1 tap straight from your home screen.</string>
+    <string name="widget_pin_card_action">Add Widget</string>
+    <string name="widget_pin_unsupported_toast">Long-press your home screen and select Widgets → FpsPal to add it.</string>
+    <string name="widget_description">Live device temperature and 1-tap quick game launcher</string>
+    <string name="widget_pick_game">Choose Game</string>
+    <string name="widget_empty_hint">Tap to choose a game &amp; view settings</string>
+
+    <!-- Active Game Cockpit Notification (v0.3.0) -->
+    <string name="notif_channel_session_name">Active Game Cockpit</string>
+    <string name="notif_channel_session_desc">Shows active comfort mode and quick mode switches while playing a game launched from FpsPal.</string>
+    <string name="notif_session_title_fps">%1$s · %2$s (%3$d FPS)</string>
+    <string name="notif_session_title_plain">%1$s · %2$s</string>
+    <string name="notif_session_body">Temp: %1$s · %2$s · Switch mode below or tap for recipe</string>
+    <string name="notif_dnd_on">DND On</string>
+    <string name="notif_dnd_off">DND Off</string>
+    <string name="notif_action_end_session">End</string>
+    <string name="active_session_banner_title">Active Session: %1$s</string>
+    <string name="active_session_banner_subtitle">Switch comfort mode anytime from here or the top notification bar.</string>
+
+    <!-- Zero-Friction In-App Feedback Sheet (v0.3.0) -->
+    <string name="feedback_sheet_title">Quick Feedback &amp; Requests</string>
+    <string name="feedback_sheet_subtitle">No login or email needed. Write whatever you want and tap Send.</string>
+    <string name="feedback_cat_game_request">Request Game</string>
+    <string name="feedback_cat_recipe_tune">Setting Tip</string>
+    <string name="feedback_cat_bug">Bug Report</string>
+    <string name="feedback_cat_idea">Idea / Other</string>
+    <string name="feedback_input_placeholder">Example: Please add Valorant Mobile, or on my phone Balanced runs cooler with Shadows Off…</string>
+    <string name="feedback_context_note">Auto-attached so you don\'t have to type it: %1$s</string>
+    <string name="feedback_send_action">Send Message</string>
+    <string name="feedback_sending">Sending…</string>
+    <string name="feedback_sent_success">Thank you! Your message was sent directly to the FpsPal team.</string>
+    <string name="feedback_sent_offline">Saved offline — it will be sent automatically once you\'re online.</string>
+    <string name="feedback_error_too_short">Please write at least a few words before sending.</string>
+    <string name="games_feedback_banner_title">Missing your favorite game or have an idea?</string>
+    <string name="games_feedback_banner_action">Send in 5 Seconds</string>
 </resources>

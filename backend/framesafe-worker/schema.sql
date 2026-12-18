@@ -1,5 +1,6 @@
--- FrameSafe Community Profile Voting Schema (Cloudflare D1 / SQLite)
--- Zero PII: stores only anonymous per-install SHA-256 vote tokens and coarse SoC/Tier tallies.
+-- FrameSafe Community Profile Voting & In-App Feedback Schema (Cloudflare D1 / SQLite)
+-- Zero PII: stores only anonymous per-install SHA-256 vote tokens, coarse SoC/Tier tallies,
+-- and zero-account user feedback / game requests.
 
 CREATE TABLE IF NOT EXISTS profile_votes (
   profile_id TEXT NOT NULL,
@@ -26,4 +27,17 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   window_hour INTEGER NOT NULL,
   hit_count INTEGER NOT NULL DEFAULT 1,
   PRIMARY KEY (ip_bucket, window_hour)
+) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS user_feedback (
+  feedback_id TEXT PRIMARY KEY,
+  category TEXT NOT NULL CHECK (category IN ('GAME_REQUEST', 'RECIPE_TUNE', 'BUG', 'IDEA')),
+  message TEXT NOT NULL,
+  game_id TEXT NOT NULL DEFAULT '',
+  soc_key TEXT NOT NULL DEFAULT '',
+  tier TEXT NOT NULL DEFAULT '',
+  device_model TEXT NOT NULL DEFAULT '',
+  app_version TEXT NOT NULL DEFAULT '0.3.0',
+  locale TEXT NOT NULL DEFAULT 'en',
+  created_at INTEGER NOT NULL
 ) WITHOUT ROWID;

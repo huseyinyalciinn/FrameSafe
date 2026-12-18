@@ -1,0 +1,3 @@
+• Quick-Launch Home Screen Widget (4x2): check live device temperature and launch installed games in 1 tap.
+• Active Game Cockpit Notification: switch between Cool, Balanced, and Max Stable FPS modes right from the notification shade while playing.
+• Simple In-App Feedback: send game requests, setting tips, or bug reports directly inside FpsPal without opening external pages.

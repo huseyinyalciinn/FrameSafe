@@ -1,7 +1,7 @@
-# FrameSafe — Play Store Mağaza Listeleme Paketi (`v0.2.0`)
+# FpsPal — Play Store Mağaza Listeleme Paketi (`v0.2.2`)
 
-> **Tarih:** 2026-12-16 · **Paket:** `com.huseyindev.framesafe` · **versionCode:** `3` (`0.2.1`) · **Durum:** Taslak hazır, Hüseyin Bey onayı bekliyor
-> **Kopyala-yapıştır metinleri:** `fastlane/metadata/android/{en-US,tr-TR}/` (`title.txt`, `short_description.txt`, `full_description.txt`, `changelogs/2.txt`) — ileride `fastlane supply` veya Play Developer API ile otomatik yüklenebilir yapı.
+> **Tarih:** 2026-12-16 · **Geliştirici:** `HuseyinDev` (`7701845341751088924`) · **Paket:** `com.huseyindev.framesafe` · **versionCode:** `4` (`0.2.2`) · **Durum:** Play Console hesabı açıldı; kimlik/cihaz/telefon doğrulaması sonrası yüklemeye hazır
+> **Kopyala-yapıştır metinleri (11 Dil):** `fastlane/metadata/android/{en-US,tr-TR,id,pt-BR,es-419,hi-IN,fil,vi,th,ar,ru-RU}/` (`title.txt`, `short_description.txt`, `full_description.txt`, `changelogs/4.txt`)
 > **Bağlı dokümanlar:** [`DATA_SAFETY.md`](DATA_SAFETY.md) · [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md) · Lansman kiti: `HuseyinDevHQ/docs/framesafe_lansman_duyuru_kiti.md`
 
 ---
@@ -33,10 +33,11 @@
 
 | Alan | EN (`en-US`, varsayılan) | TR (`tr-TR`) |
 | :--- | :--- | :--- |
-| Uygulama adı (≤30) | `FrameSafe: Game Settings Guide` (30) | `FrameSafe: Oyun Ayar Rehberi` (28) |
+| Uygulama adı (≤30) | `FpsPal: Game Settings Guide` (27) | `FpsPal: Oyun Ayar Rehberi` (25) |
 | Kısa açıklama (≤80) | `In-game settings matched to your phone. Cooler, steadier play. No root needed.` (78) | `Telefonuna özel oyun içi ayar rehberi. Daha serin, daha stabil oyun. Root yok.` (78) |
-| Uzun açıklama (≤4000) | [`full_description.txt`](../fastlane/metadata/android/en-US/full_description.txt) (~2.670) | [`full_description.txt`](../fastlane/metadata/android/tr-TR/full_description.txt) (~2.800) |
-| Sürüm notları (≤500) | [`changelogs/2.txt`](../fastlane/metadata/android/en-US/changelogs/2.txt) | [`changelogs/2.txt`](../fastlane/metadata/android/tr-TR/changelogs/2.txt) |
+| Uzun açıklama (≤4000) | [`full_description.txt`](../fastlane/metadata/android/en-US/full_description.txt) | [`full_description.txt`](../fastlane/metadata/android/tr-TR/full_description.txt) |
+| Sürüm notları (≤500) | [`changelogs/4.txt`](../fastlane/metadata/android/en-US/changelogs/4.txt) | [`changelogs/4.txt`](../fastlane/metadata/android/tr-TR/changelogs/4.txt) |
+| Ek 9 Mağaza Dili | `id`, `pt-BR`, `es-419`, `hi-IN`, `fil`, `vi`, `th`, `ar`, `ru-RU` (`fastlane/metadata/android/<locale>/`) | 5 uygulama içi UI dili: `en`, `tr`, `id`, `pt-BR`, `es` |
 
 > [!NOTE]
 > Varsayılan dil olarak **`en-US`** önerilir (global keşif); `tr-TR` çeviri olarak eklenir. Türkiye'deki kullanıcılar otomatik olarak TR metni görür.
@@ -50,8 +51,8 @@
 | Ücretli / Ücretsiz | Ücretsiz *(bu yalnızca Console ayarı; başlıkta "free" yazılmaz)* |
 | Reklam içeriyor mu? | **Hayır** |
 | İletişim e-postası | `huseyinyalciinn@gmail.com` |
-| Web sitesi | `https://github.com/huseyinyalciinn/FrameSafe` |
-| Gizlilik politikası URL'si | `https://github.com/huseyinyalciinn/FrameSafe/blob/master/docs/PRIVACY_POLICY.md` *(repo herkese açık olmalı; ileride GitHub Pages)* |
+| Web sitesi | `https://huseyinyalciinn.github.io/FrameSafe/` |
+| Gizlilik politikası URL'si | `https://huseyinyalciinn.github.io/FrameSafe/privacy/` *(canlı HTTP 200 doğrulandı)* |
 
 ---
 
@@ -123,14 +124,15 @@ Google Play'de ayrı bir "keywords" alanı yoktur; sıralama **başlık > kısa 
 
 ## 6. Yayına Çıkış Kontrol Listesi
 
-- [x] TR/EN başlık, kısa/uzun açıklama, sürüm notu (limit ve yasaklı kelime taraması geçti)
+- [x] 11 dil (`en-US`, `tr-TR`, `id`, `pt-BR`, `es-419`, `hi-IN`, `fil`, `vi`, `th`, `ar`, `ru-RU`) başlık, kısa/uzun açıklama, sürüm notu (`changelogs/4.txt`) — limit ve yasaklı kelime taraması geçti
 - [x] Data Safety form cevapları ([`DATA_SAFETY.md`](DATA_SAFETY.md))
-- [x] Gizlilik politikası metni EN + TR ([`PRIVACY_POLICY.md`](PRIVACY_POLICY.md))
-- [ ] **Uygulama içi gizlilik politikası bağlantısı** (User Data politikası: politika hem Console'da hem uygulama içinde olmalı) → `SettingsScreen`'e link
-- [x] *(v0.2.1)* Ayarlar'a uygulama içi Gizlilik Politikası bağlantısı eklendi
-- [x] *(v0.2.1)* Oy kartındaki "Kişisel veri toplanmaz / Zero personal data collected" ifadesini Data Safety ile tutarlı hale getir (öneri: "Anonim · Üyeliksiz · Kimlik ve konum yok" / "Anonymous · No account · No name, email or location")
-- [ ] Repo herkese açık mı ve `docs/PRIVACY_POLICY.md` linki tarayıcıda giriş yapmadan açılıyor mu doğrula
-- [ ] 512 px ikon, 1024×500 öne çıkan grafik, 7 ekran görüntüsü (TR + EN)
-- [ ] **Google Play geliştirici hesabı (~\$25 tek seferlik) — Hüseyin Bey onayı gerekli**
-- [ ] Kapalı test: 13 Kasım 2023 sonrası açılan kişisel hesaplarda **en az 12 test kullanıcısı × kesintisiz 14 gün** şartı (hedef 15–20 kişi tampon)
+- [x] Gizlilik politikası metni EN + TR ([`PRIVACY_POLICY.md`](PRIVACY_POLICY.md)) ve canlı GitHub Pages URL (`https://huseyinyalciinn.github.io/FrameSafe/privacy/`, HTTP 200)
+- [x] **Uygulama içi gizlilik politikası bağlantısı** (`SettingsScreen` → `https://huseyinyalciinn.github.io/FrameSafe/privacy/`)
+- [x] *(v0.2.1)* Oy kartındaki metin Data Safety ile tutarlı ("Anonim · Üyeliksiz · Kimlik ve konum yok" / "Anonymous · No account · No name, email or location")
+- [x] 18 final görsel: `512×512` 32-bit ikon, TR+EN `1024×500` 24-bit öne çıkan grafik, 7 TR + 7 EN `1080×1920` 24-bit ekran görüntüsü (`fastlane/metadata/android/{en-US,tr-TR}/images/`)
+- [x] **Google Play geliştirici hesabı (`HuseyinDev`, ID `7701845341751088924`, ~\$25)** — 2026-12-16'da oluşturuldu; `Tacir olmayan` beyanı ve Galaxy S10+ Android cihaz doğrulaması tamamlandı
+- [x] **`framesafe-testers` Google Grubu** — `framesafe-testers@googlegroups.com` (`https://groups.google.com/g/framesafe-testers`) canlıda
+- [ ] **Hesap doğrulama kapısı (`Uygulama oluştur` kilidini açmak için):** Resmi kimlik + adres belgesi yükleme ve Google onayı (~1–2 iş günü) → ardından iletişim telefon numarası SMS doğrulaması
+- [ ] **Play Console uygulama kurulumu & içerik yükleme:** `FpsPal` oluşturma → Data Safety + beyanlar → 11 dil mağaza metni + 18 görsel → `app-release.aab` (`v0.2.2`, `versionCode 4`, `2.81 MB`) kapalı test yayını
+- [ ] **Kapalı test 12×14 (`framesafe-testers@googlegroups.com`):** En az 12 test kullanıcısı × kesintisiz 14 gün (hedef 15–20 kişi tampon)
 - [ ] 14 gün sonunda Console'dan "Üretime erişim başvurusu" anketini doldur

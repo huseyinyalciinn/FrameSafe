@@ -1,11 +1,14 @@
 package com.huseyindev.framesafe.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,37 +23,53 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Feedback
 import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.huseyindev.framesafe.R
 import com.huseyindev.framesafe.data.catalog.CatalogSource
+import com.huseyindev.framesafe.data.feedback.FeedbackCategory
 import com.huseyindev.framesafe.data.hardware.HardwareScanResult
+import com.huseyindev.framesafe.data.hardware.InstalledGamesChecker
 import com.huseyindev.framesafe.data.model.ComfortMode
 import com.huseyindev.framesafe.data.model.GameCatalogEntry
 import com.huseyindev.framesafe.data.model.ProfileCatalog
+import com.huseyindev.framesafe.data.session.ActiveGameSession
+import com.huseyindev.framesafe.data.session.CockpitLogic
 import com.huseyindev.framesafe.domain.resolver.DeviceClassification
 import com.huseyindev.framesafe.domain.resolver.ProfileResolver
 import com.huseyindev.framesafe.ui.common.readableSocName
+import com.huseyindev.framesafe.ui.common.shortComfortModeLabel
 import com.huseyindev.framesafe.ui.common.thermalLabel
 import com.huseyindev.framesafe.ui.common.thermalStatusColor
 import com.huseyindev.framesafe.ui.common.tierLabel
@@ -63,13 +82,39 @@ fun GamesScreen(
     catalogSource: CatalogSource,
     classification: DeviceClassification?,
     installedPackageByGameId: Map<String, String>,
+    installedGamesChecker: InstalledGamesChecker,
+    savedModeByGameId: Map<String, ComfortMode>,
+    recentGameIds: List<String>,
+    activeSession: ActiveGameSession?,
+    showWidgetPinCard: Boolean,
     onGameClick: (String) -> Unit,
+    onQuickLaunchGame: (String) -> Unit,
+    onCycleGameMode: (String) -> Unit,
+    onSwitchActiveSessionMode: (ComfortMode) -> Unit,
+    onEndActiveSession: () -> Unit,
+    onRequestPinWidget: () -> Unit,
+    onDismissWidgetPinCard: () -> Unit,
+    onOpenFeedback: (FeedbackCategory) -> Unit,
     onRefreshClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val resolver = remember { ProfileResolver() }
-    val installedGames = remember(catalog, installedPackageByGameId) {
-        catalog.games.filter { it.id in installedPackageByGameId }
+    val defaultMode = if (
+        hardware.preFlight.recommendCoolMode || hardware.preFlight.hasHeatWarning
+    ) {
+        ComfortMode.COOL_BATTERY
+    } else {
+        ComfortMode.BALANCED
+    }
+
+    val installedGames = remember(catalog, installedPackageByGameId, recentGameIds) {
+        val orderedIds = CockpitLogic.orderInstalledGameIds(
+            catalogOrderIds = catalog.games.map { it.id },
+            installedGameIds = installedPackageByGameId.keys,
+            recentGameIds = recentGameIds
+        )
+        val byId = catalog.games.associateBy { it.id }
+        orderedIds.mapNotNull { byId[it] }
     }
     val otherGames = remember(catalog, installedPackageByGameId) {
         catalog.games.filter { it.id !in installedPackageByGameId }
@@ -98,16 +143,39 @@ fun GamesScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                IconButton(
-                    onClick = onRefreshClick,
-                    modifier = Modifier.size(48.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Refresh,
-                        contentDescription = stringResource(R.string.action_refresh_scan),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = { onOpenFeedback(FeedbackCategory.IDEA) },
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Feedback,
+                            contentDescription = stringResource(R.string.feedback_sheet_title),
+                            tint = FrameSafeColors.Warning
+                        )
+                    }
+                    IconButton(
+                        onClick = onRefreshClick,
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = stringResource(R.string.action_refresh_scan),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
+            }
+        }
+
+        if (activeSession != null) {
+            item(key = "active_cockpit_banner") {
+                ActiveSessionCockpitCard(
+                    session = activeSession,
+                    onSwitchMode = onSwitchActiveSessionMode,
+                    onOpenRecipe = { onGameClick(activeSession.gameId) },
+                    onEndSession = onEndActiveSession
+                )
             }
         }
 
@@ -119,10 +187,23 @@ fun GamesScreen(
         }
 
         item(key = "installed_section_title") {
-            SectionTitle(
-                title = stringResource(R.string.section_installed_games),
-                count = installedGames.size
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SectionTitle(
+                    title = if (installedGames.isNotEmpty()) {
+                        stringResource(R.string.quick_launch_headline)
+                    } else {
+                        stringResource(R.string.section_installed_games)
+                    },
+                    count = installedGames.size
+                )
+                if (installedGames.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.quick_launch_subtitle),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
 
         if (installedGames.isEmpty()) {
@@ -144,14 +225,40 @@ fun GamesScreen(
             }
         } else {
             items(installedGames, key = { "inst_${it.id}" }) { game ->
-                val resolved = remember(catalog, game.id, hardware) {
-                    resolver.resolveForGame(catalog, game, hardware, ComfortMode.BALANCED)
+                val activeModeForCard = if (activeSession?.gameId == game.id) {
+                    activeSession.mode
+                } else {
+                    savedModeByGameId[game.id] ?: defaultMode
                 }
-                GameListCard(
+                val resolved = remember(catalog, game.id, hardware, activeModeForCard) {
+                    resolver.resolveForGame(catalog, game, hardware, activeModeForCard)
+                }
+                val pkg = installedPackageByGameId[game.id].orEmpty()
+                val iconBitmap = remember(pkg) {
+                    if (pkg.isNotEmpty()) {
+                        installedGamesChecker.loadAppIconBitmap(pkg, sizePx = 112)?.asImageBitmap()
+                    } else {
+                        null
+                    }
+                }
+                QuickLaunchInstalledGameCard(
                     game = game,
-                    isInstalled = true,
+                    iconBitmap = iconBitmap,
+                    selectedMode = activeModeForCard,
                     targetFps = resolved?.effectiveTargetFps,
-                    onClick = { onGameClick(game.id) }
+                    isCurrentlyRunning = activeSession?.gameId == game.id,
+                    onOpenRecipe = { onGameClick(game.id) },
+                    onCycleMode = { onCycleGameMode(game.id) },
+                    onQuickPlay = { onQuickLaunchGame(game.id) }
+                )
+            }
+        }
+
+        if (showWidgetPinCard) {
+            item(key = "widget_pin_promo") {
+                WidgetPinPromoCard(
+                    onAddWidget = onRequestPinWidget,
+                    onDismiss = onDismissWidgetPinCard
                 )
             }
         }
@@ -169,13 +276,18 @@ fun GamesScreen(
                 val resolved = remember(catalog, game.id, hardware) {
                     resolver.resolveForGame(catalog, game, hardware, ComfortMode.BALANCED)
                 }
-                GameListCard(
+                CatalogGameListCard(
                     game = game,
-                    isInstalled = false,
                     targetFps = resolved?.effectiveTargetFps,
                     onClick = { onGameClick(game.id) }
                 )
             }
+        }
+
+        item(key = "quick_feedback_card") {
+            QuickFeedbackPromptCard(
+                onClick = { onOpenFeedback(FeedbackCategory.GAME_REQUEST) }
+            )
         }
 
         item(key = "catalog_footer") {
@@ -207,6 +319,360 @@ fun GamesScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ActiveSessionCockpitCard(
+    session: ActiveGameSession,
+    onSwitchMode: (ComfortMode) -> Unit,
+    onOpenRecipe: () -> Unit,
+    onEndSession: () -> Unit
+) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable(onClick = onOpenRecipe)
+                ) {
+                    Text(
+                        text = stringResource(R.string.active_session_banner_title, session.gameTitle),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = stringResource(R.string.active_session_banner_subtitle),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                TextButton(onClick = onEndSession) {
+                    Text(
+                        text = stringResource(R.string.notif_action_end_session),
+                        fontWeight = FontWeight.Bold,
+                        color = FrameSafeColors.Warning
+                    )
+                }
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                ComfortMode.entries.forEach { mode ->
+                    val fpsSuffix = session.targetFpsByMode[mode]?.let { " · $it FPS" }.orEmpty()
+                    FilterChip(
+                        selected = session.mode == mode,
+                        onClick = { onSwitchMode(mode) },
+                        label = {
+                            Text(
+                                text = "${shortComfortModeLabel(mode)}$fpsSuffix",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickLaunchInstalledGameCard(
+    game: GameCatalogEntry,
+    iconBitmap: androidx.compose.ui.graphics.ImageBitmap?,
+    selectedMode: ComfortMode,
+    targetFps: Int?,
+    isCurrentlyRunning: Boolean,
+    onOpenRecipe: () -> Unit,
+    onCycleMode: () -> Unit,
+    onQuickPlay: () -> Unit
+) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = FrameSafeColors.SurfaceElevated
+        ),
+        border = BorderStroke(
+            width = if (isCurrentlyRunning) 1.5.dp else 1.dp,
+            color = if (isCurrentlyRunning) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+            }
+        ),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onOpenRecipe)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (iconBitmap != null) {
+                Image(
+                    bitmap = iconBitmap,
+                    contentDescription = game.title,
+                    modifier = Modifier
+                        .size(50.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                )
+            } else {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.size(50.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.SportsEsports,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = game.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(onClick = onCycleMode)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Tune,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(13.dp)
+                            )
+                            val modeAndFps = if (targetFps != null) {
+                                "${shortComfortModeLabel(selectedMode)} · ${stringResource(R.string.target_fps_format, targetFps)}"
+                            } else {
+                                shortComfortModeLabel(selectedMode)
+                            }
+                            Text(
+                                text = modeAndFps,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                maxLines = 1
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = stringResource(R.string.action_open_recipe),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Button(
+                onClick = onQuickPlay,
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.PlayArrow,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = stringResource(R.string.action_quick_play),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WidgetPinPromoCard(
+    onAddWidget: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.AddToHomeScreen,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.widget_pin_card_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                IconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.size(28.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+
+            Text(
+                text = stringResource(R.string.widget_pin_card_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            OutlinedButton(
+                onClick = onAddWidget,
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = stringResource(R.string.widget_pin_card_action),
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickFeedbackPromptCard(
+    onClick: () -> Unit
+) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Feedback,
+                    contentDescription = null,
+                    tint = FrameSafeColors.Warning,
+                    modifier = Modifier.size(20.dp)
+                )
+                Column {
+                    Text(
+                        text = stringResource(R.string.games_feedback_banner_title),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = stringResource(R.string.games_feedback_banner_action),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -340,33 +806,23 @@ private fun SectionTitle(title: String, count: Int) {
 }
 
 @Composable
-private fun GameListCard(
+private fun CatalogGameListCard(
     game: GameCatalogEntry,
-    isInstalled: Boolean,
     targetFps: Int?,
     onClick: () -> Unit
 ) {
-    val cardAlpha = if (isInstalled) 1f else 0.72f
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = if (isInstalled) {
-                FrameSafeColors.SurfaceElevated
-            } else {
-                MaterialTheme.colorScheme.surface
-            }
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         border = BorderStroke(
             width = 1.dp,
-            color = if (isInstalled) {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
-            } else {
-                FrameSafeColors.OutlineSubtle
-            }
+            color = FrameSafeColors.OutlineSubtle
         ),
         shape = RoundedCornerShape(14.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .alpha(cardAlpha)
+            .alpha(0.76f)
             .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
     ) {
@@ -377,11 +833,7 @@ private fun GameListCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                color = if (isInstalled) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceVariant
-                },
+                color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.size(44.dp)
             ) {
@@ -389,11 +841,7 @@ private fun GameListCard(
                     Icon(
                         imageVector = Icons.Rounded.SportsEsports,
                         contentDescription = null,
-                        tint = if (isInstalled) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -422,25 +870,13 @@ private fun GameListCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Surface(
-                        color = if (isInstalled) {
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
-                        } else {
-                            MaterialTheme.colorScheme.surfaceVariant
-                        },
+                        color = MaterialTheme.colorScheme.surfaceVariant,
                         shape = RoundedCornerShape(6.dp)
                     ) {
                         Text(
-                            text = if (isInstalled) {
-                                stringResource(R.string.badge_ready_to_tune)
-                            } else {
-                                stringResource(R.string.badge_not_installed)
-                            },
+                            text = stringResource(R.string.badge_not_installed),
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (isInstalled) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }

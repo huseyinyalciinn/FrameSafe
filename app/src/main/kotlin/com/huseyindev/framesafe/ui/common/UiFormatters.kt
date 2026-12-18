@@ -112,3 +112,10 @@ fun comfortModeLabel(mode: ComfortMode): String = when (mode) {
     ComfortMode.BALANCED -> stringResource(R.string.mode_balanced)
     ComfortMode.MAX_STABLE -> stringResource(R.string.mode_max_stable)
 }
+
+@Composable
+fun shortComfortModeLabel(mode: ComfortMode): String = when (mode) {
+    ComfortMode.COOL_BATTERY -> stringResource(R.string.mode_short_cool)
+    ComfortMode.BALANCED -> stringResource(R.string.mode_short_balanced)
+    ComfortMode.MAX_STABLE -> stringResource(R.string.mode_short_max)
+}

@@ -1,7 +1,12 @@
 package com.huseyindev.framesafe.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -23,45 +28,81 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.huseyindev.framesafe.AppContainer
 import com.huseyindev.framesafe.R
+import com.huseyindev.framesafe.data.feedback.FeedbackCategory
+import com.huseyindev.framesafe.data.model.ComfortMode
+import com.huseyindev.framesafe.data.session.ActiveGameSession
+import com.huseyindev.framesafe.data.session.GameSessionNotificationController
 import com.huseyindev.framesafe.data.system.SystemShortcuts
+import com.huseyindev.framesafe.ui.common.readableSocName
 import com.huseyindev.framesafe.ui.common.resolveLanguageCode
 import com.huseyindev.framesafe.ui.common.withAppLanguage
+import com.huseyindev.framesafe.ui.components.FeedbackBottomSheet
 import com.huseyindev.framesafe.ui.screens.DeviceHealthScreen
 import com.huseyindev.framesafe.ui.screens.GameProfileScreen
 import com.huseyindev.framesafe.ui.screens.GamesScreen
 import com.huseyindev.framesafe.ui.screens.SettingsScreen
+import com.huseyindev.framesafe.widget.FpsPalQuickLaunchWidgetProvider
 
 @Composable
 fun FrameSafeRoot(
     viewModel: MainViewModel,
-    container: AppContainer
+    container: AppContainer,
+    externalCommand: ExternalLaunchCommand? = null,
+    onConsumeExternalCommand: (Long) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
     val baseContext = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Refresh live thermal/battery/RAM & DND status when returning from a game or Android settings
+    var askedNotificationPermissionOnce by rememberSaveable { mutableStateOf(false) }
+    var pendingSessionAfterPerm by remember { mutableStateOf<ActiveGameSession?>(null) }
+    var hasHomeWidgetInstalled by remember {
+        mutableStateOf(SystemShortcuts.hasInstalledQuickLaunchWidget(baseContext))
+    }
+
+    val notificationPermLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val session = pendingSessionAfterPerm
+        pendingSessionAfterPerm = null
+        if (session != null) {
+            if (granted) {
+                GameSessionNotificationController.showOrUpdate(baseContext, session)
+            }
+            FpsPalQuickLaunchWidgetProvider.refreshAll(baseContext)
+            SystemShortcuts.launchInstalledGame(
+                context = baseContext,
+                checker = container.installedGamesChecker,
+                packageName = session.packageName
+            )
+        }
+    }
+
+    // Refresh live thermal/battery/RAM, DND, widget status & status-bar mode changes on resume
     DisposableEffect(lifecycleOwner, viewModel) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                viewModel.refreshDndStatus()
-                if (!viewModel.uiState.value.isLoading) {
-                    viewModel.refreshHardwareAndStatus()
-                }
+                hasHomeWidgetInstalled = SystemShortcuts.hasInstalledQuickLaunchWidget(baseContext)
+                viewModel.reconcileOnResume()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -75,11 +116,102 @@ fun FrameSafeRoot(
         resolveLanguageCode(state.preferences.language)
     }
 
+    // Keep widget & active notification localized whenever language changes
+    LaunchedEffect(state.preferences.language) {
+        state.preferences.activeSession?.let { active ->
+            GameSessionNotificationController.showOrUpdate(baseContext, active)
+        }
+        FpsPalQuickLaunchWidgetProvider.refreshAll(baseContext)
+    }
+
+    fun executeGameLaunchWithCockpit(
+        gameId: String,
+        modeOverride: ComfortMode?,
+        launchErrorMsg: String
+    ) {
+        val session = viewModel.prepareGameLaunchSession(gameId, modeOverride)
+        if (session == null) {
+            Toast.makeText(localizedContext, launchErrorMsg, Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val needsRuntimeNotifPrompt = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !askedNotificationPermissionOnce &&
+            ContextCompat.checkSelfPermission(
+                baseContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+
+        if (needsRuntimeNotifPrompt) {
+            askedNotificationPermissionOnce = true
+            pendingSessionAfterPerm = session
+            notificationPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
+
+        GameSessionNotificationController.showOrUpdate(baseContext, session)
+        FpsPalQuickLaunchWidgetProvider.refreshAll(baseContext)
+        val ok = SystemShortcuts.launchInstalledGame(
+            context = baseContext,
+            checker = container.installedGamesChecker,
+            packageName = session.packageName
+        )
+        if (!ok) {
+            Toast.makeText(localizedContext, launchErrorMsg, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     CompositionLocalProvider(
         LocalContext provides localizedContext,
         LocalConfiguration provides localizedContext.resources.configuration
     ) {
         val launchErrorMsg = stringResource(R.string.launch_error_message)
+        val widgetPinHintMsg = stringResource(R.string.widget_pin_unsupported_toast)
+        val feedbackOnlineMsg = stringResource(R.string.feedback_sent_success)
+        val feedbackOfflineMsg = stringResource(R.string.feedback_sent_offline)
+        val unknownHwLabel = stringResource(R.string.hw_unknown)
+
+        // Handle widget & status-bar notification deep-links once catalog is ready
+        LaunchedEffect(externalCommand, state.isLoading, state.catalog) {
+            val cmd = externalCommand ?: return@LaunchedEffect
+            if (state.isLoading || state.catalog == null) return@LaunchedEffect
+
+            when (cmd) {
+                is ExternalLaunchCommand.DirectLaunchGame -> {
+                    onConsumeExternalCommand(cmd.id)
+                    if (cmd.gameId in state.installedPackageByGameId) {
+                        executeGameLaunchWithCockpit(
+                            gameId = cmd.gameId,
+                            modeOverride = null,
+                            launchErrorMsg = launchErrorMsg
+                        )
+                    } else {
+                        viewModel.openGame(cmd.gameId)
+                    }
+                }
+
+                is ExternalLaunchCommand.OpenGameRecipe -> {
+                    onConsumeExternalCommand(cmd.id)
+                    viewModel.openGame(cmd.gameId, cmd.modeOverride)
+                }
+
+                is ExternalLaunchCommand.OpenQuickPicker -> {
+                    onConsumeExternalCommand(cmd.id)
+                    viewModel.selectTab(BottomNavTab.GAMES)
+                }
+            }
+        }
+
+        // Toast confirmation for zero-friction feedback submissions
+        LaunchedEffect(state.feedbackToast) {
+            val toastEvent = state.feedbackToast ?: return@LaunchedEffect
+            val text = when (toastEvent) {
+                FeedbackToastEvent.SENT_ONLINE -> feedbackOnlineMsg
+                FeedbackToastEvent.QUEUED_OFFLINE -> feedbackOfflineMsg
+            }
+            Toast.makeText(localizedContext, text, Toast.LENGTH_LONG).show()
+            viewModel.consumeFeedbackToast()
+        }
 
         if (state.selectedGameId != null) {
             BackHandler {
@@ -90,6 +222,36 @@ fun FrameSafeRoot(
         val resolvedGame = state.resolvedSelectedGame
         val hardware = state.hardwareScan
         val catalog = state.catalog
+
+        // Feedback Bottom Sheet (accessible from GamesScreen, GameProfileScreen, and SettingsScreen)
+        if (state.feedbackSheet.isOpen) {
+            val deviceSummary = if (hardware != null) {
+                val soc = readableSocName(hardware, state.classification, unknownHwLabel)
+                "${hardware.identity.displayTitle} · $soc"
+            } else {
+                ""
+            }
+            val tooShortMsg = if (state.feedbackSheet.showTooShortError) {
+                stringResource(R.string.feedback_error_too_short)
+            } else {
+                null
+            }
+            FeedbackBottomSheet(
+                initialCategory = state.feedbackSheet.initialCategory,
+                contextGameTitle = state.feedbackSheet.contextGameTitle,
+                deviceSummaryLabel = deviceSummary,
+                isSubmitting = state.feedbackSheet.isSubmitting,
+                errorMessage = tooShortMsg,
+                onDismiss = { viewModel.dismissFeedbackSheet() },
+                onSubmit = { category, message ->
+                    viewModel.submitFeedback(
+                        category = category,
+                        message = message,
+                        languageCode = languageCode
+                    )
+                }
+            )
+        }
 
         if (resolvedGame != null && hardware != null) {
             GameProfileScreen(
@@ -103,7 +265,24 @@ fun FrameSafeRoot(
                 communityVote = state.communityVote,
                 onBack = { viewModel.closeGame() },
                 onRefreshPreFlight = { viewModel.refreshHardwareAndStatus() },
-                onSelectMode = { mode -> viewModel.selectComfortMode(mode) },
+                onOpenFeedback = {
+                    viewModel.openFeedbackSheet(
+                        initialCategory = FeedbackCategory.RECIPE_TUNE,
+                        contextGameId = resolvedGame.game.id,
+                        contextGameTitle = resolvedGame.game.title
+                    )
+                },
+                onSelectMode = { mode ->
+                    viewModel.selectComfortMode(mode)
+                    val active = state.preferences.activeSession
+                    if (active != null && active.gameId == resolvedGame.game.id) {
+                        GameSessionNotificationController.showOrUpdate(
+                            baseContext,
+                            active.withMode(mode)
+                        )
+                    }
+                    FpsPalQuickLaunchWidgetProvider.refreshAll(baseContext)
+                },
                 onVoteProfile = { choice -> viewModel.submitProfileVote(choice) },
                 onToggleChecklistItem = { profileId, key ->
                     viewModel.toggleChecklistItem(profileId, key)
@@ -116,17 +295,18 @@ fun FrameSafeRoot(
                             baseContext,
                             container.dndController.buildAccessSettingsIntent()
                         )
+                    } else {
+                        state.preferences.activeSession?.let { active ->
+                            GameSessionNotificationController.showOrUpdate(baseContext, active)
+                        }
                     }
                 },
-                onLaunchGame = { pkg ->
-                    val ok = SystemShortcuts.launchInstalledGame(
-                        context = baseContext,
-                        checker = container.installedGamesChecker,
-                        packageName = pkg
+                onLaunchGame = { _ ->
+                    executeGameLaunchWithCockpit(
+                        gameId = resolvedGame.game.id,
+                        modeOverride = resolvedGame.requestedMode,
+                        launchErrorMsg = launchErrorMsg
                     )
-                    if (!ok) {
-                        Toast.makeText(localizedContext, launchErrorMsg, Toast.LENGTH_SHORT).show()
-                    }
                 },
                 onOpenPlayStore = { pkg ->
                     val ok = SystemShortcuts.openPlayStore(
@@ -201,8 +381,63 @@ fun FrameSafeRoot(
                             catalogSource = state.catalogSource,
                             classification = state.classification,
                             installedPackageByGameId = state.installedPackageByGameId,
+                            installedGamesChecker = container.installedGamesChecker,
+                            savedModeByGameId = state.preferences.savedModeByGameId,
+                            recentGameIds = state.preferences.recentGameIds,
+                            activeSession = state.preferences.activeSession,
+                            showWidgetPinCard = !hasHomeWidgetInstalled &&
+                                !state.preferences.widgetPromoDismissed,
                             onGameClick = { gameId -> viewModel.openGame(gameId) },
-                            onRefreshClick = { viewModel.refreshHardwareAndStatus() }
+                            onQuickLaunchGame = { gameId ->
+                                executeGameLaunchWithCockpit(
+                                    gameId = gameId,
+                                    modeOverride = null,
+                                    launchErrorMsg = launchErrorMsg
+                                )
+                            },
+                            onCycleGameMode = { gameId ->
+                                val maybeUpdatedSession = viewModel.cycleModeForInstalledGame(gameId)
+                                if (maybeUpdatedSession != null) {
+                                    GameSessionNotificationController.showOrUpdate(
+                                        baseContext,
+                                        maybeUpdatedSession
+                                    )
+                                }
+                                FpsPalQuickLaunchWidgetProvider.refreshAll(baseContext)
+                            },
+                            onSwitchActiveSessionMode = { mode ->
+                                val updated = viewModel.switchActiveSessionMode(mode)
+                                if (updated != null) {
+                                    GameSessionNotificationController.showOrUpdate(
+                                        baseContext,
+                                        updated
+                                    )
+                                }
+                                FpsPalQuickLaunchWidgetProvider.refreshAll(baseContext)
+                            },
+                            onEndActiveSession = {
+                                viewModel.endActiveSession()
+                                GameSessionNotificationController.cancel(baseContext)
+                                FpsPalQuickLaunchWidgetProvider.refreshAll(baseContext)
+                            },
+                            onRequestPinWidget = {
+                                val requested = SystemShortcuts.requestPinQuickLaunchWidget(baseContext)
+                                if (!requested) {
+                                    Toast.makeText(
+                                        localizedContext,
+                                        widgetPinHintMsg,
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            },
+                            onDismissWidgetPinCard = { viewModel.dismissWidgetPromo() },
+                            onOpenFeedback = { category ->
+                                viewModel.openFeedbackSheet(initialCategory = category)
+                            },
+                            onRefreshClick = {
+                                viewModel.refreshHardwareAndStatus()
+                                FpsPalQuickLaunchWidgetProvider.refreshAll(baseContext)
+                            }
                         )
                     }
 
@@ -230,7 +465,11 @@ fun FrameSafeRoot(
                             updateState = state.updateState,
                             onSelectLanguage = { lang -> viewModel.setLanguage(lang) },
                             onCheckUpdates = { viewModel.checkForCatalogUpdates(force = true) },
-                            onOpenFeedback = { SystemShortcuts.openFeedbackPage(baseContext) },
+                            onOpenFeedback = {
+                                viewModel.openFeedbackSheet(
+                                    initialCategory = FeedbackCategory.IDEA
+                                )
+                            },
                             onOpenPrivacyPolicy = { SystemShortcuts.openPrivacyPolicy(baseContext) }
                         )
                     }
