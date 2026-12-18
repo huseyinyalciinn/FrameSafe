@@ -60,6 +60,7 @@
         </intent>
     </queries>
 
+    <!-- values-in is Android's legacy resource qualifier for BCP-47 "id" in locales_config.xml -->
     <application
         android:name=".FrameSafeApp"
         android:allowBackup="true"

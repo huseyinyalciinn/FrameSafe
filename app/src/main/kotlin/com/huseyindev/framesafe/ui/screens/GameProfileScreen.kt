@@ -144,14 +144,14 @@ fun GameProfileScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onOpenFeedback, modifier = Modifier.size(44.dp)) {
+                    IconButton(onClick = onOpenFeedback, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = Icons.Rounded.Feedback,
                             contentDescription = stringResource(R.string.feedback_sheet_title),
                             tint = FrameSafeColors.Warning
                         )
                     }
-                    IconButton(onClick = onRefreshPreFlight, modifier = Modifier.size(44.dp)) {
+                    IconButton(onClick = onRefreshPreFlight, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
                             contentDescription = stringResource(R.string.action_refresh_scan),

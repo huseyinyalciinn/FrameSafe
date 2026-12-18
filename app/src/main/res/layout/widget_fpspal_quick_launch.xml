@@ -1,18 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_cockpit_bg"
-    android:orientation="vertical"
     android:padding="12dp">
 
     <!-- Top Cockpit Status Row -->
     <RelativeLayout
         android:id="@+id/widget_header_row"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true">
 
         <ImageView
             android:id="@+id/widget_brand_icon"
@@ -77,12 +76,12 @@
     <!-- Bottom 1-Tap Installed Game Dock + Choose Game CTA -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
+        android:layout_height="match_parent"
+        android:layout_below="@id/widget_header_row"
+        android:layout_alignParentBottom="true"
         android:layout_marginTop="8dp"
-        android:layout_weight="1"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        tools:ignore="NestedWeights">
+        android:orientation="horizontal">
 
         <!-- Slot 1 -->
         <LinearLayout
@@ -258,4 +257,4 @@
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
-</LinearLayout>
+</RelativeLayout>
