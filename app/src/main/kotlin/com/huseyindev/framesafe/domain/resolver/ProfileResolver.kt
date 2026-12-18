@@ -98,7 +98,7 @@ class ProfileResolver {
         val adjustments = mutableListOf<RuntimeAdjustment>()
 
         classification.matchedOverride?.thermalNote?.let { note ->
-            if (note.tr.isNotBlank() || note.en.isNotBlank()) {
+            if (note.hasContent()) {
                 adjustments += RuntimeAdjustment(
                     type = RuntimeAdjustmentType.DEVICE_OVERRIDE_NOTE,
                     message = note
@@ -110,12 +110,22 @@ class ProfileResolver {
             val ramNote = if (classification.wasTierSteppedDownForRam) {
                 LocalizedText(
                     tr = "4.5 GB altı RAM nedeniyle doku ve efekt kademesi bir seviye düşürüldü.",
-                    en = "Texture and effect tier stepped down by one level due to RAM under 4.5 GB."
+                    en = "Texture and effect tier stepped down by one level due to RAM under 4.5 GB.",
+                    i18n = mapOf(
+                        "id" to "Tingkat tekstur dan efek diturunkan satu level karena RAM di bawah 4.5 GB.",
+                        "pt-BR" to "Nível de textura e efeitos reduzido em um degrau por causa da RAM abaixo de 4,5 GB.",
+                        "es" to "El nivel de texturas y efectos bajó un escalón por tener menos de 4,5 GB de RAM."
+                    )
                 )
             } else {
                 LocalizedText(
                     tr = "4.5 GB altı RAM tespit edildi; doku kalitesini düşük tutmanız önerilir.",
-                    en = "RAM under 4.5 GB detected; keeping texture quality low is recommended."
+                    en = "RAM under 4.5 GB detected; keeping texture quality low is recommended.",
+                    i18n = mapOf(
+                        "id" to "RAM di bawah 4.5 GB terdeteksi; disarankan menjaga kualitas tekstur tetap rendah.",
+                        "pt-BR" to "RAM abaixo de 4,5 GB detectada; recomendamos manter a qualidade das texturas baixa.",
+                        "es" to "Se detectó menos de 4,5 GB de RAM; se recomienda mantener la calidad de texturas baja."
+                    )
                 )
             }
             adjustments += RuntimeAdjustment(
@@ -133,7 +143,12 @@ class ProfileResolver {
                 type = RuntimeAdjustmentType.DISPLAY_HZ_FPS_CAP,
                 message = LocalizedText(
                     tr = "Ekran yenileme hızı ${panelCapHz} Hz olduğu için hedef FPS ${panelCapHz} ile sınırlandı.",
-                    en = "Target FPS capped at ${panelCapHz} to match the ${panelCapHz} Hz display panel."
+                    en = "Target FPS capped at ${panelCapHz} to match the ${panelCapHz} Hz display panel.",
+                    i18n = mapOf(
+                        "id" to "Target FPS dibatasi di ${panelCapHz} agar sesuai dengan layar ${panelCapHz} Hz.",
+                        "pt-BR" to "FPS alvo limitado a ${panelCapHz} para acompanhar a tela de ${panelCapHz} Hz.",
+                        "es" to "El objetivo de FPS se limitó a ${panelCapHz} para igualar la pantalla de ${panelCapHz} Hz."
+                    )
                 )
             )
         }
@@ -144,7 +159,12 @@ class ProfileResolver {
                 type = RuntimeAdjustmentType.THERMAL_ADVISORY,
                 message = LocalizedText(
                     tr = "Cihaz şu an sıcak veya termal baskı altında; Serin & Uzun Pil modu önerilir.",
-                    en = "Device is currently warm or under thermal pressure; Cool & Battery mode is recommended."
+                    en = "Device is currently warm or under thermal pressure; Cool & Battery mode is recommended.",
+                    i18n = mapOf(
+                        "id" to "Perangkat sedang hangat atau tertekan panas; mode Sejuk & Hemat Baterai disarankan.",
+                        "pt-BR" to "O aparelho está quente ou sob carga térmica; recomendamos o modo Frio & Bateria.",
+                        "es" to "El dispositivo está caliente o bajo presión térmica; se recomienda el modo Fresco y Batería."
+                    )
                 )
             )
         }

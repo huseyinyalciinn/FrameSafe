@@ -36,6 +36,7 @@ class BundledCatalogValidationTest {
         val catalog = loadBundledCatalog()
 
         assertEquals(1, catalog.schemaVersion)
+        assertEquals("2026.12.16.1", catalog.catalogVersion)
         assertTrue("Expected at least 50 SoCs, found ${catalog.socCatalog.size}", catalog.socCatalog.size >= 50)
         assertTrue("Expected device overrides to be populated", catalog.deviceOverrides.size >= 8)
         assertEquals("Expected 10 MVP games", 10, catalog.games.size)
@@ -69,18 +70,41 @@ class BundledCatalogValidationTest {
                     assertTrue("Invalid targetFps for ${profile.profileId}", profile.targetFps > 0)
                     assertTrue("Missing TR summary for ${profile.profileId}", profile.summary.tr.isNotBlank())
                     assertTrue("Missing EN summary for ${profile.profileId}", profile.summary.en.isNotBlank())
+                    for (lang in listOf("id", "pt-BR", "es")) {
+                        assertTrue("Missing $lang summary for ${profile.profileId}", !profile.summary.i18n[lang].isNullOrBlank())
+                    }
                     assertTrue("Expected at least 4 settings for ${profile.profileId}", profile.settings.size >= 4)
                     for (setting in profile.settings) {
                         assertTrue(setting.label.tr.isNotBlank() && setting.label.en.isNotBlank())
                         assertTrue(setting.value.tr.isNotBlank() && setting.value.en.isNotBlank())
                         assertTrue(setting.reason.tr.isNotBlank() && setting.reason.en.isNotBlank())
+                        for (lang in listOf("id", "pt-BR", "es")) {
+                            assertTrue("Missing $lang setting label in ${profile.profileId}", !setting.label.i18n[lang].isNullOrBlank())
+                            assertTrue("Missing $lang setting value in ${profile.profileId}", !setting.value.i18n[lang].isNullOrBlank())
+                            assertTrue("Missing $lang setting reason in ${profile.profileId}", !setting.reason.i18n[lang].isNullOrBlank())
+                        }
                     }
                     assertTrue("Missing TR tips for ${profile.profileId}", profile.tips.tr.size >= 2)
                     assertTrue("Missing EN tips for ${profile.profileId}", profile.tips.en.size >= 2)
+                    for (lang in listOf("id", "pt-BR", "es")) {
+                        val localizedTips = profile.tips.i18n[lang]
+                        assertNotNull("Missing $lang tips for ${profile.profileId}", localizedTips)
+                        assertTrue("Expected at least 2 $lang tips for ${profile.profileId}", localizedTips!!.size >= 2 && localizedTips.all { it.isNotBlank() })
+                    }
                 }
             }
         }
         assertEquals(150, seenProfileIds.size)
+        for (override in catalog.deviceOverrides) {
+            override.thermalNote?.let { note ->
+                for (lang in listOf("id", "pt-BR", "es")) {
+                    assertTrue(
+                        "Missing $lang thermalNote for ${override.manufacturer}",
+                        !note.i18n[lang].isNullOrBlank()
+                    )
+                }
+            }
+        }
     }
 
     @Test

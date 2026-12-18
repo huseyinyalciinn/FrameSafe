@@ -212,6 +212,38 @@ class ProfileResolverTest {
         assertEquals("pubg_mobile", results.first().game.id)
     }
 
+    @Test
+    fun `runtime adjustments resolve cleanly across all 5 languages`() {
+        val catalog = sampleCatalog()
+        val hw = sampleHardware(
+            socPrimary = "SM8650",
+            ramGb = 4.0f,
+            currentHz = 60,
+            maxHz = 60,
+            batteryTempC = 41.0f,
+            thermalSeverity = ThermalSeverity.MODERATE,
+            hasHeatWarning = true,
+            recommendCoolMode = true
+        )
+
+        val resolved = resolver.resolveForGameId(catalog, "pubg_mobile", hw, ComfortMode.MAX_STABLE)!!
+        val ramAdj = resolved.adjustments.first { it.type == RuntimeAdjustmentType.RAM_TIER_STEP_DOWN }.message
+        val hzAdj = resolved.adjustments.first { it.type == RuntimeAdjustmentType.DISPLAY_HZ_FPS_CAP }.message
+        val thermalAdj = resolved.adjustments.first { it.type == RuntimeAdjustmentType.THERMAL_ADVISORY }.message
+
+        for (msg in listOf(ramAdj, hzAdj, thermalAdj)) {
+            val enText = msg.resolve("en")
+            val trText = msg.resolve("tr")
+            val idText = msg.resolve("id")
+            val ptText = msg.resolve("pt-BR")
+            val esText = msg.resolve("es")
+            assertTrue(trText.isNotBlank() && trText != enText)
+            assertTrue(idText.isNotBlank() && idText != enText)
+            assertTrue(ptText.isNotBlank() && ptText != enText)
+            assertTrue(esText.isNotBlank() && esText != enText)
+        }
+    }
+
     private fun sampleCatalog(): ProfileCatalog {
         val pubgProfiles = mapOf(
             ComfortTier.TIER_S to mapOf(

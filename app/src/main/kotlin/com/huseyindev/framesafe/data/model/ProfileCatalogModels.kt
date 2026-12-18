@@ -2,6 +2,7 @@ package com.huseyindev.framesafe.data.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import java.util.Locale
 
 /**
  * Root catalog structure loaded from bundled `assets/profiles_v1.json`
@@ -101,29 +102,59 @@ data class SettingRecommendation(
 @Serializable
 data class LocalizedText(
     val tr: String = "",
-    val en: String = ""
+    val en: String = "",
+    val i18n: Map<String, String> = emptyMap()
 ) {
-    fun resolve(languageCode: String): String {
-        val normalized = languageCode.lowercase()
-        return when {
-            normalized.startsWith("tr") -> tr.ifBlank { en }
-            else -> en.ifBlank { tr }
-        }
-    }
+    fun hasContent(): Boolean =
+        tr.isNotBlank() || en.isNotBlank() || i18n.values.any { it.isNotBlank() }
+
+    fun resolve(languageCode: String): String =
+        resolveLocalizedValue(languageCode, tr, en, i18n) { it.isNotBlank() }
 }
 
 @Serializable
 data class LocalizedStringList(
     val tr: List<String> = emptyList(),
-    val en: List<String> = emptyList()
+    val en: List<String> = emptyList(),
+    val i18n: Map<String, List<String>> = emptyMap()
 ) {
-    fun resolve(languageCode: String): List<String> {
-        val normalized = languageCode.lowercase()
-        return when {
-            normalized.startsWith("tr") -> tr.ifEmpty { en }
-            else -> en.ifEmpty { tr }
-        }
+    fun resolve(languageCode: String): List<String> =
+        resolveLocalizedValue(languageCode, tr, en, i18n) { it.isNotEmpty() }
+}
+
+private fun <T> resolveLocalizedValue(
+    languageCode: String,
+    tr: T,
+    en: T,
+    i18n: Map<String, T>,
+    isNonEmpty: (T) -> Boolean
+): T {
+    val fallback = if (isNonEmpty(en)) en else tr
+    val normalized = languageCode.trim().replace('_', '-').lowercase(Locale.ROOT)
+    if (normalized.isEmpty() || normalized.startsWith("en")) return fallback
+    if (normalized.startsWith("tr")) return if (isNonEmpty(tr)) tr else en
+
+    val candidateKeys = when {
+        normalized == "id" || normalized == "in" ||
+            normalized.startsWith("id-") || normalized.startsWith("in-") ->
+            listOf("id", "in")
+        normalized == "pt-br" || normalized == "pt-rbr" ||
+            normalized == "pt" || normalized.startsWith("pt-") ->
+            listOf("pt-BR", "pt")
+        normalized == "es" || normalized.startsWith("es-") ->
+            listOf("es")
+        else -> listOf(normalized, normalized.substringBefore('-')).distinct()
     }
+
+    for (key in candidateKeys) {
+        val direct = i18n[key]
+        if (direct != null && isNonEmpty(direct)) return direct
+        val caseInsensitive = i18n.entries.firstOrNull {
+            it.key.equals(key, ignoreCase = true) && isNonEmpty(it.value)
+        }?.value
+        if (caseInsensitive != null) return caseInsensitive
+    }
+    return fallback
 }
 
 @Serializable

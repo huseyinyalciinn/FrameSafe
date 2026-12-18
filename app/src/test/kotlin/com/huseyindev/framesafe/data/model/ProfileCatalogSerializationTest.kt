@@ -81,8 +81,86 @@ class ProfileCatalogSerializationTest {
         assertEquals(1, profile.settings.size)
         assertEquals("Akıcı", profile.settings.first().value.resolve("tr"))
         assertEquals(listOf("Keep brightness at 70%."), profile.tips.resolve("en"))
+        // Old schema without `i18n` safely falls back to English for id / pt-BR / es / unknown.
+        assertEquals("Minimal heat in long matches", profile.summary.resolve("id"))
+        assertEquals("Minimal heat in long matches", profile.summary.resolve("pt-BR"))
+        assertEquals("Minimal heat in long matches", profile.summary.resolve("es"))
+        assertEquals(listOf("Keep brightness at 70%."), profile.tips.resolve("pt-BR"))
 
         assertEquals(ComfortTier.TIER_A, catalog.deviceOverrides.first().forcedTier)
+    }
+
+    @Test
+    fun `decodes additive i18n map and resolves aliases with en fallback`() {
+        val sampleJson = """
+            {
+              "schemaVersion": 1,
+              "catalogVersion": "2026.12.16.1",
+              "games": [
+                {
+                  "id": "pubg_mobile",
+                  "packageNames": ["com.tencent.ig"],
+                  "title": "PUBG Mobile",
+                  "genre": "Battle Royale",
+                  "profilesByTier": {
+                    "TIER_S": {
+                      "balanced": {
+                        "profileId": "pubg_tier_s_balanced_v1",
+                        "targetFps": 90,
+                        "summary": {
+                          "tr": "Akıcı 90 FPS",
+                          "en": "Smooth 90 FPS",
+                          "i18n": {
+                            "id": "90 FPS lancar",
+                            "pt-BR": "90 FPS fluidos",
+                            "es": "90 FPS fluidos"
+                          }
+                        },
+                        "settings": [
+                          {
+                            "key": "graphics",
+                            "label": {
+                              "tr": "Grafikler",
+                              "en": "Graphics",
+                              "i18n": { "id": "Grafis", "pt-BR": "Gráficos", "es": "" }
+                            },
+                            "value": { "tr": "Akıcı", "en": "Smooth" },
+                            "reason": { "tr": "Kararlı kare hızı.", "en": "Steady frame rate." }
+                          }
+                        ],
+                        "tips": {
+                          "tr": ["İpucu TR"],
+                          "en": ["Tip EN"],
+                          "i18n": {
+                            "id": ["Tip ID"],
+                            "pt-BR": ["Dica PT"],
+                            "es": ["Consejo ES"]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val catalog = CatalogJsonParser.decodeCatalog(sampleJson)
+        val profile = catalog.games.first().profilesByTier[ComfortTier.TIER_S]!![ComfortMode.BALANCED]!!
+
+        assertEquals("90 FPS lancar", profile.summary.resolve("id"))
+        assertEquals("90 FPS lancar", profile.summary.resolve("in_ID"))
+        assertEquals("90 FPS fluidos", profile.summary.resolve("pt-BR"))
+        assertEquals("90 FPS fluidos", profile.summary.resolve("pt_PT"))
+        assertEquals("90 FPS fluidos", profile.summary.resolve("es-419"))
+        assertEquals("Smooth 90 FPS", profile.summary.resolve("fr-FR"))
+
+        // Blank i18n entry for "es" falls back cleanly to English.
+        assertEquals("Graphics", profile.settings.first().label.resolve("es"))
+        assertEquals("Grafis", profile.settings.first().label.resolve("id"))
+        assertEquals(listOf("Dica PT"), profile.tips.resolve("pt-BR"))
+        assertEquals(listOf("Consejo ES"), profile.tips.resolve("es"))
+        assertEquals(listOf("Tip EN"), profile.tips.resolve("de"))
     }
 
     @Test(expected = IllegalArgumentException::class)
