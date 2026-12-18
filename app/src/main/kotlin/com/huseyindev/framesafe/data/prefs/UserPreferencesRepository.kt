@@ -180,9 +180,23 @@ private val Context.frameSafeDataStore: DataStore<Preferences> by preferencesDat
     name = "framesafe_prefs"
 )
 
+interface UserPreferencesStore {
+    val preferencesFlow: Flow<UserPreferencesSnapshot>
+    suspend fun reconcileFromCockpitSync()
+    suspend fun setLanguage(language: AppLanguage)
+    suspend fun setLastCatalogCheckEpochMs(epochMs: Long)
+    suspend fun toggleRecipeItem(profileId: String, settingKey: String)
+    suspend fun clearRecipeChecklist(profileId: String)
+    suspend fun setDndEnabledByFrameSafe(enabled: Boolean)
+    suspend fun saveGameMode(gameId: String, mode: ComfortMode)
+    suspend fun startActiveGameSession(session: ActiveGameSession)
+    suspend fun clearActiveGameSession()
+    suspend fun setWidgetPromoDismissed(dismissed: Boolean)
+}
+
 class UserPreferencesRepository(
     private val context: Context
-) : CommunityVoteLocalStore, FeedbackLocalStore {
+) : UserPreferencesStore, CommunityVoteLocalStore, FeedbackLocalStore {
 
     val cockpitSyncStore = CockpitSyncStore(context)
 
@@ -206,7 +220,7 @@ class UserPreferencesRepository(
         val WIDGET_PROMO_DISMISSED = booleanPreferencesKey("widget_promo_dismissed")
     }
 
-    val preferencesFlow: Flow<UserPreferencesSnapshot> = context.frameSafeDataStore.data.map { prefs ->
+    override val preferencesFlow: Flow<UserPreferencesSnapshot> = context.frameSafeDataStore.data.map { prefs ->
         val language = AppLanguage.fromStored(prefs[Keys.LANGUAGE])
         val savedModes = decodeSavedModes(prefs[Keys.SAVED_MODES_JSON])
         val recentGames = decodeCsvList(prefs[Keys.RECENT_GAME_IDS_CSV])
@@ -230,7 +244,7 @@ class UserPreferencesRepository(
      * Pulls any mode switches or session endings triggered from the status-bar notification
      * BroadcastReceiver while the UI process was backgrounded back into DataStore.
      */
-    suspend fun reconcileFromCockpitSync() {
+    override suspend fun reconcileFromCockpitSync() {
         val syncSession = cockpitSyncStore.readActiveSession()
         val syncModes = cockpitSyncStore.readSavedModes()
         val syncRecent = cockpitSyncStore.readRecentGameIds()
@@ -258,7 +272,7 @@ class UserPreferencesRepository(
         }
     }
 
-    suspend fun setLanguage(language: AppLanguage) {
+    override suspend fun setLanguage(language: AppLanguage) {
         cockpitSyncStore.writeLanguage(language)
         context.frameSafeDataStore.edit { prefs ->
             val code = language.code
@@ -270,13 +284,13 @@ class UserPreferencesRepository(
         }
     }
 
-    suspend fun setLastCatalogCheckEpochMs(epochMs: Long) {
+    override suspend fun setLastCatalogCheckEpochMs(epochMs: Long) {
         context.frameSafeDataStore.edit { prefs ->
             prefs[Keys.LAST_CATALOG_CHECK_MS] = epochMs
         }
     }
 
-    suspend fun toggleRecipeItem(profileId: String, settingKey: String) {
+    override suspend fun toggleRecipeItem(profileId: String, settingKey: String) {
         context.frameSafeDataStore.edit { prefs ->
             val current = prefs[Keys.CHECKED_RECIPE_ENTRIES] ?: emptySet()
             prefs[Keys.CHECKED_RECIPE_ENTRIES] =
@@ -284,7 +298,7 @@ class UserPreferencesRepository(
         }
     }
 
-    suspend fun clearRecipeChecklist(profileId: String) {
+    override suspend fun clearRecipeChecklist(profileId: String) {
         context.frameSafeDataStore.edit { prefs ->
             val current = prefs[Keys.CHECKED_RECIPE_ENTRIES] ?: emptySet()
             prefs[Keys.CHECKED_RECIPE_ENTRIES] =
@@ -292,14 +306,14 @@ class UserPreferencesRepository(
         }
     }
 
-    suspend fun setDndEnabledByFrameSafe(enabled: Boolean) {
+    override suspend fun setDndEnabledByFrameSafe(enabled: Boolean) {
         cockpitSyncStore.writeDndEnabledByApp(enabled)
         context.frameSafeDataStore.edit { prefs ->
             prefs[Keys.DND_ENABLED_BY_APP] = enabled
         }
     }
 
-    suspend fun saveGameMode(gameId: String, mode: ComfortMode) {
+    override suspend fun saveGameMode(gameId: String, mode: ComfortMode) {
         context.frameSafeDataStore.edit { prefs ->
             val updated = decodeSavedModes(prefs[Keys.SAVED_MODES_JSON]).toMutableMap()
             updated[gameId] = mode
@@ -319,7 +333,7 @@ class UserPreferencesRepository(
         }
     }
 
-    suspend fun startActiveGameSession(session: ActiveGameSession) {
+    override suspend fun startActiveGameSession(session: ActiveGameSession) {
         context.frameSafeDataStore.edit { prefs ->
             val updatedRecent = CockpitLogic.recordRecentGame(
                 existingRecentIds = decodeCsvList(prefs[Keys.RECENT_GAME_IDS_CSV]),
@@ -343,14 +357,14 @@ class UserPreferencesRepository(
         }
     }
 
-    suspend fun clearActiveGameSession() {
+    override suspend fun clearActiveGameSession() {
         cockpitSyncStore.writeActiveSession(null)
         context.frameSafeDataStore.edit { prefs ->
             prefs.remove(Keys.ACTIVE_SESSION_JSON)
         }
     }
 
-    suspend fun setWidgetPromoDismissed(dismissed: Boolean) {
+    override suspend fun setWidgetPromoDismissed(dismissed: Boolean) {
         context.frameSafeDataStore.edit { prefs ->
             prefs[Keys.WIDGET_PROMO_DISMISSED] = dismissed
         }

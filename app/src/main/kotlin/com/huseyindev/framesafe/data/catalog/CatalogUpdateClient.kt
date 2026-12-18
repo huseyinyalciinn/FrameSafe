@@ -90,7 +90,8 @@ class CatalogRepository(
     private val localStore: CatalogLocalStore,
     private val httpClient: CatalogHttpClient,
     private val clock: CatalogClock = CatalogClock { System.currentTimeMillis() },
-    private val config: CatalogUpdaterConfig = CatalogUpdaterConfig()
+    private val config: CatalogUpdaterConfig = CatalogUpdaterConfig(),
+    private val onCatalogUpdated: () -> Unit = {}
 ) {
 
     suspend fun loadOfflineFirst(): LoadedCatalog {
@@ -189,6 +190,7 @@ class CatalogRepository(
 
         try {
             localStore.writeCachedCatalogJson(profilesRaw)
+            onCatalogUpdated()
         } catch (e: Exception) {
             return CatalogUpdateResult.InvalidPayload("Failed to persist cached catalog: ${e.message}")
         }

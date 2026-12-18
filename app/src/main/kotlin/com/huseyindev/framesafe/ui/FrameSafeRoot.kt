@@ -60,7 +60,6 @@ import com.huseyindev.framesafe.ui.screens.DeviceHealthScreen
 import com.huseyindev.framesafe.ui.screens.GameProfileScreen
 import com.huseyindev.framesafe.ui.screens.GamesScreen
 import com.huseyindev.framesafe.ui.screens.SettingsScreen
-import com.huseyindev.framesafe.widget.FpsPalQuickLaunchWidgetProvider
 
 @Composable
 fun FrameSafeRoot(
@@ -79,6 +78,13 @@ fun FrameSafeRoot(
         mutableStateOf(SystemShortcuts.hasInstalledQuickLaunchWidget(baseContext))
     }
 
+    val localizedContext = remember(baseContext, state.preferences.language) {
+        baseContext.withAppLanguage(state.preferences.language)
+    }
+    val languageCode = remember(state.preferences.language) {
+        resolveLanguageCode(state.preferences.language)
+    }
+
     val notificationPermLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -88,12 +94,18 @@ fun FrameSafeRoot(
             if (granted) {
                 GameSessionNotificationController.showOrUpdate(baseContext, session)
             }
-            FpsPalQuickLaunchWidgetProvider.refreshAll(baseContext)
-            SystemShortcuts.launchInstalledGame(
+            val ok = SystemShortcuts.launchInstalledGame(
                 context = baseContext,
                 checker = container.installedGamesChecker,
                 packageName = session.packageName
             )
+            if (!ok) {
+                Toast.makeText(
+                    localizedContext,
+                    localizedContext.getString(R.string.launch_error_message),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
     }
 
@@ -109,19 +121,11 @@ fun FrameSafeRoot(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val localizedContext = remember(baseContext, state.preferences.language) {
-        baseContext.withAppLanguage(state.preferences.language)
-    }
-    val languageCode = remember(state.preferences.language) {
-        resolveLanguageCode(state.preferences.language)
-    }
-
-    // Keep widget & active notification localized whenever language changes
+    // Keep active notification localized whenever language changes (widget refresh runs after setLanguage finishes)
     LaunchedEffect(state.preferences.language) {
         state.preferences.activeSession?.let { active ->
             GameSessionNotificationController.showOrUpdate(baseContext, active)
         }
-        FpsPalQuickLaunchWidgetProvider.refreshAll(baseContext)
     }
 
     fun executeGameLaunchWithCockpit(
@@ -150,7 +154,6 @@ fun FrameSafeRoot(
         }
 
         GameSessionNotificationController.showOrUpdate(baseContext, session)
-        FpsPalQuickLaunchWidgetProvider.refreshAll(baseContext)
         val ok = SystemShortcuts.launchInstalledGame(
             context = baseContext,
             checker = container.installedGamesChecker,
@@ -281,7 +284,6 @@ fun FrameSafeRoot(
                             active.withMode(mode)
                         )
                     }
-                    FpsPalQuickLaunchWidgetProvider.refreshAll(baseContext)
                 },
                 onVoteProfile = { choice -> viewModel.submitProfileVote(choice) },
                 onToggleChecklistItem = { profileId, key ->
@@ -403,7 +405,6 @@ fun FrameSafeRoot(
                                         maybeUpdatedSession
                                     )
                                 }
-                                FpsPalQuickLaunchWidgetProvider.refreshAll(baseContext)
                             },
                             onSwitchActiveSessionMode = { mode ->
                                 val updated = viewModel.switchActiveSessionMode(mode)
@@ -413,12 +414,10 @@ fun FrameSafeRoot(
                                         updated
                                     )
                                 }
-                                FpsPalQuickLaunchWidgetProvider.refreshAll(baseContext)
                             },
                             onEndActiveSession = {
                                 viewModel.endActiveSession()
                                 GameSessionNotificationController.cancel(baseContext)
-                                FpsPalQuickLaunchWidgetProvider.refreshAll(baseContext)
                             },
                             onRequestPinWidget = {
                                 val requested = SystemShortcuts.requestPinQuickLaunchWidget(baseContext)
@@ -435,8 +434,7 @@ fun FrameSafeRoot(
                                 viewModel.openFeedbackSheet(initialCategory = category)
                             },
                             onRefreshClick = {
-                                viewModel.refreshHardwareAndStatus()
-                                FpsPalQuickLaunchWidgetProvider.refreshAll(baseContext)
+                                viewModel.refreshHardwareAndStatus(alsoRefreshWidget = true)
                             }
                         )
                     }

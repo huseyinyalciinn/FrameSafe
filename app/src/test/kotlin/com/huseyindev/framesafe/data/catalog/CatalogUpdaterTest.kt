@@ -275,4 +275,39 @@ class CatalogUpdaterTest {
         val result = repo.checkAndUpdate(current, lastCheckEpochMs = 0L, force = true)
         assertTrue(result is CatalogUpdateResult.NetworkError)
     }
+
+    @Test
+    fun `invokes onCatalogUpdated callback only when newer catalog is persisted`() = runTest {
+        val v1 = sampleCatalogJson("2026.12.13.1")
+        val v2 = sampleCatalogJson("2026.12.15.1")
+        val sha = CatalogRepository.sha256Hex(v2)
+        val profilesUrl = "https://cdn.example.com/profiles_v2.json"
+        val manifestV2 = """
+            {
+              "schemaVersion": 1,
+              "catalogVersion": "2026.12.15.1",
+              "profilesUrl": "$profilesUrl",
+              "sha256": "$sha"
+            }
+        """.trimIndent()
+
+        var callbackCount = 0
+        val store = FakeLocalStore(v1)
+        val http = FakeHttpClient(
+            mapOf(
+                CatalogUpdaterConfig.DEFAULT_MANIFEST_URL to Result.success(manifestV2),
+                profilesUrl to Result.success(v2)
+            )
+        )
+        val repo = CatalogRepository(store, http, onCatalogUpdated = { callbackCount++ })
+        val current = CatalogJsonParser.decodeCatalog(v1)
+
+        val updated = repo.checkAndUpdate(current, lastCheckEpochMs = 0L, force = true)
+        assertTrue(updated is CatalogUpdateResult.Updated)
+        assertEquals(1, callbackCount)
+
+        val upToDate = repo.checkAndUpdate(CatalogJsonParser.decodeCatalog(v2), lastCheckEpochMs = 0L, force = true)
+        assertTrue(upToDate is CatalogUpdateResult.UpToDate)
+        assertEquals(1, callbackCount)
+    }
 }

@@ -10,16 +10,21 @@ data class DndStatus(
     val isDndEnabled: Boolean = false
 )
 
+interface DndGateway {
+    fun readStatus(): DndStatus
+    fun setDndEnabled(enable: Boolean): Boolean
+}
+
 /**
  * Optional, user-initiated Do Not Disturb (DND) helper for the Pre-Flight check.
  * Uses only the standard Android NotificationManager API without any privileged permissions.
  */
-class DndController(private val context: Context) {
+class DndController(private val context: Context) : DndGateway {
 
     private val notificationManager: NotificationManager?
         get() = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
 
-    fun readStatus(): DndStatus {
+    override fun readStatus(): DndStatus {
         val nm = notificationManager ?: return DndStatus()
         val hasAccess = nm.isNotificationPolicyAccessGranted
         val filter = nm.currentInterruptionFilter
@@ -35,7 +40,7 @@ class DndController(private val context: Context) {
      * Attempts to enable or disable DND. Returns true if applied, or false if the user
      * still needs to grant Notification Policy Access in system settings.
      */
-    fun setDndEnabled(enable: Boolean): Boolean {
+    override fun setDndEnabled(enable: Boolean): Boolean {
         val nm = notificationManager ?: return false
         if (!nm.isNotificationPolicyAccessGranted) {
             return false

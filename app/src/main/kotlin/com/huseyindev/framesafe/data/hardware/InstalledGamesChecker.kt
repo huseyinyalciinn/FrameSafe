@@ -8,14 +8,18 @@ import android.graphics.Canvas
 import android.net.Uri
 import android.os.Build
 
+interface InstalledGamesLocator {
+    fun findInstalledPackage(packageNames: List<String>): String?
+}
+
 /**
  * Checks whether catalog games declared in `<queries>` are installed, loads their real
  * launcher icons for the Quick-Launch Deck & Widget, and resolves safe launch / Play Store intents
  * without requiring `QUERY_ALL_PACKAGES`.
  */
-class InstalledGamesChecker(private val context: Context) {
+class InstalledGamesChecker(private val context: Context) : InstalledGamesLocator {
 
-    fun findInstalledPackage(packageNames: List<String>): String? {
+    override fun findInstalledPackage(packageNames: List<String>): String? {
         val pm = context.packageManager
         for (pkg in packageNames) {
             if (isPackageInstalled(pm, pkg)) return pkg

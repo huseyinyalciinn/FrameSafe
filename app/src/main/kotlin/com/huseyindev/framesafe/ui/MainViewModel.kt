@@ -13,15 +13,15 @@ import com.huseyindev.framesafe.data.feedback.FeedbackRepository
 import com.huseyindev.framesafe.data.feedback.FeedbackSubmitOutcome
 import com.huseyindev.framesafe.data.hardware.HardwareScanResult
 import com.huseyindev.framesafe.data.hardware.HardwareScanner
-import com.huseyindev.framesafe.data.hardware.InstalledGamesChecker
+import com.huseyindev.framesafe.data.hardware.InstalledGamesLocator
 import com.huseyindev.framesafe.data.model.ComfortMode
 import com.huseyindev.framesafe.data.model.ProfileCatalog
 import com.huseyindev.framesafe.data.prefs.AppLanguage
-import com.huseyindev.framesafe.data.prefs.UserPreferencesRepository
 import com.huseyindev.framesafe.data.prefs.UserPreferencesSnapshot
+import com.huseyindev.framesafe.data.prefs.UserPreferencesStore
 import com.huseyindev.framesafe.data.session.ActiveGameSession
 import com.huseyindev.framesafe.data.session.CockpitLogic
-import com.huseyindev.framesafe.data.system.DndController
+import com.huseyindev.framesafe.data.system.DndGateway
 import com.huseyindev.framesafe.data.system.DndStatus
 import com.huseyindev.framesafe.data.voting.CommunityVoteRepository
 import com.huseyindev.framesafe.data.voting.DeviceVoteBucketer
@@ -31,6 +31,7 @@ import com.huseyindev.framesafe.data.voting.VoteSummaryDto
 import com.huseyindev.framesafe.domain.resolver.DeviceClassification
 import com.huseyindev.framesafe.domain.resolver.ProfileResolver
 import com.huseyindev.framesafe.domain.resolver.ResolvedGameProfile
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -106,6 +107,7 @@ data class FrameSafeUiState(
     val selectedTab: BottomNavTab = BottomNavTab.GAMES,
     val selectedGameId: String? = null,
     val selectedMode: ComfortMode = ComfortMode.BALANCED,
+    val resolvedSelectedGame: ResolvedGameProfile? = null,
     val preferences: UserPreferencesSnapshot = UserPreferencesSnapshot(),
     val dndStatus: DndStatus = DndStatus(),
     val updateState: CatalogUpdateUiState = CatalogUpdateUiState.Idle,
@@ -113,25 +115,19 @@ data class FrameSafeUiState(
     val feedbackSheet: FeedbackSheetUiState = FeedbackSheetUiState(),
     val feedbackToast: FeedbackToastEvent? = null,
     val errorMessage: String? = null
-) {
-    val resolvedSelectedGame: ResolvedGameProfile?
-        get() {
-            val cat = catalog ?: return null
-            val hw = hardwareScan ?: return null
-            val gameId = selectedGameId ?: return null
-            return ProfileResolver().resolveForGameId(cat, gameId, hw, selectedMode)
-        }
-}
+)
 
 class MainViewModel(
     private val hardwareScanner: HardwareScanner,
-    private val installedGamesChecker: InstalledGamesChecker,
+    private val installedGamesChecker: InstalledGamesLocator,
     private val catalogRepository: CatalogRepository,
     private val profileResolver: ProfileResolver,
-    private val userPreferences: UserPreferencesRepository,
-    private val dndController: DndController,
+    private val userPreferences: UserPreferencesStore,
+    private val dndController: DndGateway,
     private val communityVoteRepository: CommunityVoteRepository,
-    private val feedbackRepository: FeedbackRepository
+    private val feedbackRepository: FeedbackRepository,
+    private val onWidgetRefresh: (invalidateCatalogCache: Boolean) -> Unit = {},
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FrameSafeUiState())
@@ -142,10 +138,36 @@ class MainViewModel(
         bootstrap()
     }
 
+    private fun updateUiState(transform: (FrameSafeUiState) -> FrameSafeUiState) {
+        _uiState.update { current ->
+            val next = transform(current)
+            val resolved = if (next.catalog != null && next.hardwareScan != null && next.selectedGameId != null) {
+                val unchanged = current.catalog === next.catalog &&
+                    current.hardwareScan == next.hardwareScan &&
+                    current.selectedGameId == next.selectedGameId &&
+                    current.selectedMode == next.selectedMode &&
+                    current.resolvedSelectedGame != null
+                if (unchanged) {
+                    current.resolvedSelectedGame
+                } else {
+                    profileResolver.resolveForGameId(
+                        next.catalog,
+                        next.selectedGameId,
+                        next.hardwareScan,
+                        next.selectedMode
+                    )
+                }
+            } else {
+                null
+            }
+            next.copy(resolvedSelectedGame = resolved)
+        }
+    }
+
     private fun observePreferences() {
         viewModelScope.launch {
             userPreferences.preferencesFlow.collect { prefs ->
-                _uiState.update { current ->
+                updateUiState { current ->
                     val activeGameId = current.selectedGameId
                     val syncedMode = if (
                         activeGameId != null &&
@@ -166,7 +188,7 @@ class MainViewModel(
 
     private fun bootstrap() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            updateUiState { it.copy(isLoading = true, errorMessage = null) }
             try {
                 userPreferences.reconcileFromCockpitSync()
                 val hardwareDeferred = async { hardwareScanner.scan() }
@@ -179,7 +201,7 @@ class MainViewModel(
                 val installedMap = scanInstalledGames(loadedCatalog.catalog)
                 val dndStatus = dndController.readStatus()
 
-                _uiState.update {
+                updateUiState {
                     it.copy(
                         isLoading = false,
                         hardwareScan = hardware,
@@ -203,7 +225,7 @@ class MainViewModel(
                     }
                 }
             } catch (e: Exception) {
-                _uiState.update {
+                updateUiState {
                     it.copy(
                         isLoading = false,
                         errorMessage = e.message ?: "Initialization failed"
@@ -223,7 +245,7 @@ class MainViewModel(
         }
     }
 
-    fun refreshHardwareAndStatus() {
+    fun refreshHardwareAndStatus(alsoRefreshWidget: Boolean = false) {
         viewModelScope.launch {
             val hardware = hardwareScanner.scan()
             val catalog = _uiState.value.catalog
@@ -231,7 +253,7 @@ class MainViewModel(
             val installedMap = catalog?.let { scanInstalledGames(it) } ?: emptyMap()
             val dndStatus = dndController.readStatus()
 
-            _uiState.update {
+            updateUiState {
                 it.copy(
                     hardwareScan = hardware,
                     classification = classification ?: it.classification,
@@ -239,12 +261,15 @@ class MainViewModel(
                     dndStatus = dndStatus
                 )
             }
+            if (alsoRefreshWidget) {
+                onWidgetRefresh(false)
+            }
         }
     }
 
     fun refreshDndStatus() {
         val status = dndController.readStatus()
-        _uiState.update { it.copy(dndStatus = status) }
+        updateUiState { it.copy(dndStatus = status) }
         if (!status.isDndEnabled && _uiState.value.preferences.dndEnabledByFrameSafe) {
             viewModelScope.launch {
                 userPreferences.setDndEnabledByFrameSafe(false)
@@ -253,7 +278,7 @@ class MainViewModel(
     }
 
     fun selectTab(tab: BottomNavTab) {
-        _uiState.update { it.copy(selectedTab = tab, selectedGameId = null) }
+        updateUiState { it.copy(selectedTab = tab, selectedGameId = null) }
     }
 
     fun defaultModeForHardware(hw: HardwareScanResult? = _uiState.value.hardwareScan): ComfortMode {
@@ -274,7 +299,7 @@ class MainViewModel(
 
     fun openGame(gameId: String, modeOverride: ComfortMode? = null) {
         val initialMode = modeOverride ?: resolvePreferredModeForGame(gameId)
-        _uiState.update {
+        updateUiState {
             it.copy(
                 selectedTab = BottomNavTab.GAMES,
                 selectedGameId = gameId,
@@ -286,13 +311,14 @@ class MainViewModel(
         if (modeOverride != null) {
             viewModelScope.launch {
                 userPreferences.saveGameMode(gameId, modeOverride)
+                onWidgetRefresh(false)
             }
         }
         loadCommunityVotesForSelectedProfile()
     }
 
     fun closeGame() {
-        _uiState.update {
+        updateUiState {
             it.copy(
                 selectedGameId = null,
                 communityVote = CommunityVoteUiState()
@@ -302,7 +328,7 @@ class MainViewModel(
 
     fun selectComfortMode(mode: ComfortMode) {
         val activeGameId = _uiState.value.selectedGameId
-        _uiState.update {
+        updateUiState {
             val updatedActive = it.preferences.activeSession?.let { session ->
                 if (session.gameId == activeGameId) session.withMode(mode) else session
             }
@@ -322,6 +348,7 @@ class MainViewModel(
         if (activeGameId != null) {
             viewModelScope.launch {
                 userPreferences.saveGameMode(activeGameId, mode)
+                onWidgetRefresh(false)
             }
         }
         loadCommunityVotesForSelectedProfile()
@@ -335,7 +362,7 @@ class MainViewModel(
             ComfortMode.MAX_STABLE -> ComfortMode.COOL_BATTERY
         }
         var updatedActiveSession: ActiveGameSession? = null
-        _uiState.update { state ->
+        updateUiState { state ->
             val maybeSession = state.preferences.activeSession?.let { session ->
                 if (session.gameId == gameId) session.withMode(next).also { updatedActiveSession = it }
                 else session
@@ -349,6 +376,7 @@ class MainViewModel(
         }
         viewModelScope.launch {
             userPreferences.saveGameMode(gameId, next)
+            onWidgetRefresh(false)
         }
         return updatedActiveSession
     }
@@ -389,7 +417,7 @@ class MainViewModel(
             startedAtEpochMs = System.currentTimeMillis()
         )
 
-        _uiState.update { current ->
+        updateUiState { current ->
             val updatedRecent = CockpitLogic.recordRecentGame(
                 existingRecentIds = current.preferences.recentGameIds,
                 launchedGameId = game.id
@@ -406,6 +434,7 @@ class MainViewModel(
 
         viewModelScope.launch {
             userPreferences.startActiveGameSession(session)
+            onWidgetRefresh(false)
         }
         return session
     }
@@ -413,7 +442,7 @@ class MainViewModel(
     fun switchActiveSessionMode(mode: ComfortMode): ActiveGameSession? {
         val currentSession = _uiState.value.preferences.activeSession ?: return null
         val updated = currentSession.withMode(mode)
-        _uiState.update { state ->
+        updateUiState { state ->
             state.copy(
                 selectedMode = if (state.selectedGameId == updated.gameId) mode else state.selectedMode,
                 preferences = state.preferences.copy(
@@ -424,6 +453,7 @@ class MainViewModel(
         }
         viewModelScope.launch {
             userPreferences.saveGameMode(updated.gameId, mode)
+            onWidgetRefresh(false)
         }
         return updated
     }
@@ -434,7 +464,7 @@ class MainViewModel(
             dndController.setDndEnabled(false)
         }
         val newDndStatus = dndController.readStatus()
-        _uiState.update { state ->
+        updateUiState { state ->
             state.copy(
                 dndStatus = newDndStatus,
                 preferences = state.preferences.copy(
@@ -448,11 +478,12 @@ class MainViewModel(
             if (dndWasByApp) {
                 userPreferences.setDndEnabledByFrameSafe(false)
             }
+            onWidgetRefresh(false)
         }
     }
 
     fun dismissWidgetPromo() {
-        _uiState.update {
+        updateUiState {
             it.copy(preferences = it.preferences.copy(widgetPromoDismissed = true))
         }
         viewModelScope.launch {
@@ -465,7 +496,7 @@ class MainViewModel(
         contextGameId: String? = null,
         contextGameTitle: String? = null
     ) {
-        _uiState.update {
+        updateUiState {
             it.copy(
                 feedbackSheet = FeedbackSheetUiState(
                     isOpen = true,
@@ -480,13 +511,13 @@ class MainViewModel(
     }
 
     fun dismissFeedbackSheet() {
-        _uiState.update {
+        updateUiState {
             it.copy(feedbackSheet = FeedbackSheetUiState(isOpen = false))
         }
     }
 
     fun consumeFeedbackToast() {
-        _uiState.update { it.copy(feedbackToast = null) }
+        updateUiState { it.copy(feedbackToast = null) }
     }
 
     fun submitFeedback(
@@ -508,7 +539,7 @@ class MainViewModel(
         val deviceModel = hw?.identity?.displayTitle.orEmpty()
         val gameId = state.feedbackSheet.contextGameId.orEmpty()
 
-        _uiState.update {
+        updateUiState {
             it.copy(
                 feedbackSheet = it.feedbackSheet.copy(
                     isSubmitting = true,
@@ -531,7 +562,7 @@ class MainViewModel(
 
             when (outcome) {
                 is FeedbackSubmitOutcome.Sent -> {
-                    _uiState.update {
+                    updateUiState {
                         it.copy(
                             feedbackSheet = FeedbackSheetUiState(isOpen = false),
                             feedbackToast = FeedbackToastEvent.SENT_ONLINE
@@ -540,7 +571,7 @@ class MainViewModel(
                 }
 
                 FeedbackSubmitOutcome.QueuedOffline -> {
-                    _uiState.update {
+                    updateUiState {
                         it.copy(
                             feedbackSheet = FeedbackSheetUiState(isOpen = false),
                             feedbackToast = FeedbackToastEvent.QUEUED_OFFLINE
@@ -549,7 +580,7 @@ class MainViewModel(
                 }
 
                 FeedbackSubmitOutcome.TooShort -> {
-                    _uiState.update {
+                    updateUiState {
                         it.copy(
                             feedbackSheet = it.feedbackSheet.copy(
                                 isSubmitting = false,
@@ -572,7 +603,7 @@ class MainViewModel(
         val socKey = DeviceVoteBucketer.resolveSocKey(hardware, resolved.classification)
         val tier = resolved.classification.effectiveTier
 
-        _uiState.update {
+        updateUiState {
             it.copy(
                 communityVote = it.communityVote.copy(
                     isSubmitting = true,
@@ -591,7 +622,7 @@ class MainViewModel(
             )
             val currentResolved = _uiState.value.resolvedSelectedGame
             if (currentResolved?.profile?.profileId == profileId) {
-                _uiState.update { current ->
+                updateUiState { current ->
                     when (outcome) {
                         is VoteSubmitOutcome.Synced -> current.copy(
                             communityVote = CommunityVoteUiState(
@@ -629,7 +660,7 @@ class MainViewModel(
         val entryKey = DeviceVoteBucketer.voteEntryKey(profileId, socKey)
         val savedChoice = state.preferences.recordedVotes[entryKey]
 
-        _uiState.update {
+        updateUiState {
             it.copy(
                 communityVote = CommunityVoteUiState(
                     isLoadingSummary = true,
@@ -644,7 +675,7 @@ class MainViewModel(
             val currentResolved = _uiState.value.resolvedSelectedGame
             if (currentResolved?.profile?.profileId == profileId) {
                 val latestChoice = _uiState.value.preferences.recordedVotes[entryKey] ?: savedChoice
-                _uiState.update {
+                updateUiState {
                     it.copy(
                         communityVote = CommunityVoteUiState(
                             isLoadingSummary = false,
@@ -678,10 +709,11 @@ class MainViewModel(
     fun toggleDnd(enable: Boolean): Boolean {
         val applied = dndController.setDndEnabled(enable)
         val status = dndController.readStatus()
-        _uiState.update { it.copy(dndStatus = status) }
+        updateUiState { it.copy(dndStatus = status) }
         if (applied) {
             viewModelScope.launch {
                 userPreferences.setDndEnabledByFrameSafe(enable)
+                onWidgetRefresh(false)
             }
         }
         return applied
@@ -690,6 +722,7 @@ class MainViewModel(
     fun setLanguage(language: AppLanguage) {
         viewModelScope.launch {
             userPreferences.setLanguage(language)
+            onWidgetRefresh(false)
         }
     }
 
@@ -699,7 +732,7 @@ class MainViewModel(
 
         viewModelScope.launch {
             if (force) {
-                _uiState.update { it.copy(updateState = CatalogUpdateUiState.Checking) }
+                updateUiState { it.copy(updateState = CatalogUpdateUiState.Checking) }
             }
 
             val lastCheck = _uiState.value.preferences.lastCatalogCheckEpochMs
@@ -716,7 +749,7 @@ class MainViewModel(
                     val hw = _uiState.value.hardwareScan
                     val newClassification = hw?.let { profileResolver.classifyDevice(result.catalog, it) }
                     val newInstalled = scanInstalledGames(result.catalog)
-                    _uiState.update {
+                    updateUiState {
                         it.copy(
                             catalog = result.catalog,
                             catalogSource = CatalogSource.CACHED_CDN,
@@ -725,11 +758,12 @@ class MainViewModel(
                             updateState = CatalogUpdateUiState.Updated(result.catalog.catalogVersion)
                         )
                     }
+                    onWidgetRefresh(true)
                 }
 
                 is CatalogUpdateResult.UpToDate -> {
                     userPreferences.setLastCatalogCheckEpochMs(now)
-                    _uiState.update {
+                    updateUiState {
                         it.copy(
                             updateState = if (force) {
                                 CatalogUpdateUiState.UpToDate(result.currentVersion)
@@ -742,14 +776,14 @@ class MainViewModel(
 
                 is CatalogUpdateResult.Throttled -> {
                     if (force) {
-                        _uiState.update {
+                        updateUiState {
                             it.copy(updateState = CatalogUpdateUiState.UpToDate(result.currentVersion))
                         }
                     }
                 }
 
                 is CatalogUpdateResult.IncompatibleSchema -> {
-                    _uiState.update {
+                    updateUiState {
                         it.copy(
                             updateState = if (force) {
                                 CatalogUpdateUiState.Failed("Schema v${result.remoteSchemaVersion} requires app update")
@@ -761,7 +795,7 @@ class MainViewModel(
                 }
 
                 is CatalogUpdateResult.ChecksumMismatch -> {
-                    _uiState.update {
+                    updateUiState {
                         it.copy(
                             updateState = if (force) {
                                 CatalogUpdateUiState.Failed("Checksum verification failed")
@@ -773,7 +807,7 @@ class MainViewModel(
                 }
 
                 is CatalogUpdateResult.InvalidPayload -> {
-                    _uiState.update {
+                    updateUiState {
                         it.copy(
                             updateState = if (force) {
                                 CatalogUpdateUiState.Failed(result.reason)
@@ -785,7 +819,7 @@ class MainViewModel(
                 }
 
                 is CatalogUpdateResult.NetworkError -> {
-                    _uiState.update {
+                    updateUiState {
                         it.copy(
                             updateState = if (force) {
                                 CatalogUpdateUiState.Failed(result.message)
@@ -800,7 +834,7 @@ class MainViewModel(
     }
 
     private suspend fun scanInstalledGames(catalog: ProfileCatalog): Map<String, String> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             buildMap {
                 for (game in catalog.games) {
                     val pkg = installedGamesChecker.findInstalledPackage(game.packageNames)
@@ -824,7 +858,8 @@ class MainViewModel(
                         userPreferences = container.userPreferences,
                         dndController = container.dndController,
                         communityVoteRepository = container.communityVoteRepository,
-                        feedbackRepository = container.feedbackRepository
+                        feedbackRepository = container.feedbackRepository,
+                        onWidgetRefresh = container.widgetRefresher
                     ) as T
                 }
             }
