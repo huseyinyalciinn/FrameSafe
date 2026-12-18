@@ -1,5 +1,6 @@
 package com.huseyindev.framesafe.data.voting
 
+import com.huseyindev.framesafe.BuildConfig
 import com.huseyindev.framesafe.data.model.ComfortTier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -91,7 +92,7 @@ class HttpUrlConnectionVoteApiClient(
             readTimeout = readTimeoutMs
             instanceFollowRedirects = false
             setRequestProperty("Accept", "application/json")
-            setRequestProperty("User-Agent", "FrameSafe-Android/0.2.0")
+            setRequestProperty("User-Agent", "FpsPal-Android/${BuildConfig.VERSION_NAME}")
             if (jsonBody != null) {
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json; charset=utf-8")

@@ -1,6 +1,7 @@
 package com.huseyindev.framesafe.data.catalog
 
 import android.content.Context
+import com.huseyindev.framesafe.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.BufferedInputStream
@@ -85,7 +86,7 @@ class HttpUrlConnectionCatalogClient(
             readTimeout = readTimeoutMs
             instanceFollowRedirects = true
             setRequestProperty("Accept", "application/json")
-            setRequestProperty("User-Agent", "FrameSafe-Android/0.1.0")
+            setRequestProperty("User-Agent", "FpsPal-Android/${BuildConfig.VERSION_NAME}")
         }
 
         try {

@@ -1,5 +1,6 @@
 package com.huseyindev.framesafe.data.feedback
 
+import com.huseyindev.framesafe.BuildConfig
 import com.huseyindev.framesafe.data.voting.HttpUrlConnectionVoteApiClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -59,7 +60,7 @@ class HttpUrlConnectionFeedbackApiClient(
             doOutput = true
             setRequestProperty("Accept", "application/json")
             setRequestProperty("Content-Type", "application/json; charset=utf-8")
-            setRequestProperty("User-Agent", "FpsPal-Android/0.3.0")
+            setRequestProperty("User-Agent", "FpsPal-Android/${BuildConfig.VERSION_NAME}")
         }
 
         try {
