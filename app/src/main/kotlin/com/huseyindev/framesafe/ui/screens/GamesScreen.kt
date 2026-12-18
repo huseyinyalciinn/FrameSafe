@@ -24,21 +24,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Feedback
-import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.SportsEsports
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +38,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.huseyindev.framesafe.ui.components.FpsPalChoiceChip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -53,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -150,7 +144,7 @@ fun GamesScreen(
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Feedback,
+                            painter = painterResource(R.drawable.ic_ui_feedback),
                             contentDescription = stringResource(R.string.feedback_sheet_title),
                             tint = FrameSafeColors.Warning
                         )
@@ -304,7 +298,7 @@ fun GamesScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.VerifiedUser,
+                    painter = painterResource(R.drawable.ic_ui_verified_user),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(14.dp)
@@ -385,7 +379,7 @@ private fun ActiveSessionCockpitCard(
             ) {
                 ComfortMode.entries.forEach { mode ->
                     val fpsSuffix = session.targetFpsByMode[mode]?.let { " · $it FPS" }.orEmpty()
-                    FilterChip(
+                    FpsPalChoiceChip(
                         selected = session.mode == mode,
                         onClick = { onSwitchMode(mode) },
                         label = {
@@ -453,7 +447,7 @@ private fun QuickLaunchInstalledGameCard(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.Rounded.SportsEsports,
+                            painter = painterResource(R.drawable.ic_ui_sports_esports),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(26.dp)
@@ -497,7 +491,7 @@ private fun QuickLaunchInstalledGameCard(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Tune,
+                                    painter = painterResource(R.drawable.ic_ui_tune),
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.size(13.dp)
@@ -584,7 +578,7 @@ private fun WidgetPinPromoCard(
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.AddToHomeScreen,
+                        painter = painterResource(R.drawable.ic_ui_add_to_home_screen),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.size(20.dp)
@@ -658,7 +652,7 @@ private fun QuickFeedbackPromptCard(
                 modifier = Modifier.weight(1f)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Feedback,
+                    painter = painterResource(R.drawable.ic_ui_feedback),
                     contentDescription = null,
                     tint = FrameSafeColors.Warning,
                     modifier = Modifier.size(20.dp)
@@ -678,7 +672,7 @@ private fun QuickFeedbackPromptCard(
                 }
             }
             Icon(
-                imageVector = Icons.Rounded.ChevronRight,
+                painter = painterResource(R.drawable.ic_ui_chevron_right),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -720,7 +714,7 @@ private fun CompactDeviceSummaryCard(
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Memory,
+                        painter = painterResource(R.drawable.ic_ui_memory),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
@@ -848,7 +842,7 @@ private fun CatalogGameListCard(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = Icons.Rounded.SportsEsports,
+                        painter = painterResource(R.drawable.ic_ui_sports_esports),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp)
@@ -909,7 +903,7 @@ private fun CatalogGameListCard(
             }
 
             Icon(
-                imageVector = Icons.Rounded.ChevronRight,
+                painter = painterResource(R.drawable.ic_ui_chevron_right),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )

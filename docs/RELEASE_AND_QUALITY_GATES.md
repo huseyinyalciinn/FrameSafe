@@ -10,7 +10,7 @@
 ### Kapı 1 — Mühendislik, Çevrimdışı Sağlamlık & Boyut Bütçesi (`platform-engineering` + `edge-cloud-finops`)
 - [ ] **%100 Yeşil Test & Sıfır Lint:** `./gradlew testDebugUnitTest testReleaseUnitTest lintDebug lintRelease` **0 hata ve 0 uyarı** ile geçer.
 - [ ] **Uçak Modu (Offline-First) Garantisi:** Oyun başlatma, reçete görüntüleme, DND kontrolü, Ana Ekran Widget'ı ve Canlı Bildirim Kokpiti internet kapalıyken %100 çalışır; topluluk oyları ve uygulama içi geri bildirimler çevrimdışı kuyrukta (`DataStore`) saklanıp bağlantı gelince gönderilir.
-- [ ] **Ultra-Hafif Boyut & Pil Bütçesi:** Sıfır şişkin 3. parti SDK; imzalı R8 Full Mode `app-release.aab` boyutu **`< 3.5 MB`** kalır; aktif oyun oturumu yokken arka planda çalışan servis/wakelock **`0`**'dır.
+- [ ] **Ultra-Hafif Boyut & Pil Bütçesi:** Sıfır şişkin 3. parti SDK; imzalı R8 Full Mode `app-release.aab` boyutu **`< 3,5 MiB`** (hedef **`< 3,0 MiB`**) kalır; aktif oyun oturumu yokken arka planda çalışan servis/wakelock **`0`**'dır.
 
 ### Kapı 2 — %100 Sıfır-Ban & Anti-Cheat Güvenliği (`anti-cheat-legal`)
 - [ ] **Sıfır Oyun Müdahalesi:** Hiçbir oyunun `Android/data`, `obb`, bellek veya yapılandırma dosyasına dokunulmaz.

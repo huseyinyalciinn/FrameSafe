@@ -14,9 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -39,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -331,13 +330,13 @@ fun FrameSafeRoot(
                     NavigationBarItem(
                         selected = state.selectedTab == BottomNavTab.GAMES,
                         onClick = { viewModel.selectTab(BottomNavTab.GAMES) },
-                        icon = { Icon(Icons.Rounded.SportsEsports, contentDescription = null) },
+                        icon = { Icon(painterResource(R.drawable.ic_ui_sports_esports), contentDescription = null) },
                         label = { Text(text = stringResource(R.string.nav_games)) }
                     )
                     NavigationBarItem(
                         selected = state.selectedTab == BottomNavTab.DEVICE_HEALTH,
                         onClick = { viewModel.selectTab(BottomNavTab.DEVICE_HEALTH) },
-                        icon = { Icon(Icons.Rounded.MonitorHeart, contentDescription = null) },
+                        icon = { Icon(painterResource(R.drawable.ic_ui_monitor_heart), contentDescription = null) },
                         label = { Text(text = stringResource(R.string.nav_device_health)) }
                     )
                     NavigationBarItem(

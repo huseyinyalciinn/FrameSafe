@@ -16,19 +16,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CloudDownload
-import androidx.compose.material.icons.rounded.Feedback
-import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.PrivacyTip
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -36,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -46,9 +38,11 @@ import com.huseyindev.framesafe.data.catalog.CatalogSource
 import com.huseyindev.framesafe.data.prefs.AppLanguage
 import com.huseyindev.framesafe.ui.CatalogUpdateUiState
 import com.huseyindev.framesafe.ui.common.formatEpochTimestamp
+import com.huseyindev.framesafe.ui.components.FpsPalChoiceChip
+import com.huseyindev.framesafe.ui.components.FpsPalVectors
 import com.huseyindev.framesafe.ui.theme.FrameSafeColors
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     selectedLanguage: AppLanguage,
@@ -93,7 +87,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Language,
+                            imageVector = FpsPalVectors.Language,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -118,7 +112,7 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         options.forEach { (lang, label) ->
-                            FilterChip(
+                            FpsPalChoiceChip(
                                 selected = selectedLanguage == lang,
                                 onClick = { onSelectLanguage(lang) },
                                 label = {
@@ -152,7 +146,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.CloudDownload,
+                            painter = painterResource(R.drawable.ic_ui_cloud_download),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.secondary
                         )
@@ -254,7 +248,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.VerifiedUser,
+                            painter = painterResource(R.drawable.ic_ui_verified_user),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -275,7 +269,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Security,
+                            painter = painterResource(R.drawable.ic_ui_security),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.size(16.dp)
@@ -312,7 +306,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.PrivacyTip,
+                            painter = painterResource(R.drawable.ic_ui_privacy_tip),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.secondary
                         )
@@ -357,7 +351,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Feedback,
+                            painter = painterResource(R.drawable.ic_ui_feedback),
                             contentDescription = null,
                             tint = FrameSafeColors.Warning
                         )

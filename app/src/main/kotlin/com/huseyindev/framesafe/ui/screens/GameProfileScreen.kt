@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,20 +19,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.DoNotDisturbOn
-import androidx.compose.material.icons.rounded.Feedback
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Shop
-import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -45,9 +38,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -59,8 +49,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -146,7 +139,7 @@ fun GameProfileScreen(
                 actions = {
                     IconButton(onClick = onOpenFeedback, modifier = Modifier.size(48.dp)) {
                         Icon(
-                            imageVector = Icons.Rounded.Feedback,
+                            painter = painterResource(R.drawable.ic_ui_feedback),
                             contentDescription = stringResource(R.string.feedback_sheet_title),
                             tint = FrameSafeColors.Warning
                         )
@@ -323,7 +316,7 @@ fun GameProfileScreen(
                             .height(54.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Shop,
+                            painter = painterResource(R.drawable.ic_ui_shop),
                             contentDescription = null,
                             modifier = Modifier.size(20.dp)
                         )
@@ -358,7 +351,7 @@ private fun DndReturnBanner(onTurnOff: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Icon(
-                imageVector = Icons.Rounded.DoNotDisturbOn,
+                painter = painterResource(R.drawable.ic_ui_do_not_disturb_on),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSecondaryContainer
             )
@@ -446,7 +439,6 @@ private fun CompatibilitySummaryCard(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ComfortModeSelector(
     selectedMode: ComfortMode,
@@ -477,23 +469,54 @@ private fun ComfortModeSelector(
             )
         }
 
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            modes.forEachIndexed { index, mode ->
-                SegmentedButton(
-                    selected = selectedMode == mode,
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            modes.forEach { mode ->
+                val selected = selectedMode == mode
+                Surface(
+                    selected = selected,
                     onClick = { onSelectMode(mode) },
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size),
-                    colors = SegmentedButtonDefaults.colors(
-                        activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    },
+                    contentColor = if (selected) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            FrameSafeColors.OutlineSubtle
+                        }
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
                 ) {
-                    Text(
-                        text = comfortModeLabel(mode),
-                        style = MaterialTheme.typography.labelSmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 6.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = comfortModeLabel(mode),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }
@@ -659,7 +682,7 @@ private fun ProfileTipsCard(tips: List<String>) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Lightbulb,
+                    painter = painterResource(R.drawable.ic_ui_lightbulb),
                     contentDescription = null,
                     tint = FrameSafeColors.Warning,
                     modifier = Modifier.size(18.dp)
@@ -860,7 +883,7 @@ private fun CommunityFeedbackCard(
                         .height(48.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Whatshot,
+                        painter = painterResource(R.drawable.ic_ui_whatshot),
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
@@ -924,7 +947,7 @@ private fun PreFlightCheckCard(
 
             // Live Temp + Thermal
             PreFlightStatusRow(
-                icon = Icons.Rounded.Thermostat,
+                painter = painterResource(R.drawable.ic_ui_thermostat),
                 tint = tempColor,
                 label = stringResource(R.string.hw_battery_temp),
                 value = "$tempText · ${thermalLabel(hardware.thermal.severity)}"
@@ -936,16 +959,25 @@ private fun PreFlightCheckCard(
             } else {
                 stringResource(R.string.hw_battery_discharging, hardware.battery.levelPercent)
             }
-            PreFlightStatusRow(
-                icon = if (preFlight.hasChargingWarning) Icons.Rounded.BatteryAlert else Icons.Rounded.CheckCircle,
-                tint = if (preFlight.hasChargingWarning) FrameSafeColors.Warning else FrameSafeColors.Success,
-                label = stringResource(R.string.hw_battery),
-                value = batteryText
-            )
+            if (preFlight.hasChargingWarning) {
+                PreFlightStatusRow(
+                    painter = painterResource(R.drawable.ic_ui_battery_alert),
+                    tint = FrameSafeColors.Warning,
+                    label = stringResource(R.string.hw_battery),
+                    value = batteryText
+                )
+            } else {
+                PreFlightStatusRow(
+                    icon = Icons.Rounded.CheckCircle,
+                    tint = FrameSafeColors.Success,
+                    label = stringResource(R.string.hw_battery),
+                    value = batteryText
+                )
+            }
 
             // Free RAM
             PreFlightStatusRow(
-                icon = Icons.Rounded.Memory,
+                painter = painterResource(R.drawable.ic_ui_memory),
                 tint = if (preFlight.hasLowMemoryWarning) FrameSafeColors.Warning else FrameSafeColors.Info,
                 label = stringResource(R.string.hw_ram),
                 value = stringResource(
@@ -1043,6 +1075,39 @@ private fun PreFlightStatusRow(
     ) {
         Icon(
             imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(18.dp)
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+@Composable
+private fun PreFlightStatusRow(
+    painter: Painter,
+    tint: Color,
+    label: String,
+    value: String
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Icon(
+            painter = painter,
             contentDescription = null,
             tint = tint,
             modifier = Modifier.size(18.dp)

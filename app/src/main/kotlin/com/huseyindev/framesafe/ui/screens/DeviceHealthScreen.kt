@@ -15,12 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BatteryChargingFull
-import androidx.compose.material.icons.rounded.Brightness6
-import androidx.compose.material.icons.rounded.HealthAndSafety
-import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -33,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -102,7 +98,7 @@ fun DeviceHealthScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Thermostat,
+                            painter = painterResource(R.drawable.ic_ui_thermostat),
                             contentDescription = null,
                             tint = tempColor
                         )
@@ -190,7 +186,7 @@ fun DeviceHealthScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Memory,
+                            painter = painterResource(R.drawable.ic_ui_memory),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -266,7 +262,7 @@ fun DeviceHealthScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.HealthAndSafety,
+                            painter = painterResource(R.drawable.ic_ui_health_and_safety),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.secondary
                         )
@@ -307,7 +303,7 @@ fun DeviceHealthScreen(
                         .height(48.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Brightness6,
+                        painter = painterResource(R.drawable.ic_ui_brightness_6),
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
@@ -322,7 +318,7 @@ fun DeviceHealthScreen(
                         .height(48.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.BatteryChargingFull,
+                        painter = painterResource(R.drawable.ic_ui_battery_charging_full),
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
