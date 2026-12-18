@@ -439,4 +439,52 @@ class MainViewModelTest {
         advanceUntilIdle()
         assertNull(vm.uiState.value.preferences.lastThermalSummary)
     }
+
+    @Test
+    fun endActiveSession_recordsInSessionHistoryAndUiState() = runTest(testDispatcher) {
+        var nowMs = 1_760_000_000_000L
+        var tempC = 33.0f
+        val (vm, _, _) = createHarness(
+            tempProvider = { tempC },
+            nowProvider = { nowMs }
+        )
+        advanceUntilIdle()
+
+        vm.prepareGameLaunchSession("pubg_mobile", ComfortMode.BALANCED)
+        advanceUntilIdle()
+
+        nowMs += 5 * 60_000L
+        tempC = 36.2f
+        vm.endActiveSession()
+        advanceUntilIdle()
+
+        assertEquals(1, vm.uiState.value.sessionHistory.visible.size)
+        assertEquals("pubg_mobile", vm.uiState.value.sessionHistory.visible.first().gameId)
+        assertEquals(1, vm.uiState.value.sessionHistory.stats.size)
+        assertEquals(7, vm.uiState.value.sessionHistory.windowDays)
+    }
+
+    @Test
+    fun reconcileOnResume_promptsSessionEndAfterBackgroundMatch() = runTest(testDispatcher) {
+        var nowMs = 1_760_000_000_000L
+        val (vm, _, _) = createHarness(nowProvider = { nowMs })
+        advanceUntilIdle()
+
+        vm.prepareGameLaunchSession("pubg_mobile", ComfortMode.BALANCED)
+        advanceUntilIdle()
+
+        // App goes to background 3 minutes into match
+        nowMs += 3 * 60_000L
+        vm.onAppBackgrounded()
+
+        // User returns 60 seconds later (4 minutes total elapsed)
+        nowMs += 60_000L
+        vm.reconcileOnResume()
+        advanceUntilIdle()
+
+        assertEquals(true, vm.uiState.value.showSessionEndPrompt)
+
+        vm.dismissSessionEndPrompt()
+        assertEquals(false, vm.uiState.value.showSessionEndPrompt)
+    }
 }
