@@ -16,8 +16,8 @@ const outDir = join(root, "site");
 export const SITE_URL = "https://huseyinyalciinn.github.io/FrameSafe/";
 const BRAND = "FpsPal";
 const PACKAGE_ID = "com.huseyindev.framesafe";
-const VERSION = "0.2.2";
-const LAST_MOD = "2026-12-16";
+const VERSION = "0.3.0";
+const LAST_MOD = "2026-12-19";
 const PLAY_LIVE = false; // flip to true once the production listing is public
 const PLAY_URL = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}&utm_source=web&utm_medium=landing&utm_campaign=seo`;
 const GITHUB_URL = "https://github.com/huseyinyalciinn/FrameSafe";
@@ -406,11 +406,135 @@ function notFound() {
 `;
 }
 
-function sitemap() {
+const GUIDE_SOC_IDS = ["sd_8_elite", "sd_8_gen_3", "sd_8_gen_2", "sd_7_plus_gen_3", "dimensity_9300", "exynos_2400"];
+const GUIDE_GAME_IDS = ["pubg_mobile", "cod_mobile", "mobile_legends", "genshin_impact", "free_fire"];
+
+function loadCatalog() {
+  return JSON.parse(readFileSync(join(root, "app", "src", "main", "assets", "profiles_v1.json"), "utf8"));
+}
+
+export function getGuideEntries() {
+  const cat = loadCatalog();
+  const socMap = new Map(cat.socCatalog.map((s) => [s.id, s]));
+  const gameMap = new Map(cat.games.map((g) => [g.id, g]));
+  const entries = [];
+  for (const socId of GUIDE_SOC_IDS) {
+    const soc = socMap.get(socId);
+    if (!soc) continue;
+    for (const gameId of GUIDE_GAME_IDS) {
+      const game = gameMap.get(gameId);
+      if (!game) continue;
+      const tierProfiles = game.profilesByTier?.[soc.tier];
+      if (!tierProfiles) continue;
+      const slug = `${socId.replace(/_/g, "-")}-${gameId.replace(/_/g, "-")}`;
+      entries.push({ soc, game, tierProfiles, slug, path: `guides/${slug}/` });
+    }
+  }
+  return entries;
+}
+
+function guideIndexPage(entries) {
+  const title = `Game Settings Guides by Chipset · ${BRAND}`;
+  const desc = `Browse 30 verified Android in-game settings guides by chipset and game for smoother, cooler matches. No root, no file edits, no ads.`;
+  const items = entries
+    .map((e) => `      <li><a href="${SITE_URL}${e.path}">${esc(e.soc.displayName)} — ${esc(e.game.title)}</a> <span class="small">(${esc(e.soc.tier)})</span></li>`)
+    .join("\n");
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(desc)}">
+  <link rel="canonical" href="${abs("guides/")}">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../"><span class="logo" aria-hidden="true">◈</span> ${BRAND}</a>
+    <nav class="langs" aria-label="Navigation"><ul><li><a href="../">Home</a></li><li><a href="../privacy/">Privacy Policy</a></li></ul></nav>
+  </header>
+  <main class="doc">
+    <h1>Android Game Settings Guides by Chipset</h1>
+    <p class="lead">${esc(desc)}</p>
+    <ul>
+${items}
+    </ul>
+  </main>
+  <footer>
+    <p><a href="../">${BRAND}</a> · <a href="../privacy/">Privacy Policy</a> · <a href="${GITHUB_URL}">GitHub</a></p>
+  </footer>
+</body>
+</html>
+`;
+}
+
+function guideDetailPage(entry) {
+  const { soc, game, tierProfiles, path } = entry;
+  const rawTitle = `${game.title} Settings for ${soc.displayName} · ${BRAND}`;
+  const title = [...rawTitle].length <= 60 ? rawTitle : `${game.title} on ${soc.displayName} · ${BRAND}`.slice(0, 60);
+  const desc = `Safe in-game graphics and FPS settings for ${game.title} on ${soc.displayName} (${soc.tier}). Cool, Balanced and Max Stable presets. No root, no ads.`;
+  const modes = [
+    ["cool_battery", "Cool & Battery"],
+    ["balanced", "Balanced Smooth"],
+    ["max_stable", "Max Stable FPS"],
+  ];
+  const sections = modes
+    .filter(([k]) => tierProfiles[k])
+    .map(([k, label]) => {
+      const p = tierProfiles[k];
+      const rows = (p.settings || [])
+        .map((s) => `      <li><strong>${esc(s.label?.en || s.key)}:</strong> ${esc(s.value?.en || "")}</li>`)
+        .join("\n");
+      return `    <section>
+      <h2>${esc(label)} (Target ${esc(String(p.targetFps || 60))} FPS)</h2>
+      <p>${esc(p.summary?.en || "")}</p>
+      <ul class="checks">
+${rows}
+      </ul>
+    </section>`;
+    })
+    .join("\n");
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(desc)}">
+  <link rel="canonical" href="${abs(path)}">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../../"><span class="logo" aria-hidden="true">◈</span> ${BRAND}</a>
+    <nav class="langs" aria-label="Navigation"><ul><li><a href="../">All Guides</a></li><li><a href="../../privacy/">Privacy Policy</a></li></ul></nav>
+  </header>
+  <main class="doc">
+    <h1>${esc(game.title)} Settings for ${esc(soc.displayName)}</h1>
+    <p class="lead">Hardware class: <code>${esc(soc.tier)}</code>. Apply these options directly inside ${esc(game.title)}'s own settings menu. ${BRAND} never edits game files or OBB data.</p>
+${sections}
+    <p class="ctas"><a class="btn primary" href="../">Browse all 30 chipset guides</a> <a class="btn" href="${GITHUB_URL}">View on GitHub</a></p>
+  </main>
+  <footer>
+    <p><a href="../../">${BRAND}</a> · <a href="../">Guides</a> · <a href="../../privacy/">Privacy Policy</a></p>
+  </footer>
+</body>
+</html>
+`;
+}
+
+function sitemap(entries) {
   const alternates = LOCALES.map((l) => `    <xhtml:link rel="alternate" hreflang="${l.hreflang}" href="${abs(l.path)}"/>`)
     .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${abs("")}"/>`).join("\n");
   const urls = LOCALES.map((l) => `  <url>\n    <loc>${abs(l.path)}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n${alternates}\n  </url>`);
   urls.push(`  <url>\n    <loc>${abs("privacy/")}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n  </url>`);
+  urls.push(`  <url>\n    <loc>${abs("guides/")}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n  </url>`);
+  for (const e of entries) {
+    urls.push(`  <url>\n    <loc>${abs(e.path)}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n  </url>`);
+  }
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls.join("\n")}
@@ -457,11 +581,14 @@ const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><re
 `;
 
 export function buildFiles() {
+  const entries = getGuideEntries();
   const files = {};
   for (const l of LOCALES) files[join(l.path, "index.html")] = landing(l);
   files["privacy/index.html"] = privacyPage();
+  files["guides/index.html"] = guideIndexPage(entries);
+  for (const e of entries) files[join(e.path, "index.html")] = guideDetailPage(e);
   files["404.html"] = notFound();
-  files["sitemap.xml"] = sitemap();
+  files["sitemap.xml"] = sitemap(entries);
   files["robots.txt"] = `User-agent: *\nAllow: /\n\nSitemap: ${abs("sitemap.xml")}\n`;
   files["styles.css"] = CSS;
   files["favicon.svg"] = FAVICON;

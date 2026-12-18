@@ -121,17 +121,20 @@ class FpsPalQuickLaunchWidgetProvider : AppWidgetProvider() {
             pendingToken: PendingBroadcastToken?,
             dispatcher: CoroutineDispatcher = Dispatchers.IO,
             block: suspend () -> Unit
-        ): Job = CoroutineScope(SupervisorJob() + dispatcher).launch {
-            try {
+        ): Job {
+            val scope = if (dispatcher === Dispatchers.IO) widgetScope else CoroutineScope(SupervisorJob() + dispatcher)
+            return scope.launch {
                 try {
-                    block()
-                } catch (ce: CancellationException) {
-                    throw ce
-                } catch (_: Throwable) {
-                    // Prevent transient AppWidget/PackageManager binder failures from crashing receiver
+                    try {
+                        block()
+                    } catch (ce: CancellationException) {
+                        throw ce
+                    } catch (_: Throwable) {
+                        // Prevent transient AppWidget/PackageManager binder failures from crashing receiver
+                    }
+                } finally {
+                    pendingToken?.finish()
                 }
-            } finally {
-                pendingToken?.finish()
             }
         }
 

@@ -9,7 +9,7 @@
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, dirname, posix } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SITE_URL, LOCALES } from "./build_site.mjs";
+import { SITE_URL, LOCALES, getGuideEntries } from "./build_site.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "site");
@@ -35,8 +35,11 @@ const hasWord = (text, w) => {
 
 const expectedAlt = new Map(LOCALES.map((l) => [l.hreflang, SITE_URL + l.path]));
 expectedAlt.set("x-default", SITE_URL);
+const guides = getGuideEntries();
 const pages = [...LOCALES.map((l) => ({ file: l.path + "index.html", url: SITE_URL + l.path, lang: l.hreflang, landing: true })),
-  { file: "privacy/index.html", url: SITE_URL + "privacy/", lang: "en", landing: false }];
+  { file: "privacy/index.html", url: SITE_URL + "privacy/", lang: "en", landing: false },
+  { file: "guides/index.html", url: SITE_URL + "guides/", lang: "en", landing: false },
+  ...guides.map((g) => ({ file: g.path + "index.html", url: SITE_URL + g.path, lang: "en", landing: false }))];
 
 console.log(`Site lint — ${pages.length} pages under ${SITE_URL}`);
 for (const pg of pages) {
