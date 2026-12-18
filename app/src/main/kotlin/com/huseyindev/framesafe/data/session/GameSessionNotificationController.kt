@@ -31,11 +31,13 @@ object GameSessionNotificationController {
     const val CHANNEL_ID = "fpspal_active_cockpit_v2"
     private const val LEGACY_CHANNEL_ID = "fpspal_active_session"
     const val NOTIFICATION_ID = 4101
+    const val REPORT_NOTIFICATION_ID = NOTIFICATION_ID + 1
 
     const val EXTRA_OPEN_GAME_ID = "com.huseyindev.framesafe.EXTRA_OPEN_GAME_ID"
     const val EXTRA_OPEN_MODE = "com.huseyindev.framesafe.EXTRA_OPEN_MODE"
     const val EXTRA_DIRECT_LAUNCH_GAME_ID = "com.huseyindev.framesafe.EXTRA_DIRECT_LAUNCH_GAME_ID"
     const val EXTRA_OPEN_QUICK_PICKER = "com.huseyindev.framesafe.EXTRA_OPEN_QUICK_PICKER"
+    const val EXTRA_OPEN_SESSION_REPORT = "com.huseyindev.framesafe.EXTRA_OPEN_SESSION_REPORT"
 
     fun canPostNotifications(context: Context): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -186,6 +188,62 @@ object GameSessionNotificationController {
         NotificationManagerCompat.from(context.applicationContext).cancel(NOTIFICATION_ID)
     }
 
+    fun showSessionReport(context: Context, summary: SessionThermalSummary): Boolean {
+        val appContext = context.applicationContext
+        if (!canPostNotifications(appContext)) return false
+
+        val syncStore = CockpitSyncStore(appContext)
+        val localized = appContext.withAppLanguage(syncStore.readLanguage())
+        ensureChannel(localized)
+
+        val title = localized.getString(R.string.session_report_notif_title, summary.gameTitle)
+        val body = if (summary.startTempCelsius != null && summary.endTempCelsius != null) {
+            localized.getString(
+                R.string.session_report_notif_text_temp,
+                summary.durationMinutes,
+                localized.getString(R.string.hw_temp_format, summary.startTempCelsius),
+                localized.getString(R.string.hw_temp_format, summary.endTempCelsius)
+            )
+        } else {
+            localized.getString(R.string.session_report_notif_text_plain, summary.durationMinutes)
+        }
+
+        val openReportIntent = Intent(appContext, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(EXTRA_OPEN_SESSION_REPORT, true)
+        }
+        val contentPendingIntent = PendingIntent.getActivity(
+            appContext,
+            REQUEST_OPEN_REPORT,
+            openReportIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val builder = NotificationCompat.Builder(localized, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_fpspal)
+            .setColor(0xFF3FB950.toInt())
+            .setContentTitle(title)
+            .setContentText(body)
+            .setContentIntent(contentPendingIntent)
+            .setAutoCancel(true)
+            .setSilent(true)
+            .setTimeoutAfter(30L * 60L * 1000L)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+
+        return try {
+            NotificationManagerCompat.from(appContext).notify(REPORT_NOTIFICATION_ID, builder.build())
+            true
+        } catch (_: SecurityException) {
+            false
+        }
+    }
+
+    fun cancelSessionReport(context: Context) {
+        NotificationManagerCompat.from(context.applicationContext).cancel(REPORT_NOTIFICATION_ID)
+    }
+
     fun shortModeLabel(localizedContext: Context, mode: ComfortMode): String = when (mode) {
         ComfortMode.COOL_BATTERY -> localizedContext.getString(R.string.mode_short_cool)
         ComfortMode.BALANCED -> localizedContext.getString(R.string.mode_short_balanced)
@@ -196,4 +254,5 @@ object GameSessionNotificationController {
     private const val REQUEST_SWITCH_BASE = 5110
     private const val REQUEST_END_SESSION = 5120
     private const val REQUEST_DISMISS = 5121
+    private const val REQUEST_OPEN_REPORT = 5122
 }

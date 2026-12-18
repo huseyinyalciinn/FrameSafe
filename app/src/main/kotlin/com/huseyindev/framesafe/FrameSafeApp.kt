@@ -10,6 +10,8 @@ import com.huseyindev.framesafe.data.hardware.AndroidHardwareScanner
 import com.huseyindev.framesafe.data.hardware.HardwareScanner
 import com.huseyindev.framesafe.data.hardware.InstalledGamesChecker
 import com.huseyindev.framesafe.data.prefs.UserPreferencesRepository
+import com.huseyindev.framesafe.data.session.SessionHistoryStore
+import com.huseyindev.framesafe.data.session.SharedPrefsSessionHistoryStore
 import com.huseyindev.framesafe.data.system.DndController
 import com.huseyindev.framesafe.data.voting.CommunityVoteRepository
 import com.huseyindev.framesafe.data.voting.HttpUrlConnectionVoteApiClient
@@ -46,6 +48,9 @@ class AppContainer(app: Application) {
             apiClient = HttpUrlConnectionFeedbackApiClient(),
             localStore = userPreferences
         )
+    }
+    val sessionHistoryStore: SessionHistoryStore by lazy {
+        SharedPrefsSessionHistoryStore(app)
     }
 }
 

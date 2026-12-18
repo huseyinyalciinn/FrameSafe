@@ -191,9 +191,34 @@
 
     <!-- Oturum Sonu Termal Özet (EXP-05) & Bayesçi Harman -->
     <string name="community_vote_bayesian_estimate">Tahmini stabilite: ~%%%1$d (işlemci raporu &lt; 5 iken %2$s temeliyle harmanlandı)</string>
-    <string name="session_summary_title">Oturum Özeti: %1$s</string>
+    <string name="session_summary_title">Maç Karnesi: %1$s</string>
     <string name="session_summary_meta_temp">%1$d dk · %2$s · %3$s → %4$s (%5$s)</string>
     <string name="session_summary_meta_plain">%1$d dk · %2$s</string>
     <string name="session_summary_vote_prompt">Bu oyun nasıldı? İşlemcin için tek dokunuşla oyla.</string>
     <string name="session_summary_vote_saved">Kaydedildi! Oyun bu işlemcideki oyunculara yol gösterir.</string>
+    <!-- v0.4.0 Maç Sonu Termal Karnesi & Seans Geçmişi -->
+    <string name="session_verdict_cool">Serin kaldı</string>
+    <string name="session_verdict_warm">Ilık</string>
+    <string name="session_verdict_hot">Isındı</string>
+    <string name="session_verdict_unknown">Sıcaklık okunamadı</string>
+    <string name="session_report_temp_source">Pil sıcaklığıyla ölçüldü · Veriler cihazında kalır</string>
+    <string name="session_report_share">Kartı Paylaş</string>
+    <string name="session_report_share_error">Kart paylaşılamadı</string>
+    <string name="session_end_prompt_title">Maç bitti mi?</string>
+    <string name="session_end_prompt_body">%1$d dk oldu. Bitir, maç karneni gör.</string>
+    <string name="session_end_prompt_confirm">Bitir &amp; Karneyi Gör</string>
+    <string name="session_end_prompt_continue">Hâlâ oynuyorum</string>
+    <string name="session_report_notif_title">Maç karnen hazır: %1$s</string>
+    <string name="session_report_notif_text_temp">%1$d dk · %2$s → %3$s</string>
+    <string name="session_report_notif_text_plain">%1$d dk</string>
+    <string name="share_card_header">Maç Sonu Termal Karnesi</string>
+    <string name="share_card_footer">Oyun konforunu FpsPal ile takip et</string>
+    <string name="share_card_text">%1$s maç karnem: %2$s. FpsPal ile ölçtüm: %3$s</string>
+    <string name="share_chooser_title">Maç karneni paylaş</string>
+    <string name="history_title">Son Maçların</string>
+    <string name="history_row">%1$s · %2$d dk · %3$s</string>
+    <string name="history_game_stats">%1$s · %2$d maç · ort. %3$s</string>
+    <string name="history_window_note">Son %1$d günün kayıtları · Tümü yalnızca cihazında</string>
+    <string name="history_pro_teaser">30/90 günlük ısınma grafiği yakında FpsPal Pro ile</string>
+    <string name="history_clear">Geçmişi temizle</string>
 </resources>

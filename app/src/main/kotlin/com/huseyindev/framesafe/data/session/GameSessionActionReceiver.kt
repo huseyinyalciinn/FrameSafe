@@ -41,12 +41,18 @@ class GameSessionActionReceiver : BroadcastReceiver() {
                 val endedSession = syncStore.readActiveSession()
                 if (endedSession != null) {
                     val endTemp = BatteryTempQuickReader.read(appContext).temperatureCelsius
-                    val summary = CockpitLogic.buildThermalSummary(
+                    val summary = SessionReportLogic.buildReport(
                         session = endedSession,
-                        endedAtEpochMs = System.currentTimeMillis(),
+                        nowMs = System.currentTimeMillis(),
                         endTempCelsius = endTemp
                     )
                     syncStore.writeLastThermalSummary(summary)
+                    if (summary != null) {
+                        SharedPrefsSessionHistoryStore(appContext).upsert(summary)
+                        if (intent.action == ACTION_END_SESSION) {
+                            GameSessionNotificationController.showSessionReport(appContext, summary)
+                        }
+                    }
                 }
                 syncStore.writeActiveSession(null)
                 if (intent.action == ACTION_END_SESSION) {

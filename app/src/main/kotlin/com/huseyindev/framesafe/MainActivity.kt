@@ -95,6 +95,12 @@ class MainActivity : ComponentActivity() {
             )
         }
 
+        if (intent.getBooleanExtra(GameSessionNotificationController.EXTRA_OPEN_SESSION_REPORT, false)) {
+            return ExternalLaunchCommand.OpenSessionReport(
+                id = commandIdCounter.getAndIncrement()
+            )
+        }
+
         return null
     }
 }

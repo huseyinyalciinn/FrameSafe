@@ -59,6 +59,9 @@ import com.huseyindev.framesafe.ui.screens.DeviceHealthScreen
 import com.huseyindev.framesafe.ui.screens.GameProfileScreen
 import com.huseyindev.framesafe.ui.screens.GamesScreen
 import com.huseyindev.framesafe.ui.screens.SettingsScreen
+import com.huseyindev.framesafe.ui.share.SessionShareLauncher
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 
 @Composable
 fun FrameSafeRoot(
@@ -111,9 +114,16 @@ fun FrameSafeRoot(
     // Refresh live thermal/battery/RAM, DND, widget status & status-bar mode changes on resume
     DisposableEffect(lifecycleOwner, viewModel) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                hasHomeWidgetInstalled = SystemShortcuts.hasInstalledQuickLaunchWidget(baseContext)
-                viewModel.reconcileOnResume()
+            when (event) {
+                Lifecycle.Event.ON_STOP -> {
+                    viewModel.onAppBackgrounded()
+                }
+                Lifecycle.Event.ON_RESUME -> {
+                    hasHomeWidgetInstalled = SystemShortcuts.hasInstalledQuickLaunchWidget(baseContext)
+                    GameSessionNotificationController.cancelSessionReport(baseContext)
+                    viewModel.reconcileOnResume()
+                }
+                else -> Unit
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -198,6 +208,11 @@ fun FrameSafeRoot(
                 }
 
                 is ExternalLaunchCommand.OpenQuickPicker -> {
+                    onConsumeExternalCommand(cmd.id)
+                    viewModel.selectTab(BottomNavTab.GAMES)
+                }
+
+                is ExternalLaunchCommand.OpenSessionReport -> {
                     onConsumeExternalCommand(cmd.id)
                     viewModel.selectTab(BottomNavTab.GAMES)
                 }
@@ -376,6 +391,7 @@ fun FrameSafeRoot(
                     }
 
                     state.selectedTab == BottomNavTab.GAMES -> {
+                        val shareScope = rememberCoroutineScope()
                         GamesScreen(
                             hardware = hardware,
                             catalog = catalog,
@@ -386,6 +402,7 @@ fun FrameSafeRoot(
                             savedModeByGameId = state.preferences.savedModeByGameId,
                             recentGameIds = state.preferences.recentGameIds,
                             activeSession = state.preferences.activeSession,
+                            showSessionEndPrompt = state.showSessionEndPrompt,
                             lastThermalSummary = state.preferences.lastThermalSummary,
                             showWidgetPinCard = !hasHomeWidgetInstalled &&
                                 !state.preferences.widgetPromoDismissed,
@@ -419,8 +436,23 @@ fun FrameSafeRoot(
                                 viewModel.endActiveSession()
                                 GameSessionNotificationController.cancel(baseContext)
                             },
+                            onDismissSessionEndPrompt = {
+                                viewModel.dismissSessionEndPrompt()
+                            },
                             onVoteSessionSummary = { choice ->
                                 viewModel.voteCompletedSession(choice)
+                            },
+                            onShareSessionSummary = { summary ->
+                                val socLabel = readableSocName(hardware, state.classification, unknownHwLabel)
+                                val deviceLabel = "$socLabel · ${hardware.identity.displayTitle}"
+                                shareScope.launch {
+                                    SessionShareLauncher.share(
+                                        context = baseContext,
+                                        localizedContext = localizedContext,
+                                        summary = summary,
+                                        deviceLabel = deviceLabel
+                                    )
+                                }
                             },
                             onDismissSessionSummary = {
                                 viewModel.dismissLastThermalSummary()
@@ -449,6 +481,8 @@ fun FrameSafeRoot(
                         DeviceHealthScreen(
                             hardware = hardware,
                             classification = state.classification,
+                            sessionHistory = state.sessionHistory,
+                            onClearSessionHistory = { viewModel.clearSessionHistory() },
                             onRefresh = { viewModel.refreshHardwareAndStatus() },
                             onOpenDisplaySettings = {
                                 SystemShortcuts.openDisplaySettings(baseContext)

@@ -102,6 +102,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/fpspal_quick_launch_widget_info" />
         </receiver>
+
+        <!-- FileProvider for user-initiated OLED match report PNG sharing -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_file_paths" />
+        </provider>
     </application>
 
 </manifest>

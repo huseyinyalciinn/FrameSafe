@@ -196,4 +196,29 @@
     <string name="session_summary_meta_plain">%1$d mnt · %2$s</string>
     <string name="session_summary_vote_prompt">Bagaimana rasanya? Nilai 1 ketukan untuk chip ini.</string>
     <string name="session_summary_vote_saved">Tersimpan! Suaramu membantu pengguna chip ini.</string>
+    <!-- v0.4.0 Laporan Suhu Pertandingan & Riwayat Sesi -->
+    <string name="session_verdict_cool">Tetap adem</string>
+    <string name="session_verdict_warm">Hangat</string>
+    <string name="session_verdict_hot">Memanas</string>
+    <string name="session_verdict_unknown">Suhu tidak tersedia</string>
+    <string name="session_report_temp_source">Diukur lewat suhu baterai · Tetap di perangkatmu</string>
+    <string name="session_report_share">Bagikan kartu</string>
+    <string name="session_report_share_error">Gagal membagikan kartu</string>
+    <string name="session_end_prompt_title">Pertandingan selesai?</string>
+    <string name="session_end_prompt_body">Sudah %1$d mnt. Akhiri untuk melihat laporanmu.</string>
+    <string name="session_end_prompt_confirm">Akhiri &amp; lihat laporan</string>
+    <string name="session_end_prompt_continue">Masih main</string>
+    <string name="session_report_notif_title">Laporan pertandingan siap: %1$s</string>
+    <string name="session_report_notif_text_temp">%1$d mnt · %2$s → %3$s</string>
+    <string name="session_report_notif_text_plain">%1$d mnt</string>
+    <string name="share_card_header">Laporan Suhu Pasca-Pertandingan</string>
+    <string name="share_card_footer">Pantau kenyamanan mainmu dengan FpsPal</string>
+    <string name="share_card_text">Laporan main %1$s: %2$s. Diukur dengan FpsPal: %3$s</string>
+    <string name="share_chooser_title">Bagikan laporan pertandingan</string>
+    <string name="history_title">Pertandingan Terakhir</string>
+    <string name="history_row">%1$s · %2$d mnt · %3$s</string>
+    <string name="history_game_stats">%1$s · %2$d sesi · rata-rata %3$s</string>
+    <string name="history_window_note">%1$d hari terakhir · Hanya tersimpan di perangkatmu</string>
+    <string name="history_pro_teaser">Grafik tren suhu 30/90 hari segera hadir di FpsPal Pro</string>
+    <string name="history_clear">Hapus riwayat</string>
 </resources>

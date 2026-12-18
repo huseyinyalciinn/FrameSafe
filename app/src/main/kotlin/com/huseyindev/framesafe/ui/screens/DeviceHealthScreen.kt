@@ -36,6 +36,14 @@ import androidx.compose.ui.unit.dp
 import com.huseyindev.framesafe.R
 import com.huseyindev.framesafe.data.hardware.HardwareScanResult
 import com.huseyindev.framesafe.domain.resolver.DeviceClassification
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.TextButton
+import com.huseyindev.framesafe.data.session.SessionReportLogic
+import com.huseyindev.framesafe.data.session.ThermalVerdict
+import com.huseyindev.framesafe.ui.SessionHistoryUiState
+import com.huseyindev.framesafe.ui.common.formatTempDeltaCelsius
 import com.huseyindev.framesafe.ui.common.readableSocName
 import com.huseyindev.framesafe.ui.common.thermalLabel
 import com.huseyindev.framesafe.ui.common.thermalStatusColor
@@ -47,6 +55,8 @@ import java.util.Locale
 fun DeviceHealthScreen(
     hardware: HardwareScanResult,
     classification: DeviceClassification?,
+    sessionHistory: SessionHistoryUiState = SessionHistoryUiState(),
+    onClearSessionHistory: () -> Unit = {},
     onRefresh: () -> Unit,
     onOpenDisplaySettings: () -> Unit,
     onOpenBatterySettings: () -> Unit,
@@ -326,6 +336,105 @@ fun DeviceHealthScreen(
                     Text(text = stringResource(R.string.shortcut_battery_settings))
                 }
                 Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
+
+        if (sessionHistory.visible.isNotEmpty()) {
+            item(key = "session_history_card") {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.history_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            TextButton(onClick = onClearSessionHistory) {
+                                Text(
+                                    text = stringResource(R.string.history_clear),
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            }
+                        }
+
+                        sessionHistory.visible.take(5).forEach { entry ->
+                            val verdict = SessionReportLogic.verdict(entry)
+                            val dotColor = when (verdict) {
+                                ThermalVerdict.COOL -> FrameSafeColors.Success
+                                ThermalVerdict.WARM -> FrameSafeColors.Warning
+                                ThermalVerdict.HOT -> FrameSafeColors.Danger
+                                ThermalVerdict.UNKNOWN -> MaterialTheme.colorScheme.primary
+                            }
+                            val tempPart = if (entry.deltaTempCelsius != null) {
+                                formatTempDeltaCelsius(entry.deltaTempCelsius)
+                            } else {
+                                stringResource(R.string.hw_unknown)
+                            }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(10.dp)
+                                        .background(dotColor, CircleShape)
+                                )
+                                Text(
+                                    text = stringResource(
+                                        R.string.history_row,
+                                        entry.gameTitle,
+                                        entry.durationMinutes,
+                                        tempPart
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+
+                        sessionHistory.stats.take(3).forEach { stat ->
+                            val avgStr = stat.avgDeltaCelsius?.let { formatTempDeltaCelsius(it) }
+                                ?: stringResource(R.string.hw_unknown)
+                            Text(
+                                text = stringResource(
+                                    R.string.history_game_stats,
+                                    stat.gameTitle,
+                                    stat.sessions,
+                                    avgStr
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        Text(
+                            text = stringResource(R.string.history_window_note, sessionHistory.windowDays),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        if (!sessionHistory.isPro) {
+                            Text(
+                                text = stringResource(R.string.history_pro_teaser),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
             }
         }
     }

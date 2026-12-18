@@ -196,4 +196,29 @@
     <string name="session_summary_meta_plain">%1$dm · %2$s</string>
     <string name="session_summary_vote_prompt">Como rodou nesta partida? Avalie com 1 toque.</string>
     <string name="session_summary_vote_saved">Salvo! Seu voto ajuda outros jogadores deste chip.</string>
+    <!-- v0.4.0 Relatório Térmico da Partida e Histórico -->
+    <string name="session_verdict_cool">Ficou frio</string>
+    <string name="session_verdict_warm">Morno</string>
+    <string name="session_verdict_hot">Esquentou</string>
+    <string name="session_verdict_unknown">Temperatura indisponível</string>
+    <string name="session_report_temp_source">Medido pela temperatura da bateria · Fica no seu aparelho</string>
+    <string name="session_report_share">Compartilhar card</string>
+    <string name="session_report_share_error">Não foi possível compartilhar o card</string>
+    <string name="session_end_prompt_title">Partida encerrada?</string>
+    <string name="session_end_prompt_body">Já faz %1$d min. Encerre para ver seu relatório.</string>
+    <string name="session_end_prompt_confirm">Encerrar &amp; ver relatório</string>
+    <string name="session_end_prompt_continue">Ainda jogando</string>
+    <string name="session_report_notif_title">Seu relatório está pronto: %1$s</string>
+    <string name="session_report_notif_text_temp">%1$d min · %2$s → %3$s</string>
+    <string name="session_report_notif_text_plain">%1$d min</string>
+    <string name="share_card_header">Relatório Térmico Pós-Partida</string>
+    <string name="share_card_footer">Acompanhe seu conforto no jogo com o FpsPal</string>
+    <string name="share_card_text">Meu relatório de %1$s: %2$s. Medido com o FpsPal: %3$s</string>
+    <string name="share_chooser_title">Compartilhar relatório da partida</string>
+    <string name="history_title">Partidas Recentes</string>
+    <string name="history_row">%1$s · %2$d min · %3$s</string>
+    <string name="history_game_stats">%1$s · %2$d partidas · méd. %3$s</string>
+    <string name="history_window_note">Últimos %1$d dias · Salvo apenas no seu aparelho</string>
+    <string name="history_pro_teaser">Gráfico térmico de 30/90 dias em breve no FpsPal Pro</string>
+    <string name="history_clear">Limpar histórico</string>
 </resources>

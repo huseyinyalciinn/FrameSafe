@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -62,7 +63,9 @@ import com.huseyindev.framesafe.data.model.GameCatalogEntry
 import com.huseyindev.framesafe.data.model.ProfileCatalog
 import com.huseyindev.framesafe.data.session.ActiveGameSession
 import com.huseyindev.framesafe.data.session.CockpitLogic
+import com.huseyindev.framesafe.data.session.SessionReportLogic
 import com.huseyindev.framesafe.data.session.SessionThermalSummary
+import com.huseyindev.framesafe.data.session.ThermalVerdict
 import com.huseyindev.framesafe.data.voting.VoteChoice
 import com.huseyindev.framesafe.domain.resolver.DeviceClassification
 import com.huseyindev.framesafe.domain.resolver.ProfileResolver
@@ -85,6 +88,7 @@ fun GamesScreen(
     savedModeByGameId: Map<String, ComfortMode>,
     recentGameIds: List<String>,
     activeSession: ActiveGameSession?,
+    showSessionEndPrompt: Boolean,
     lastThermalSummary: SessionThermalSummary?,
     showWidgetPinCard: Boolean,
     onGameClick: (String) -> Unit,
@@ -92,7 +96,9 @@ fun GamesScreen(
     onCycleGameMode: (String) -> Unit,
     onSwitchActiveSessionMode: (ComfortMode) -> Unit,
     onEndActiveSession: () -> Unit,
+    onDismissSessionEndPrompt: () -> Unit,
     onVoteSessionSummary: (VoteChoice) -> Unit,
+    onShareSessionSummary: (SessionThermalSummary) -> Unit,
     onDismissSessionSummary: () -> Unit,
     onRequestPinWidget: () -> Unit,
     onDismissWidgetPinCard: () -> Unit,
@@ -174,9 +180,11 @@ fun GamesScreen(
             item(key = "active_cockpit_banner") {
                 ActiveSessionCockpitCard(
                     session = activeSession,
+                    showEndPrompt = showSessionEndPrompt,
                     onSwitchMode = onSwitchActiveSessionMode,
                     onOpenRecipe = { onGameClick(activeSession.gameId) },
-                    onEndSession = onEndActiveSession
+                    onEndSession = onEndActiveSession,
+                    onDismissEndPrompt = onDismissSessionEndPrompt
                 )
             }
         } else if (lastThermalSummary != null) {
@@ -184,6 +192,7 @@ fun GamesScreen(
                 SessionThermalSummaryCard(
                     summary = lastThermalSummary,
                     onVote = onVoteSessionSummary,
+                    onShare = { onShareSessionSummary(lastThermalSummary) },
                     onDismiss = onDismissSessionSummary
                 )
             }
@@ -337,9 +346,11 @@ fun GamesScreen(
 @Composable
 private fun ActiveSessionCockpitCard(
     session: ActiveGameSession,
+    showEndPrompt: Boolean,
     onSwitchMode: (ComfortMode) -> Unit,
     onOpenRecipe: () -> Unit,
-    onEndSession: () -> Unit
+    onEndSession: () -> Unit,
+    onDismissEndPrompt: () -> Unit
 ) {
     Card(
         colors = CardDefaults.cardColors(
@@ -407,6 +418,51 @@ private fun ActiveSessionCockpitCard(
                     )
                 }
             }
+
+            if (showEndPrompt) {
+                val elapsedMinutes = (((System.currentTimeMillis() - session.startedAtEpochMs).coerceAtLeast(60_000L)) / 60_000L).toInt().coerceAtLeast(1)
+                Surface(
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.session_end_prompt_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.session_end_prompt_body, elapsedMinutes),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Button(
+                                onClick = onEndSession,
+                                modifier = Modifier.heightIn(min = 48.dp)
+                            ) {
+                                Text(text = stringResource(R.string.session_end_prompt_confirm))
+                            }
+                            TextButton(
+                                onClick = onDismissEndPrompt,
+                                modifier = Modifier.heightIn(min = 48.dp)
+                            ) {
+                                Text(text = stringResource(R.string.session_end_prompt_continue))
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -415,11 +471,22 @@ private fun ActiveSessionCockpitCard(
 private fun SessionThermalSummaryCard(
     summary: SessionThermalSummary,
     onVote: (VoteChoice) -> Unit,
+    onShare: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val isHotDelta = (summary.deltaTempCelsius != null && summary.deltaTempCelsius >= 4.0f) ||
-        (summary.endTempCelsius != null && summary.endTempCelsius >= 40.0f)
-    val accent = if (isHotDelta) FrameSafeColors.Warning else FrameSafeColors.Success
+    val verdict = SessionReportLogic.verdict(summary)
+    val accent = when (verdict) {
+        ThermalVerdict.COOL -> FrameSafeColors.Success
+        ThermalVerdict.WARM -> FrameSafeColors.Warning
+        ThermalVerdict.HOT -> FrameSafeColors.Danger
+        ThermalVerdict.UNKNOWN -> MaterialTheme.colorScheme.primary
+    }
+    val verdictLabel = when (verdict) {
+        ThermalVerdict.COOL -> stringResource(R.string.session_verdict_cool)
+        ThermalVerdict.WARM -> stringResource(R.string.session_verdict_warm)
+        ThermalVerdict.HOT -> stringResource(R.string.session_verdict_hot)
+        ThermalVerdict.UNKNOWN -> stringResource(R.string.session_verdict_unknown)
+    }
 
     Card(
         colors = CardDefaults.cardColors(
@@ -470,6 +537,19 @@ private fun SessionThermalSummaryCard(
                 }
             }
 
+            Surface(
+                color = accent.copy(alpha = 0.16f),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Text(
+                    text = verdictLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = accent,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                )
+            }
+
             val metaLine = if (
                 summary.startTempCelsius != null &&
                 summary.endTempCelsius != null &&
@@ -499,6 +579,12 @@ private fun SessionThermalSummaryCard(
             )
 
             Text(
+                text = stringResource(R.string.session_report_temp_source),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Text(
                 text = if (summary.votedChoice != null) {
                     stringResource(R.string.session_summary_vote_saved)
                 } else {
@@ -516,6 +602,21 @@ private fun SessionThermalSummaryCard(
                 selectedVote = summary.votedChoice,
                 onVote = onVote
             )
+
+            OutlinedButton(
+                onClick = onShare,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Share,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(text = stringResource(R.string.session_report_share))
+            }
         }
     }
 }

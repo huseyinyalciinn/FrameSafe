@@ -191,9 +191,34 @@
 
     <!-- Post-Session Thermal Summary (EXP-05) & Bayesian Blend -->
     <string name="community_vote_bayesian_estimate">Estimated stability: ~%1$d%% (blended with %2$s baseline while chip reports &lt; 5)</string>
-    <string name="session_summary_title">Session Summary: %1$s</string>
+    <string name="session_summary_title">Match Report: %1$s</string>
     <string name="session_summary_meta_temp">%1$dm · %2$s · %3$s → %4$s (%5$s)</string>
     <string name="session_summary_meta_plain">%1$dm · %2$s</string>
     <string name="session_summary_vote_prompt">How did this run feel? Rate in 1 tap for your chip.</string>
     <string name="session_summary_vote_saved">Saved! Your vote helps players on this chip.</string>
+    <!-- v0.4.0 Post-Match Thermal Report & Session History -->
+    <string name="session_verdict_cool">Stayed cool</string>
+    <string name="session_verdict_warm">Warm</string>
+    <string name="session_verdict_hot">Got hot</string>
+    <string name="session_verdict_unknown">Temperature unavailable</string>
+    <string name="session_report_temp_source">Measured via battery temperature · Stays on your device</string>
+    <string name="session_report_share">Share card</string>
+    <string name="session_report_share_error">Couldn\'t share the card</string>
+    <string name="session_end_prompt_title">Match over?</string>
+    <string name="session_end_prompt_body">%1$d min so far. End it to see your match report.</string>
+    <string name="session_end_prompt_confirm">End &amp; see report</string>
+    <string name="session_end_prompt_continue">Still playing</string>
+    <string name="session_report_notif_title">Your match report is ready: %1$s</string>
+    <string name="session_report_notif_text_temp">%1$d min · %2$s → %3$s</string>
+    <string name="session_report_notif_text_plain">%1$d min</string>
+    <string name="share_card_header">Post-Match Thermal Report</string>
+    <string name="share_card_footer">Track your game comfort with FpsPal</string>
+    <string name="share_card_text">My %1$s match report: %2$s. Measured with FpsPal: %3$s</string>
+    <string name="share_chooser_title">Share your match report</string>
+    <string name="history_title">Recent Matches</string>
+    <string name="history_row">%1$s · %2$d min · %3$s</string>
+    <string name="history_game_stats">%1$s · %2$d matches · avg %3$s</string>
+    <string name="history_window_note">Last %1$d days · Stored only on your device</string>
+    <string name="history_pro_teaser">30/90-day heat trend chart coming soon with FpsPal Pro</string>
+    <string name="history_clear">Clear history</string>
 </resources>

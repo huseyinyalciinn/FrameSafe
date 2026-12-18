@@ -22,7 +22,15 @@ import com.huseyindev.framesafe.data.prefs.UserPreferencesSnapshot
 import com.huseyindev.framesafe.data.prefs.UserPreferencesStore
 import com.huseyindev.framesafe.data.session.ActiveGameSession
 import com.huseyindev.framesafe.data.session.CockpitLogic
+import com.huseyindev.framesafe.data.session.GameThermalStats
+import com.huseyindev.framesafe.data.session.InMemorySessionHistoryStore
+import com.huseyindev.framesafe.data.session.SessionHistoryLogic
+import com.huseyindev.framesafe.data.session.SessionHistoryStore
+import com.huseyindev.framesafe.data.session.SessionReportLogic
 import com.huseyindev.framesafe.data.session.SessionThermalSummary
+import com.huseyindev.framesafe.domain.pro.EntitlementProvider
+import com.huseyindev.framesafe.domain.pro.FreeTierEntitlementProvider
+import com.huseyindev.framesafe.domain.pro.ProPolicy
 import com.huseyindev.framesafe.data.system.DndGateway
 import com.huseyindev.framesafe.data.system.DndStatus
 import com.huseyindev.framesafe.data.voting.CommunityVoteRepository
@@ -67,6 +75,10 @@ sealed interface ExternalLaunchCommand {
     data class OpenQuickPicker(
         override val id: Long
     ) : ExternalLaunchCommand
+
+    data class OpenSessionReport(
+        override val id: Long
+    ) : ExternalLaunchCommand
 }
 
 sealed interface CatalogUpdateUiState {
@@ -99,6 +111,13 @@ enum class FeedbackToastEvent {
     QUEUED_OFFLINE
 }
 
+data class SessionHistoryUiState(
+    val visible: List<SessionThermalSummary> = emptyList(),
+    val stats: List<GameThermalStats> = emptyList(),
+    val windowDays: Int = ProPolicy.FREE_HISTORY_DAYS,
+    val isPro: Boolean = false
+)
+
 data class FrameSafeUiState(
     val isLoading: Boolean = true,
     val hardwareScan: HardwareScanResult? = null,
@@ -116,6 +135,8 @@ data class FrameSafeUiState(
     val communityVote: CommunityVoteUiState = CommunityVoteUiState(),
     val feedbackSheet: FeedbackSheetUiState = FeedbackSheetUiState(),
     val feedbackToast: FeedbackToastEvent? = null,
+    val showSessionEndPrompt: Boolean = false,
+    val sessionHistory: SessionHistoryUiState = SessionHistoryUiState(),
     val errorMessage: String? = null
 )
 
@@ -130,8 +151,12 @@ class MainViewModel(
     private val feedbackRepository: FeedbackRepository,
     private val onWidgetRefresh: (invalidateCatalogCache: Boolean) -> Unit = {},
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val nowProvider: () -> Long = { System.currentTimeMillis() }
+    private val nowProvider: () -> Long = { System.currentTimeMillis() },
+    private val sessionHistoryStore: SessionHistoryStore = InMemorySessionHistoryStore(),
+    private val entitlementProvider: EntitlementProvider = FreeTierEntitlementProvider
 ) : ViewModel() {
+
+    private var backgroundedAtMs: Long? = null
 
     private val _uiState = MutableStateFlow(FrameSafeUiState())
     val uiState: StateFlow<FrameSafeUiState> = _uiState.asStateFlow()
@@ -218,6 +243,7 @@ class MainViewModel(
                 }
 
                 // Silent 24h-throttled CDN catalog check & pending offline vote/feedback flush
+                refreshSessionHistory()
                 checkForCatalogUpdates(force = false)
                 launch {
                     runCatching {
@@ -238,9 +264,57 @@ class MainViewModel(
         }
     }
 
+    fun onAppBackgrounded() {
+        backgroundedAtMs = nowProvider()
+    }
+
+    fun dismissSessionEndPrompt() {
+        updateUiState { it.copy(showSessionEndPrompt = false) }
+    }
+
+    fun clearSessionHistory() {
+        viewModelScope.launch {
+            withContext(ioDispatcher) {
+                sessionHistoryStore.clear()
+            }
+            refreshSessionHistory()
+        }
+    }
+
+    private fun refreshSessionHistory() {
+        viewModelScope.launch {
+            val all = withContext(ioDispatcher) { sessionHistoryStore.readAll() }
+            val windowDays = ProPolicy.historyWindowDays(entitlementProvider)
+            val visible = SessionHistoryLogic.visible(all, nowProvider(), windowDays)
+            val stats = SessionHistoryLogic.statsByGame(visible)
+            updateUiState {
+                it.copy(
+                    sessionHistory = SessionHistoryUiState(
+                        visible = visible,
+                        stats = stats,
+                        windowDays = windowDays,
+                        isPro = entitlementProvider.hasPro()
+                    )
+                )
+            }
+        }
+    }
+
     fun reconcileOnResume() {
+        val bgAt = backgroundedAtMs
+        backgroundedAtMs = null
         viewModelScope.launch {
             runCatching { userPreferences.reconcileFromCockpitSync() }
+            refreshSessionHistory()
+            val activeSession = _uiState.value.preferences.activeSession
+            val shouldPrompt = SessionReportLogic.shouldPromptEnd(
+                session = activeSession,
+                nowMs = nowProvider(),
+                backgroundedAtMs = bgAt
+            )
+            if (shouldPrompt) {
+                updateUiState { it.copy(showSessionEndPrompt = true) }
+            }
             refreshDndStatus()
             if (!_uiState.value.isLoading) {
                 refreshHardwareAndStatus()
@@ -484,6 +558,7 @@ class MainViewModel(
         updateUiState { state ->
             state.copy(
                 dndStatus = newDndStatus,
+                showSessionEndPrompt = false,
                 preferences = state.preferences.copy(
                     activeSession = null,
                     dndEnabledByFrameSafe = false
@@ -494,15 +569,19 @@ class MainViewModel(
             val liveTemp = runCatching { hardwareScanner.scan().battery.temperatureCelsius }.getOrNull()
                 ?: fallbackTemp
             val summary = currentSession?.let {
-                CockpitLogic.buildThermalSummary(
+                SessionReportLogic.buildReport(
                     session = it,
-                    endedAtEpochMs = nowProvider(),
+                    nowMs = nowProvider(),
                     endTempCelsius = liveTemp
                 )
             }
             userPreferences.clearActiveGameSession()
             if (summary != null) {
                 userPreferences.saveLastThermalSummary(summary)
+                withContext(ioDispatcher) {
+                    sessionHistoryStore.upsert(summary)
+                }
+                refreshSessionHistory()
                 updateUiState { state ->
                     if (state.preferences.activeSession == null) {
                         state.copy(preferences = state.preferences.copy(lastThermalSummary = summary))
@@ -556,6 +635,10 @@ class MainViewModel(
 
         viewModelScope.launch {
             userPreferences.saveLastThermalSummary(updatedSummary)
+            withContext(ioDispatcher) {
+                sessionHistoryStore.upsert(updatedSummary)
+            }
+            refreshSessionHistory()
             communityVoteRepository.castVote(
                 profileId = profileId,
                 socKey = socKey,
@@ -952,7 +1035,8 @@ class MainViewModel(
                         dndController = container.dndController,
                         communityVoteRepository = container.communityVoteRepository,
                         feedbackRepository = container.feedbackRepository,
-                        onWidgetRefresh = container.widgetRefresher
+                        onWidgetRefresh = container.widgetRefresher,
+                        sessionHistoryStore = container.sessionHistoryStore
                     ) as T
                 }
             }
