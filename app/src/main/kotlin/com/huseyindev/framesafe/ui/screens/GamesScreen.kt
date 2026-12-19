@@ -102,11 +102,6 @@ fun GamesScreen(
     customDockGames: List<CustomDockGame> = emptyList(),
     onConnectGoogle: () -> Unit = {},
     onDismissGoogleBanner: () -> Unit = {},
-    onOpenUpgradeSheet: () -> Unit = {},
-    onSelectEliteTheme: (EliteTheme) -> Unit = {},
-    onAddCustomGame: () -> Unit = {},
-    onRemoveCustomGame: (String) -> Unit = {},
-    onLaunchCustomGame: (CustomDockGame) -> Unit = {},
     onGameClick: (String) -> Unit,
     onQuickLaunchGame: (String) -> Unit,
     onCycleGameMode: (String) -> Unit,
@@ -120,7 +115,12 @@ fun GamesScreen(
     onDismissWidgetPinCard: () -> Unit,
     onOpenFeedback: (FeedbackCategory) -> Unit,
     onRefreshClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenUpgradeSheet: () -> Unit = {},
+    onSelectEliteTheme: (EliteTheme) -> Unit = {},
+    onAddCustomGame: () -> Unit = {},
+    onRemoveCustomGame: (String) -> Unit = {},
+    onLaunchCustomGame: (CustomDockGame) -> Unit = {}
 ) {
     val resolver = remember { ProfileResolver() }
     val defaultMode = if (

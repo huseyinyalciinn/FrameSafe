@@ -32,7 +32,25 @@ const VALID_ELITE_THEMES = new Set([
   "CYBER_EMERALD",
 ]);
 const VALID_EMAIL = /^[^\s@]{1,64}@[^\s@]{1,120}\.[^\s@]{2,24}$/;
+const VALID_PURCHASE_TOKEN = /^[A-Za-z0-9._:-]{16,1024}$/;
 const TIER_RANK = { FREE: 0, PRO: 1, BEAST_PRO: 2 };
+const PLAY_SKU_CATALOG = {
+  fpspal_pro_monthly: { productType: "subs", tier: "PRO" },
+  fpspal_pro_season_3m: { productType: "subs", tier: "PRO" },
+  fpspal_pro_lifetime: { productType: "inapp", tier: "PRO" },
+  fpspal_beast_pro_season_3m: { productType: "subs", tier: "BEAST_PRO" },
+  fpspal_beast_pro_lifetime: { productType: "inapp", tier: "BEAST_PRO" },
+};
+const ACTIVE_SUBSCRIPTION_STATES = new Set([
+  "SUBSCRIPTION_STATE_ACTIVE",
+  "SUBSCRIPTION_STATE_IN_GRACE_PERIOD",
+]);
+
+let cachedGoogleAuth = {
+  clientEmail: "",
+  accessToken: "",
+  expiresAtMs: 0,
+};
 
 const MAX_BODY_BYTES = 2048;
 const MAX_FEEDBACK_BODY_BYTES = 4096;
@@ -60,8 +78,27 @@ async function ensureAccountsTable(db) {
         "saved_modes_json TEXT NOT NULL DEFAULT '{}', " +
         "custom_games_json TEXT NOT NULL DEFAULT '[]', " +
         "welcome_sent_at INTEGER NOT NULL DEFAULT 0, " +
+        "purchase_verified INTEGER NOT NULL DEFAULT 0, " +
+        "purchase_token_hash TEXT NOT NULL DEFAULT '', " +
+        "expiry_time_ms INTEGER NOT NULL DEFAULT 0, " +
         "updated_at INTEGER NOT NULL" +
         ") WITHOUT ROWID"
+    )
+    .run();
+  for (const ddl of [
+    "ALTER TABLE user_accounts ADD COLUMN purchase_verified INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE user_accounts ADD COLUMN purchase_token_hash TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE user_accounts ADD COLUMN expiry_time_ms INTEGER NOT NULL DEFAULT 0",
+  ]) {
+    try {
+      await db.prepare(ddl).run();
+    } catch {
+      // Column already exists on upgraded D1 databases
+    }
+  }
+  await db
+    .prepare(
+      "UPDATE user_accounts SET tier = 'FREE', active_sku = '', elite_theme = 'CLASSIC' WHERE purchase_verified = 0 AND tier != 'FREE'"
     )
     .run();
   accountsTableEnsured = true;
@@ -100,7 +137,7 @@ const CATALOG_MANIFEST = {
   catalogVersion: "2026.12.16.1",
   profilesUrl:
     "https://raw.githubusercontent.com/huseyinyalciinn/FrameSafe/master/app/src/main/assets/profiles_v1.json",
-  sha256: "8503af333f875539b04dbc2b605ac1a3a0fedee5d062135c79b0e95bb606fb3f",
+  sha256: "ad700cd30b2d64f488d38b3ce9fe1cb23703742313a5ae37f3ec64be1cc2a450",
 };
 
 function jsonResponse(body, status = 200, extraHeaders = {}) {
@@ -468,6 +505,166 @@ async function handlePostFeedback(request, env, ctx) {
   );
 }
 
+function base64UrlEncodeBytes(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function base64UrlEncodeJson(obj) {
+  return base64UrlEncodeBytes(new TextEncoder().encode(JSON.stringify(obj)));
+}
+
+function pemToPkcs8ArrayBuffer(pem) {
+  const b64 = pem
+    .replace(/-----BEGIN [^-]+-----/g, "")
+    .replace(/-----END [^-]+-----/g, "")
+    .replace(/\s+/g, "");
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+async function getGooglePlayAccessToken(env) {
+  const rawJson = env?.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON;
+  if (typeof rawJson !== "string" || !rawJson.trim()) return null;
+
+  let creds;
+  try {
+    creds = JSON.parse(rawJson);
+  } catch {
+    return null;
+  }
+  const clientEmail = typeof creds?.client_email === "string" ? creds.client_email.trim() : "";
+  const privateKeyPem = typeof creds?.private_key === "string" ? creds.private_key.trim() : "";
+  if (!clientEmail || !privateKeyPem) return null;
+
+  const nowMs = Date.now();
+  if (
+    cachedGoogleAuth.clientEmail === clientEmail &&
+    cachedGoogleAuth.accessToken &&
+    cachedGoogleAuth.expiresAtMs - 60_000 > nowMs
+  ) {
+    return cachedGoogleAuth.accessToken;
+  }
+
+  const iat = Math.floor(nowMs / 1000);
+  const headerB64 = base64UrlEncodeJson({ alg: "RS256", typ: "JWT" });
+  const claimB64 = base64UrlEncodeJson({
+    iss: clientEmail,
+    scope: "https://www.googleapis.com/auth/androidpublisher",
+    aud: "https://oauth2.googleapis.com/token",
+    iat,
+    exp: iat + 3600,
+  });
+  const signingInput = `${headerB64}.${claimB64}`;
+
+  const key = await crypto.subtle.importKey(
+    "pkcs8",
+    pemToPkcs8ArrayBuffer(privateKeyPem),
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sigBuffer = await crypto.subtle.sign(
+    "RSASSA-PKCS1-v1_5",
+    key,
+    new TextEncoder().encode(signingInput)
+  );
+  const jwt = `${signingInput}.${base64UrlEncodeBytes(new Uint8Array(sigBuffer))}`;
+
+  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: `grant_type=${encodeURIComponent(
+      "urn:ietf:params:oauth:grant-type:jwt-bearer"
+    )}&assertion=${encodeURIComponent(jwt)}`,
+  });
+  if (!tokenRes.ok) return null;
+  const tokenData = await tokenRes.json();
+  const accessToken = typeof tokenData?.access_token === "string" ? tokenData.access_token : "";
+  const expiresIn = Number(tokenData?.expires_in) || 3600;
+  if (!accessToken) return null;
+
+  cachedGoogleAuth = {
+    clientEmail,
+    accessToken,
+    expiresAtMs: nowMs + expiresIn * 1000,
+  };
+  return accessToken;
+}
+
+async function verifyGooglePlayPurchase(env, activeSku, purchaseToken, expectedAccountHash) {
+  const skuInfo = PLAY_SKU_CATALOG[activeSku];
+  if (!skuInfo || !VALID_PURCHASE_TOKEN.test(purchaseToken)) {
+    return { verified: false };
+  }
+
+  const accessToken = await getGooglePlayAccessToken(env);
+  if (!accessToken) {
+    return { verified: false };
+  }
+
+  const packageName = env?.ANDROID_PACKAGE_NAME || "com.huseyindev.framesafe";
+  const encodedPkg = encodeURIComponent(packageName);
+  const encodedSku = encodeURIComponent(activeSku);
+  const encodedToken = encodeURIComponent(purchaseToken);
+
+  if (skuInfo.productType === "inapp") {
+    const url = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodedPkg}/purchases/products/${encodedSku}/tokens/${encodedToken}`;
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!res.ok) return { verified: false };
+    const data = await res.json();
+    if (Number(data?.purchaseState) !== 0) {
+      return { verified: false };
+    }
+    const obfAccount = typeof data?.obfuscatedExternalAccountId === "string" ? data.obfuscatedExternalAccountId.trim() : "";
+    if (obfAccount && expectedAccountHash && obfAccount !== expectedAccountHash) {
+      return { verified: false };
+    }
+    return { verified: true, tier: skuInfo.tier, expiryTimeMs: 0 };
+  }
+
+  const url = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodedPkg}/purchases/subscriptionsv2/tokens/${encodedToken}`;
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!res.ok) return { verified: false };
+  const data = await res.json();
+  if (!ACTIVE_SUBSCRIPTION_STATES.has(data?.subscriptionState)) {
+    return { verified: false };
+  }
+  const obfAccount =
+    typeof data?.externalAccountIdentifiers?.obfuscatedExternalAccountId === "string"
+      ? data.externalAccountIdentifiers.obfuscatedExternalAccountId.trim()
+      : "";
+  if (obfAccount && expectedAccountHash && obfAccount !== expectedAccountHash) {
+    return { verified: false };
+  }
+  const nowMs = Date.now();
+  const lineItems = Array.isArray(data?.lineItems) ? data.lineItems : [];
+  let maxExpiryMs = 0;
+  for (const item of lineItems) {
+    if (item?.productId === activeSku) {
+      const parsedExpiry = Date.parse(item?.expiryTime || "");
+      if (Number.isFinite(parsedExpiry) && parsedExpiry > maxExpiryMs) {
+        maxExpiryMs = parsedExpiry;
+      }
+    }
+  }
+  if (maxExpiryMs <= nowMs) {
+    return { verified: false };
+  }
+  return { verified: true, tier: skuInfo.tier, expiryTimeMs: maxExpiryMs };
+}
+
 async function handleAccountSync(request, env, ctx) {
   const parsed = await readBoundedJson(request, MAX_ACCOUNT_BODY_BYTES);
   if (parsed.error) {
@@ -487,6 +684,7 @@ async function handleAccountSync(request, env, ctx) {
   const reqTier = typeof body.tier === "string" ? body.tier.trim().toUpperCase() : "FREE";
   const reqSku = typeof body.activeSku === "string" ? body.activeSku.trim().slice(0, 64) : "";
   const reqTheme = typeof body.eliteTheme === "string" ? body.eliteTheme.trim().toUpperCase() : "CLASSIC";
+  const purchaseToken = typeof body.purchaseToken === "string" ? body.purchaseToken.trim() : "";
   const explicitDowngrade = body.explicitDowngrade === true;
   const savedModesJson =
     typeof body.savedModesJson === "string" && body.savedModesJson.length <= 2048
@@ -501,7 +699,8 @@ async function handleAccountSync(request, env, ctx) {
     !VALID_EMAIL.test(email) ||
     !VALID_VOTER_HASH.test(tokenHash) ||
     !VALID_MEMBERSHIP_TIERS.has(reqTier) ||
-    !VALID_ELITE_THEMES.has(reqTheme)
+    !VALID_ELITE_THEMES.has(reqTheme) ||
+    (purchaseToken !== "" && !VALID_PURCHASE_TOKEN.test(purchaseToken))
   ) {
     return jsonResponse({ error: "Invalid account sync payload" }, 400);
   }
@@ -524,70 +723,122 @@ async function handleAccountSync(request, env, ctx) {
   await ensureAccountsTable(env.DB);
   const accountKey = await sha256Hex(`${email}:${tokenHash}`);
   const existing = await env.DB.prepare(
-    "SELECT display_name, tier, active_sku, elite_theme, saved_modes_json, custom_games_json, welcome_sent_at FROM user_accounts WHERE account_key = ?1"
+    "SELECT display_name, tier, active_sku, elite_theme, saved_modes_json, custom_games_json, welcome_sent_at, purchase_verified, purchase_token_hash, expiry_time_ms FROM user_accounts WHERE account_key = ?1"
   )
     .bind(accountKey)
     .first();
 
   const nowMs = Date.now();
-  const prevTier = existing?.tier && VALID_MEMBERSHIP_TIERS.has(existing.tier) ? existing.tier : "FREE";
-  const finalTier =
-    !explicitDowngrade && TIER_RANK[prevTier] > TIER_RANK[reqTier] ? prevTier : reqTier;
-  const finalSku =
-    finalTier === "FREE" ? "" : reqSku || existing?.active_sku || "";
-  const finalTheme =
-    finalTier === "FREE"
+  const hasExistingVerifiedPaid =
+    existing &&
+    Number(existing.purchase_verified) === 1 &&
+    VALID_MEMBERSHIP_TIERS.has(existing.tier) &&
+    existing.tier !== "FREE" &&
+    (Number(existing.expiry_time_ms) === 0 || Number(existing.expiry_time_ms) > nowMs);
+  const existingVerifiedTier = hasExistingVerifiedPaid ? existing.tier : "FREE";
+
+  const hasServiceAccount = Boolean(
+    typeof env?.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON === "string" &&
+      env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON.trim()
+  );
+  const strictMode = env?.STRICT_BILLING_ENFORCEMENT === "true" || hasServiceAccount;
+
+  let verifiedPurchase = { verified: false };
+  if (reqTier !== "FREE" && purchaseToken && hasServiceAccount) {
+    try {
+      verifiedPurchase = await verifyGooglePlayPurchase(env, reqSku, purchaseToken, tokenHash);
+    } catch {
+      verifiedPurchase = { verified: false };
+    }
+  }
+
+  // Never persist unverified PRO/BEAST_PRO to D1.
+  let persistedTier = explicitDowngrade ? "FREE" : existingVerifiedTier;
+  let persistedVerified = persistedTier !== "FREE" ? 1 : 0;
+  let persistedSku = persistedTier !== "FREE" ? existing?.active_sku || "" : "";
+  let persistedTokenHash = persistedTier !== "FREE" ? existing?.purchase_token_hash || "" : "";
+  let persistedExpiryMs = persistedTier !== "FREE" ? Number(existing?.expiry_time_ms) || 0 : 0;
+
+  if (verifiedPurchase.verified) {
+    persistedTier = verifiedPurchase.tier;
+    persistedVerified = 1;
+    persistedSku = reqSku;
+    persistedTokenHash = await sha256Hex(purchaseToken);
+    persistedExpiryMs = verifiedPurchase.expiryTimeMs || 0;
+  }
+
+  const persistedTheme =
+    persistedTier === "FREE"
       ? "CLASSIC"
       : reqTheme !== "CLASSIC"
         ? reqTheme
         : existing?.elite_theme && existing.elite_theme !== "CLASSIC"
           ? existing.elite_theme
-          : finalTier === "BEAST_PRO"
+          : persistedTier === "BEAST_PRO"
             ? "BEAST_CRIMSON"
             : "ELITE_GOLD";
+
   const finalDisplayName = displayName || existing?.display_name || email.split("@")[0].slice(0, 32);
   const finalSavedModes = savedModesJson !== "{}" ? savedModesJson : existing?.saved_modes_json || "{}";
   const finalCustomGames = customGamesJson !== "[]" ? customGamesJson : existing?.custom_games_json || "[]";
   const prevWelcome = Number(existing?.welcome_sent_at) || 0;
   const welcomeSentAt =
-    finalTier !== "FREE" ? (prevWelcome > 0 ? prevWelcome : nowMs) : prevWelcome;
+    persistedTier !== "FREE" ? (prevWelcome > 0 ? prevWelcome : nowMs) : prevWelcome;
 
   await env.DB.prepare(
-    "INSERT INTO user_accounts (account_key, email_masked, display_name, tier, active_sku, elite_theme, saved_modes_json, custom_games_json, welcome_sent_at, updated_at) " +
-      "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) " +
+    "INSERT INTO user_accounts (account_key, email_masked, display_name, tier, active_sku, elite_theme, saved_modes_json, custom_games_json, welcome_sent_at, purchase_verified, purchase_token_hash, expiry_time_ms, updated_at) " +
+      "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13) " +
       "ON CONFLICT(account_key) DO UPDATE SET " +
       "display_name = excluded.display_name, tier = excluded.tier, active_sku = excluded.active_sku, " +
       "elite_theme = excluded.elite_theme, saved_modes_json = excluded.saved_modes_json, " +
-      "custom_games_json = excluded.custom_games_json, welcome_sent_at = excluded.welcome_sent_at, updated_at = excluded.updated_at"
+      "custom_games_json = excluded.custom_games_json, welcome_sent_at = excluded.welcome_sent_at, " +
+      "purchase_verified = excluded.purchase_verified, purchase_token_hash = excluded.purchase_token_hash, " +
+      "expiry_time_ms = excluded.expiry_time_ms, updated_at = excluded.updated_at"
   )
     .bind(
       accountKey,
       maskEmail(email),
       finalDisplayName,
-      finalTier,
-      finalSku,
-      finalTheme,
+      persistedTier,
+      persistedSku,
+      persistedTheme,
       finalSavedModes,
       finalCustomGames,
       welcomeSentAt,
+      persistedVerified,
+      persistedTokenHash,
+      persistedExpiryMs,
       nowMs
     )
     .run();
 
+  const isPreviewEcho = !strictMode && persistedTier === "FREE" && !explicitDowngrade && reqTier !== "FREE";
+  const responseTier = isPreviewEcho ? reqTier : persistedTier;
+  const responseSku = isPreviewEcho ? reqSku : persistedSku;
+  const responseTheme = isPreviewEcho
+    ? reqTheme !== "CLASSIC"
+      ? reqTheme
+      : reqTier === "BEAST_PRO"
+        ? "BEAST_CRIMSON"
+        : "ELITE_GOLD"
+    : persistedTheme;
+  const responseWelcomeAt = welcomeSentAt > 0 ? welcomeSentAt : isPreviewEcho ? nowMs : 0;
   const welcomeReceiptId =
-    welcomeSentAt > 0 ? `ELITE-${accountKey.slice(0, 8).toUpperCase()}` : null;
+    responseWelcomeAt > 0 ? `ELITE-${accountKey.slice(0, 8).toUpperCase()}` : null;
 
   return jsonResponse(
     {
       status: "synced",
-      tier: finalTier,
-      activeSku: finalSku,
-      eliteTheme: finalTheme,
+      tier: responseTier,
+      activeSku: responseSku,
+      eliteTheme: responseTheme,
       displayName: finalDisplayName,
       savedModesJson: finalSavedModes,
       customGamesJson: finalCustomGames,
       welcomeReceiptId,
-      welcomeSentAt,
+      welcomeSentAt: responseWelcomeAt,
+      purchaseVerified: persistedVerified === 1,
+      previewMode: isPreviewEcho,
       updatedAt: nowMs,
     },
     200,

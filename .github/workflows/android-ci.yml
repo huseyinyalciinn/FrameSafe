@@ -20,6 +20,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run Strings, Metadata, Site & Worker Tests
+        run: |
+          node tools/check_strings_xml.mjs
+          node tools/check_store_metadata.mjs
+          node tools/build_site.mjs --check
+          node tools/check_site.mjs
+          node --test backend/framesafe-worker/test/worker.test.mjs
+
       - name: Set up JDK 17 (Temurin)
         uses: actions/setup-java@v5
         with:

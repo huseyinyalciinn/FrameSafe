@@ -51,9 +51,28 @@ class MockD1Database {
 
     if (
       normalized.startsWith("CREATE TABLE IF NOT EXISTS user_feedback") ||
-      normalized.startsWith("CREATE TABLE IF NOT EXISTS user_accounts")
+      normalized.startsWith("CREATE TABLE IF NOT EXISTS user_accounts") ||
+      normalized.startsWith("ALTER TABLE user_accounts ADD COLUMN")
     ) {
       this.ddlCount += 1;
+      return { success: true };
+    }
+
+    if (
+      normalized.startsWith(
+        "UPDATE user_accounts SET tier = 'FREE', active_sku = '', elite_theme = 'CLASSIC' WHERE purchase_verified = 0"
+      )
+    ) {
+      for (const [k, row] of this.tables.user_accounts.entries()) {
+        if (Number(row.purchase_verified || 0) === 0 && row.tier !== "FREE") {
+          this.tables.user_accounts.set(k, {
+            ...row,
+            tier: "FREE",
+            active_sku: "",
+            elite_theme: "CLASSIC",
+          });
+        }
+      }
       return { success: true };
     }
 
@@ -216,6 +235,9 @@ class MockD1Database {
         savedModesJson,
         customGamesJson,
         welcomeSentAt,
+        purchaseVerified,
+        purchaseTokenHash,
+        expiryTimeMs,
         updatedAt,
       ] = args;
       this.tables.user_accounts.set(accountKey, {
@@ -228,6 +250,9 @@ class MockD1Database {
         saved_modes_json: savedModesJson,
         custom_games_json: customGamesJson,
         welcome_sent_at: welcomeSentAt,
+        purchase_verified: purchaseVerified,
+        purchase_token_hash: purchaseTokenHash,
+        expiry_time_ms: expiryTimeMs,
         updated_at: updatedAt,
       });
       return { success: true };
@@ -641,8 +666,14 @@ test("POST /v1/account/sync persists tier + welcome receipt and DELETE /v1/accou
   assert.equal(body.status, "synced");
   assert.equal(body.tier, "BEAST_PRO");
   assert.equal(body.eliteTheme, "BEAST_CRIMSON");
+  assert.equal(body.purchaseVerified, false);
+  assert.equal(body.previewMode, true);
   assert.match(body.welcomeReceiptId, /^ELITE-[0-9A-F]{8}$/);
   assert.equal(db.tables.user_accounts.size, 1);
+  // Critical P4.5 invariant: D1 must NEVER persist unverified PRO/BEAST_PRO
+  const storedRow = [...db.tables.user_accounts.values()][0];
+  assert.equal(storedRow.tier, "FREE");
+  assert.equal(storedRow.purchase_verified, 0);
 
   const delRes = await worker.fetch(
     new Request("https://api.example.test/v1/account", {
@@ -655,4 +686,173 @@ test("POST /v1/account/sync persists tier + welcome receipt and DELETE /v1/accou
   );
   assert.equal(delRes.status, 200);
   assert.equal(db.tables.user_accounts.size, 0);
+});
+
+test("POST /v1/account/sync in STRICT_BILLING_ENFORCEMENT rejects unverified paid tiers", async () => {
+  installGlobalCaches();
+  const db = new MockD1Database();
+  const ctx = createExecContext();
+  const tokenHash = validVoterHash("d");
+
+  const res = await worker.fetch(
+    new Request("https://api.example.test/v1/account/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "8.8.8.8" },
+      body: JSON.stringify({
+        email: "strict@gmail.com",
+        tokenHash,
+        displayName: "StrictUser",
+        tier: "BEAST_PRO",
+        activeSku: "fpspal_beast_pro_lifetime",
+        eliteTheme: "BEAST_CRIMSON",
+      }),
+    }),
+    { DB: db, STRICT_BILLING_ENFORCEMENT: "true" },
+    ctx
+  );
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.tier, "FREE");
+  assert.equal(body.eliteTheme, "CLASSIC");
+  assert.equal(body.purchaseVerified, false);
+  assert.equal(body.previewMode, false);
+});
+
+test("POST /v1/account/sync verifies Google Play inapp & subs tokens via RS256 Service Account", async () => {
+  installGlobalCaches();
+  const db = new MockD1Database();
+  const ctx = createExecContext();
+  const tokenHash = validVoterHash("e");
+
+  const keyPair = await crypto.subtle.generateKey(
+    {
+      name: "RSASSA-PKCS1-v1_5",
+      modulusLength: 2048,
+      publicExponent: new Uint8Array([1, 0, 1]),
+      hash: "SHA-256",
+    },
+    true,
+    ["sign", "verify"]
+  );
+  const pkcs8 = await crypto.subtle.exportKey("pkcs8", keyPair.privateKey);
+  const pemBody = Buffer.from(pkcs8)
+    .toString("base64")
+    .match(/.{1,64}/g)
+    .join("\n");
+  const serviceAccountJson = JSON.stringify({
+    client_email: "play-verifier@fpspal.iam.gserviceaccount.com",
+    private_key: `-----BEGIN PRIVATE KEY-----\n${pemBody}\n-----END PRIVATE KEY-----`,
+  });
+
+  const origFetch = globalThis.fetch;
+  let mockProductState = 0;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.startsWith("https://oauth2.googleapis.com/token")) {
+      return new Response(
+        JSON.stringify({ access_token: "mock_google_token", expires_in: 3600 }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    if (u.includes("/purchases/products/fpspal_beast_pro_lifetime/tokens/")) {
+      return new Response(
+        JSON.stringify({
+          purchaseState: mockProductState,
+          obfuscatedExternalAccountId: tokenHash,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    if (u.includes("/purchases/subscriptionsv2/tokens/")) {
+      return new Response(
+        JSON.stringify({
+          subscriptionState: "SUBSCRIPTION_STATE_ACTIVE",
+          externalAccountIdentifiers: { obfuscatedExternalAccountId: tokenHash },
+          lineItems: [
+            {
+              productId: "fpspal_pro_season_3m",
+              expiryTime: new Date(Date.now() + 86_400_000).toISOString(),
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    return new Response("not found", { status: 404 });
+  };
+
+  try {
+    // 1. Valid inapp lifetime purchase -> verified BEAST_PRO persisted in D1
+    const okRes = await worker.fetch(
+      new Request("https://api.example.test/v1/account/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "6.6.6.6" },
+        body: JSON.stringify({
+          email: "paid@gmail.com",
+          tokenHash,
+          displayName: "PaidPlayer",
+          tier: "BEAST_PRO",
+          activeSku: "fpspal_beast_pro_lifetime",
+          eliteTheme: "BEAST_CRIMSON",
+          purchaseToken: "valid_play_purchase_token_1234567890",
+        }),
+      }),
+      { DB: db, GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: serviceAccountJson },
+      ctx
+    );
+    assert.equal(okRes.status, 200);
+    const okBody = await okRes.json();
+    assert.equal(okBody.tier, "BEAST_PRO");
+    assert.equal(okBody.purchaseVerified, true);
+    const storedPaid = [...db.tables.user_accounts.values()][0];
+    assert.equal(storedPaid.tier, "BEAST_PRO");
+    assert.equal(storedPaid.purchase_verified, 1);
+
+    // 2. Valid subs purchase on second account -> verified PRO persisted with expiry
+    const subRes = await worker.fetch(
+      new Request("https://api.example.test/v1/account/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "6.6.6.6" },
+        body: JSON.stringify({
+          email: "sub@gmail.com",
+          tokenHash,
+          tier: "PRO",
+          activeSku: "fpspal_pro_season_3m",
+          eliteTheme: "ELITE_GOLD",
+          purchaseToken: "valid_sub_purchase_token_1234567890",
+        }),
+      }),
+      { DB: db, GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: serviceAccountJson },
+      ctx
+    );
+    assert.equal(subRes.status, 200);
+    const subBody = await subRes.json();
+    assert.equal(subBody.tier, "PRO");
+    assert.equal(subBody.purchaseVerified, true);
+
+    // 3. Canceled purchaseState (1) on third account -> stays FREE
+    mockProductState = 1;
+    const canceledRes = await worker.fetch(
+      new Request("https://api.example.test/v1/account/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "6.6.6.6" },
+        body: JSON.stringify({
+          email: "refunded@gmail.com",
+          tokenHash,
+          tier: "BEAST_PRO",
+          activeSku: "fpspal_beast_pro_lifetime",
+          eliteTheme: "BEAST_CRIMSON",
+          purchaseToken: "canceled_play_purchase_token_123456",
+        }),
+      }),
+      { DB: db, GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: serviceAccountJson },
+      ctx
+    );
+    assert.equal(canceledRes.status, 200);
+    const canceledBody = await canceledRes.json();
+    assert.equal(canceledBody.tier, "FREE");
+    assert.equal(canceledBody.purchaseVerified, false);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
 });

@@ -67,6 +67,8 @@ data class UserPreferencesSnapshot(
     val connectedAccount: ConnectedGoogleAccount? = null,
     val membershipTier: MembershipTier = MembershipTier.FREE,
     val activeSkuId: String = "",
+    val activePurchaseToken: String = "",
+    val isPreviewMembership: Boolean = false,
     val eliteTheme: EliteTheme = EliteTheme.CLASSIC,
     val customDockGames: List<CustomDockGame> = emptyList(),
     val googlePromptDismissed: Boolean = false
@@ -261,7 +263,13 @@ interface UserPreferencesStore {
     suspend fun saveLastThermalSummary(summary: SessionThermalSummary?)
     suspend fun setWidgetPromoDismissed(dismissed: Boolean)
     suspend fun saveConnectedAccount(account: ConnectedGoogleAccount?) {}
-    suspend fun saveMembership(tier: MembershipTier, skuId: String, theme: EliteTheme) {}
+    suspend fun saveMembership(
+        tier: MembershipTier,
+        skuId: String,
+        theme: EliteTheme,
+        purchaseToken: String = "",
+        isPreview: Boolean = false
+    ) {}
     suspend fun saveEliteTheme(theme: EliteTheme) {}
     suspend fun saveCustomDockGames(games: List<CustomDockGame>) {}
     suspend fun setGooglePromptDismissed(dismissed: Boolean) {}
@@ -298,6 +306,8 @@ class UserPreferencesRepository(
         val CONNECTED_ACCOUNT_JSON = stringPreferencesKey("connected_account_json")
         val MEMBERSHIP_TIER = stringPreferencesKey("membership_tier")
         val ACTIVE_SKU_ID = stringPreferencesKey("active_sku_id")
+        val ACTIVE_PURCHASE_TOKEN = stringPreferencesKey("active_purchase_token")
+        val IS_PREVIEW_MEMBERSHIP = booleanPreferencesKey("is_preview_membership")
         val ELITE_THEME = stringPreferencesKey("elite_theme")
         val CUSTOM_DOCK_GAMES_JSON = stringPreferencesKey("custom_dock_games_json")
         val GOOGLE_PROMPT_DISMISSED = booleanPreferencesKey("google_prompt_dismissed")
@@ -333,6 +343,8 @@ class UserPreferencesRepository(
             connectedAccount = connectedAccount,
             membershipTier = membershipTier,
             activeSkuId = prefs[Keys.ACTIVE_SKU_ID].orEmpty(),
+            activePurchaseToken = prefs[Keys.ACTIVE_PURCHASE_TOKEN].orEmpty(),
+            isPreviewMembership = prefs[Keys.IS_PREVIEW_MEMBERSHIP] ?: false,
             eliteTheme = eliteTheme,
             customDockGames = customGames,
             googlePromptDismissed = prefs[Keys.GOOGLE_PROMPT_DISMISSED] ?: false
@@ -512,13 +524,25 @@ class UserPreferencesRepository(
         }
     }
 
-    override suspend fun saveMembership(tier: MembershipTier, skuId: String, theme: EliteTheme) {
+    override suspend fun saveMembership(
+        tier: MembershipTier,
+        skuId: String,
+        theme: EliteTheme,
+        purchaseToken: String,
+        isPreview: Boolean
+    ) {
         cockpitSyncStore.writeMembershipTier(tier)
         cockpitSyncStore.writeEliteTheme(theme)
         context.frameSafeDataStore.edit { prefs ->
             prefs[Keys.MEMBERSHIP_TIER] = tier.name
-            prefs[Keys.ACTIVE_SKU_ID] = skuId
+            prefs[Keys.ACTIVE_SKU_ID] = if (tier == MembershipTier.FREE) "" else skuId
             prefs[Keys.ELITE_THEME] = theme.name
+            if (tier == MembershipTier.FREE || isPreview || purchaseToken.isBlank()) {
+                prefs.remove(Keys.ACTIVE_PURCHASE_TOKEN)
+            } else {
+                prefs[Keys.ACTIVE_PURCHASE_TOKEN] = purchaseToken
+            }
+            prefs[Keys.IS_PREVIEW_MEMBERSHIP] = tier != MembershipTier.FREE && isPreview
         }
     }
 

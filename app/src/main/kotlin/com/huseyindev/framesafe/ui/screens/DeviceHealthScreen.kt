@@ -60,17 +60,17 @@ import java.util.Locale
 fun DeviceHealthScreen(
     hardware: HardwareScanResult,
     classification: DeviceClassification?,
-    sessionHistory: SessionHistoryUiState = SessionHistoryUiState(),
-    beastDiagnostics: BeastDiagnosticSnapshot? = null,
-    onClearSessionHistory: () -> Unit = {},
     onRefresh: () -> Unit,
     onOpenDisplaySettings: () -> Unit,
     onOpenBatterySettings: () -> Unit,
+    modifier: Modifier = Modifier,
+    sessionHistory: SessionHistoryUiState = SessionHistoryUiState(),
+    beastDiagnostics: BeastDiagnosticSnapshot? = null,
+    onClearSessionHistory: () -> Unit = {},
     onOpenStorageSettings: () -> Unit = {},
     onOpenDeveloperSettings: () -> Unit = {},
     onOpenGeneralSettings: () -> Unit = {},
-    onOpenBeastCompanionGuide: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onOpenBeastCompanionGuide: () -> Unit = {}
 ) {
     val unknown = stringResource(R.string.hw_unknown)
     val socName = readableSocName(hardware, classification, unknown)

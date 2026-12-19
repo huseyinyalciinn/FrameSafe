@@ -13,6 +13,7 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.huseyindev.framesafe.BuildConfig
 import com.huseyindev.framesafe.domain.pro.ProPlanCatalog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,16 +23,20 @@ import java.util.concurrent.ConcurrentHashMap
 sealed interface BillingLaunchOutcome {
     data object LaunchedGooglePlaySheet : BillingLaunchOutcome
     data class EarlyAccessPreviewReady(val plan: ProPlanCatalog) : BillingLaunchOutcome
+    data object BillingUnavailable : BillingLaunchOutcome
 }
 
 /**
- * Official Google Play Billing v7 manager with zero-error graceful fallback:
+ * Official Google Play Billing v8 manager with zero-error graceful fallback:
  * - When Play Console SKUs are active, launches the native Google Play payment sheet directly.
- * - When Play Console SKUs are not yet published (Closed Test / pre-merchant / offline),
- *   returns `EarlyAccessPreviewReady` instead of ever showing an error page or error dialog.
+ * - During Closed Test (`allowClosedTestPreview = true`) when SKUs are not yet published,
+ *   returns `EarlyAccessPreviewReady` instead of an error screen.
+ * - In Production (`allowClosedTestPreview = false`), returns `BillingUnavailable` so unpaid
+ *   offline preview unlocks can never bypass Google Play Billing.
  */
 class PlayBillingManager(
-    context: Context
+    context: Context,
+    private val allowClosedTestPreview: Boolean = BuildConfig.ALLOW_CLOSED_TEST_PREVIEW
 ) : PurchasesUpdatedListener {
 
     private val appContext = context.applicationContext
@@ -44,7 +49,7 @@ class PlayBillingManager(
     val isPlayStoreReady: StateFlow<Boolean> = _isPlayStoreReady.asStateFlow()
 
     @Volatile
-    private var onPlanUnlockedCallback: ((plan: ProPlanCatalog, fromGooglePlay: Boolean) -> Unit)? = null
+    private var onPlanUnlockedCallback: ((plan: ProPlanCatalog, purchaseToken: String, fromGooglePlay: Boolean) -> Unit)? = null
 
     private val billingClient: BillingClient? = runCatching {
         BillingClient.newBuilder(appContext)
@@ -58,7 +63,9 @@ class PlayBillingManager(
             .build()
     }.getOrNull()
 
-    fun setOnPlanUnlockedListener(listener: (plan: ProPlanCatalog, fromGooglePlay: Boolean) -> Unit) {
+    fun setOnPlanUnlockedListener(
+        listener: (plan: ProPlanCatalog, purchaseToken: String, fromGooglePlay: Boolean) -> Unit
+    ) {
         onPlanUnlockedCallback = listener
     }
 
@@ -97,11 +104,19 @@ class PlayBillingManager(
         }
     }
 
-    fun launchPurchase(activity: Activity, plan: ProPlanCatalog): BillingLaunchOutcome {
+    fun launchPurchase(
+        activity: Activity,
+        plan: ProPlanCatalog,
+        obfuscatedAccountId: String? = null
+    ): BillingLaunchOutcome {
         val client = billingClient
         val details = productDetailsBySku[plan.skuId]
         if (client == null || !client.isReady || details == null) {
-            return BillingLaunchOutcome.EarlyAccessPreviewReady(plan)
+            return if (allowClosedTestPreview) {
+                BillingLaunchOutcome.EarlyAccessPreviewReady(plan)
+            } else {
+                BillingLaunchOutcome.BillingUnavailable
+            }
         }
 
         val productParamsBuilder = BillingFlowParams.ProductDetailsParams.newBuilder()
@@ -109,13 +124,20 @@ class PlayBillingManager(
 
         if (plan.productType == BillingClient.ProductType.SUBS) {
             val offerToken = details.subscriptionOfferDetails?.firstOrNull()?.offerToken
-                ?: return BillingLaunchOutcome.EarlyAccessPreviewReady(plan)
+                ?: return if (allowClosedTestPreview) {
+                    BillingLaunchOutcome.EarlyAccessPreviewReady(plan)
+                } else {
+                    BillingLaunchOutcome.BillingUnavailable
+                }
             productParamsBuilder.setOfferToken(offerToken)
         }
 
-        val flowParams = BillingFlowParams.newBuilder()
+        val flowParamsBuilder = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(listOf(productParamsBuilder.build()))
-            .build()
+        if (!obfuscatedAccountId.isNullOrBlank()) {
+            flowParamsBuilder.setObfuscatedAccountId(obfuscatedAccountId)
+        }
+        val flowParams = flowParamsBuilder.build()
 
         val result = runCatching { client.launchBillingFlow(activity, flowParams) }.getOrNull()
         return when (result?.responseCode) {
@@ -226,11 +248,11 @@ class PlayBillingManager(
                 .build()
             client.acknowledgePurchase(ackParams) { ackResult ->
                 if (ackResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    onPlanUnlockedCallback?.invoke(matchedPlan, notifyUi)
+                    onPlanUnlockedCallback?.invoke(matchedPlan, purchase.purchaseToken, notifyUi)
                 }
             }
         } else if (purchase.isAcknowledged) {
-            onPlanUnlockedCallback?.invoke(matchedPlan, notifyUi)
+            onPlanUnlockedCallback?.invoke(matchedPlan, purchase.purchaseToken, notifyUi)
         }
     }
 }

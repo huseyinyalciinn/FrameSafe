@@ -19,7 +19,6 @@
     <string name="hw_device">Dispositivo</string>
     <string name="hw_codename">Nombre Clave</string>
     <string name="hw_soc">Procesador (SoC)</string>
-    <string name="hw_soc_source">Fuente de Detección</string>
     <string name="hw_gpu">Gráficos (GPU)</string>
     <string name="hw_ram">Memoria (RAM)</string>
     <string name="hw_display">Pantalla</string>
@@ -298,6 +297,7 @@
     <string name="elite_buy_monthly_format">Mensual · %1$s</string>
     <string name="elite_plan_active_badge">✓ Activo en Tu Cuenta</string>
     <string name="elite_play_billing_note">Procesado de forma segura mediante Google Play Store.</string>
+    <string name="elite_billing_unavailable_toast">Google Play Store no está disponible ahora. Revisa tu conexión a internet e inténtalo de nuevo.</string>
     <string name="elite_restore_action">Restaurar</string>
     <string name="elite_early_access_title">🎁 Acceso Anticipado Elite (Prueba Cerrada)</string>
     <string name="elite_early_access_body">Los productos de Google Play siguen activándose para la Prueba Cerrada. ¡Puedes activar toda la experiencia Elite y Modo Bestia ahora mismo sin costo!</string>

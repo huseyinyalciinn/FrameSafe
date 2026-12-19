@@ -169,7 +169,8 @@ class MainViewModel(
     private val sessionHistoryStore: SessionHistoryStore = InMemorySessionHistoryStore(),
     private val entitlementProvider: EntitlementProvider = FreeTierEntitlementProvider,
     private val beastDiagnosticScanner: BeastDiagnosticsProvider? = null,
-    private val accountRepository: AccountRepository? = null
+    private val accountRepository: AccountRepository? = null,
+    private val allowClosedTestPreview: Boolean = BuildConfig.ALLOW_CLOSED_TEST_PREVIEW
 ) : ViewModel() {
 
     private var backgroundedAtMs: Long? = null
@@ -335,6 +336,7 @@ class MainViewModel(
     }
 
     fun showEarlyAccessConfirmation(plan: ProPlanCatalog) {
+        if (!allowClosedTestPreview) return
         updateUiState { it.copy(pendingEarlyAccessPlan = plan) }
     }
 
@@ -346,7 +348,16 @@ class MainViewModel(
         updateUiState { it.copy(showEliteCelebration = false) }
     }
 
-    fun activatePlan(plan: ProPlanCatalog, showCelebration: Boolean = true) {
+    fun activatePlan(
+        plan: ProPlanCatalog,
+        purchaseToken: String = "",
+        isPreview: Boolean = purchaseToken.isBlank(),
+        showCelebration: Boolean = true
+    ) {
+        if (!allowClosedTestPreview && (isPreview || purchaseToken.isBlank())) {
+            return
+        }
+        val cleanToken = if (isPreview) "" else purchaseToken.trim()
         val newTier = plan.targetTier
         val newTheme = plan.defaultTheme
         updateUiState { current ->
@@ -357,12 +368,20 @@ class MainViewModel(
                 preferences = current.preferences.copy(
                     membershipTier = newTier,
                     activeSkuId = plan.skuId,
+                    activePurchaseToken = cleanToken,
+                    isPreviewMembership = isPreview,
                     eliteTheme = newTheme
                 )
             )
         }
         viewModelScope.launch {
-            userPreferences.saveMembership(newTier, plan.skuId, newTheme)
+            userPreferences.saveMembership(
+                tier = newTier,
+                skuId = plan.skuId,
+                theme = newTheme,
+                purchaseToken = cleanToken,
+                isPreview = isPreview
+            )
             refreshSessionHistory()
             onWidgetRefresh(false)
             syncConnectedAccountInternal(explicitDowngrade = false)
@@ -376,12 +395,20 @@ class MainViewModel(
                 preferences = current.preferences.copy(
                     membershipTier = MembershipTier.FREE,
                     activeSkuId = "",
+                    activePurchaseToken = "",
+                    isPreviewMembership = false,
                     eliteTheme = EliteTheme.CLASSIC
                 )
             )
         }
         viewModelScope.launch {
-            userPreferences.saveMembership(MembershipTier.FREE, "", EliteTheme.CLASSIC)
+            userPreferences.saveMembership(
+                tier = MembershipTier.FREE,
+                skuId = "",
+                theme = EliteTheme.CLASSIC,
+                purchaseToken = "",
+                isPreview = false
+            )
             refreshSessionHistory()
             onWidgetRefresh(false)
             syncConnectedAccountInternal(explicitDowngrade = true)
@@ -445,6 +472,8 @@ class MainViewModel(
                     connectedAccount = null,
                     membershipTier = MembershipTier.FREE,
                     activeSkuId = "",
+                    activePurchaseToken = "",
+                    isPreviewMembership = false,
                     eliteTheme = EliteTheme.CLASSIC
                 )
             )
@@ -534,36 +563,62 @@ class MainViewModel(
         val account = prefs.connectedAccount ?: return
         updateUiState { it.copy(isAccountSyncing = true) }
         val salt = runCatching { userPreferences.getOrCreateLocalAccountSalt() }.getOrDefault("local")
+        val isLocalPreviewOnly = prefs.isPreviewMembership && prefs.activePurchaseToken.isBlank()
+        val syncTier = if (isLocalPreviewOnly) MembershipTier.FREE else prefs.membershipTier
+        val syncSku = if (isLocalPreviewOnly) "" else prefs.activeSkuId
+        val syncToken = if (isLocalPreviewOnly) "" else prefs.activePurchaseToken
         val response = runCatching {
             repo.syncWithCloud(
                 account = account,
                 localSalt = salt,
-                tier = prefs.membershipTier,
-                activeSku = prefs.activeSkuId,
-                eliteTheme = prefs.eliteTheme,
+                tier = syncTier,
+                activeSku = syncSku,
+                eliteTheme = if (isLocalPreviewOnly) EliteTheme.CLASSIC else prefs.eliteTheme,
+                purchaseToken = syncToken,
                 explicitDowngrade = explicitDowngrade
             )
         }.getOrNull()
         if (response != null) {
-            val cloudTier = runCatching { MembershipTier.valueOf(response.tier) }.getOrDefault(prefs.membershipTier)
-            val cloudTheme = runCatching { EliteTheme.valueOf(response.eliteTheme) }.getOrDefault(prefs.eliteTheme)
+            val cloudTier = runCatching { MembershipTier.valueOf(response.tier) }.getOrDefault(MembershipTier.FREE)
+            val cloudTheme = runCatching { EliteTheme.valueOf(response.eliteTheme) }.getOrDefault(EliteTheme.CLASSIC)
             val updatedAccount = account.copy(
                 displayName = response.displayName.ifBlank { account.displayName },
                 lastSyncedEpochMs = response.updatedAt.takeIf { it > 0L } ?: nowProvider(),
                 welcomeReceiptId = response.welcomeReceiptId ?: account.welcomeReceiptId
             )
             userPreferences.saveConnectedAccount(updatedAccount)
-            if (cloudTier != prefs.membershipTier || cloudTheme != prefs.eliteTheme) {
-                userPreferences.saveMembership(cloudTier, response.activeSku, cloudTheme)
+
+            val preserveLocalPreview = isLocalPreviewOnly && allowClosedTestPreview && !response.purchaseVerified
+            val resolvedTier = if (preserveLocalPreview) prefs.membershipTier else cloudTier
+            val resolvedSku = if (preserveLocalPreview) prefs.activeSkuId else response.activeSku
+            val resolvedTheme = if (preserveLocalPreview) prefs.eliteTheme else cloudTheme
+            val resolvedIsPreview = preserveLocalPreview
+            val resolvedToken = if (resolvedTier == MembershipTier.FREE || resolvedIsPreview) "" else prefs.activePurchaseToken
+
+            if (
+                resolvedTier != prefs.membershipTier ||
+                resolvedTheme != prefs.eliteTheme ||
+                resolvedIsPreview != prefs.isPreviewMembership ||
+                resolvedToken != prefs.activePurchaseToken
+            ) {
+                userPreferences.saveMembership(
+                    tier = resolvedTier,
+                    skuId = resolvedSku,
+                    theme = resolvedTheme,
+                    purchaseToken = resolvedToken,
+                    isPreview = resolvedIsPreview
+                )
             }
             updateUiState { current ->
                 current.copy(
                     isAccountSyncing = false,
                     preferences = current.preferences.copy(
                         connectedAccount = updatedAccount,
-                        membershipTier = cloudTier,
-                        activeSkuId = response.activeSku,
-                        eliteTheme = cloudTheme
+                        membershipTier = resolvedTier,
+                        activeSkuId = resolvedSku,
+                        activePurchaseToken = resolvedToken,
+                        isPreviewMembership = resolvedIsPreview,
+                        eliteTheme = resolvedTheme
                     )
                 )
             }

@@ -930,7 +930,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   for (const [file, content] of Object.entries(buildFiles())) {
     const p = join(outDir, file);
     if (check) {
-      if (!existsSync(p) || readFileSync(p, "utf8") !== content) { console.error(`stale: site/${file}`); stale++; }
+      if (!existsSync(p) || readFileSync(p, "utf8").replace(/\r\n/g, "\n") !== content.replace(/\r\n/g, "\n")) { console.error(`stale: site/${file}`); stale++; }
     } else {
       mkdirSync(dirname(p), { recursive: true });
       writeFileSync(p, content);

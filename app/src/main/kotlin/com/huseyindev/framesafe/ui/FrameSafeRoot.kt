@@ -48,6 +48,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.huseyindev.framesafe.AppContainer
+import com.huseyindev.framesafe.BuildConfig
 import com.huseyindev.framesafe.R
 import com.huseyindev.framesafe.data.billing.BillingLaunchOutcome
 import com.huseyindev.framesafe.data.feedback.FeedbackCategory
@@ -82,8 +83,13 @@ fun FrameSafeRoot(
     val lifecycleOwner = LocalLifecycleOwner.current
 
     LaunchedEffect(container.playBillingManager) {
-        container.playBillingManager.setOnPlanUnlockedListener { plan, fromPlay ->
-            viewModel.activatePlan(plan, showCelebration = fromPlay)
+        container.playBillingManager.setOnPlanUnlockedListener { plan, purchaseToken, fromPlay ->
+            viewModel.activatePlan(
+                plan = plan,
+                purchaseToken = purchaseToken,
+                isPreview = false,
+                showCelebration = fromPlay
+            )
             if (fromPlay) {
                 GameSessionNotificationController.showEliteWelcomeNotification(
                     context = baseContext,
@@ -327,13 +333,26 @@ fun FrameSafeRoot(
                             is BillingLaunchOutcome.EarlyAccessPreviewReady -> {
                                 viewModel.showEarlyAccessConfirmation(outcome.plan)
                             }
+                            BillingLaunchOutcome.BillingUnavailable -> {
+                                Toast.makeText(
+                                    localizedContext,
+                                    localizedContext.getString(R.string.elite_billing_unavailable_toast),
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
                         }
-                    } else {
+                    } else if (BuildConfig.ALLOW_CLOSED_TEST_PREVIEW) {
                         viewModel.showEarlyAccessConfirmation(plan)
+                    } else {
+                        Toast.makeText(
+                            localizedContext,
+                            localizedContext.getString(R.string.elite_billing_unavailable_toast),
+                            Toast.LENGTH_LONG
+                        ).show()
                     }
                 },
                 onConfirmEarlyAccess = { plan ->
-                    viewModel.activatePlan(plan, showCelebration = true)
+                    viewModel.activatePlan(plan, purchaseToken = "", isPreview = true, showCelebration = true)
                     GameSessionNotificationController.showEliteWelcomeNotification(
                         context = baseContext,
                         tier = plan.targetTier,

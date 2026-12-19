@@ -60,6 +60,11 @@ fun SettingsScreen(
     catalogSource: CatalogSource,
     lastCheckEpochMs: Long,
     updateState: CatalogUpdateUiState,
+    onSelectLanguage: (AppLanguage) -> Unit,
+    onCheckUpdates: () -> Unit,
+    onOpenFeedback: () -> Unit,
+    onOpenPrivacyPolicy: () -> Unit,
+    modifier: Modifier = Modifier,
     connectedAccount: ConnectedGoogleAccount? = null,
     membershipTier: MembershipTier = MembershipTier.FREE,
     selectedEliteTheme: EliteTheme = EliteTheme.CLASSIC,
@@ -69,12 +74,7 @@ fun SettingsScreen(
     onDeleteAccount: () -> Unit = {},
     onOpenUpgradeSheet: () -> Unit = {},
     onSelectEliteTheme: (EliteTheme) -> Unit = {},
-    onResetToFreePreview: () -> Unit = {},
-    onSelectLanguage: (AppLanguage) -> Unit,
-    onCheckUpdates: () -> Unit,
-    onOpenFeedback: () -> Unit,
-    onOpenPrivacyPolicy: () -> Unit,
-    modifier: Modifier = Modifier
+    onResetToFreePreview: () -> Unit = {}
 ) {
     var showDeleteAccountDialog by remember { mutableStateOf(false) }
 

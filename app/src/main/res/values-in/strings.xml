@@ -19,7 +19,6 @@
     <string name="hw_device">Perangkat</string>
     <string name="hw_codename">Nama Kode</string>
     <string name="hw_soc">Prosesor (SoC)</string>
-    <string name="hw_soc_source">Sumber Deteksi</string>
     <string name="hw_gpu">Grafis (GPU)</string>
     <string name="hw_ram">Memori (RAM)</string>
     <string name="hw_display">Layar</string>
@@ -298,6 +297,7 @@
     <string name="elite_buy_monthly_format">Bulanan · %1$s</string>
     <string name="elite_plan_active_badge">✓ Aktif di Akunmu</string>
     <string name="elite_play_billing_note">Pembayaran aman melalui Google Play Store.</string>
+    <string name="elite_billing_unavailable_toast">Google Play Store sedang tidak tersedia. Periksa koneksi internetmu lalu coba lagi.</string>
     <string name="elite_restore_action">Pulihkan</string>
     <string name="elite_early_access_title">🎁 Akses Awal Elite Tes Tertutup</string>
     <string name="elite_early_access_body">Produk Google Play sedang disiapkan untuk Tes Tertutup. Kamu bisa mengaktifkan tampilan Elite &amp; Mode Monster sekarang tanpa biaya!</string>

@@ -19,7 +19,6 @@
     <string name="hw_device">Cihaz</string>
     <string name="hw_codename">Kod Adı</string>
     <string name="hw_soc">İşlemci (SoC)</string>
-    <string name="hw_soc_source">Tespit Kaynağı</string>
     <string name="hw_gpu">Grafik (GPU)</string>
     <string name="hw_ram">Bellek (RAM)</string>
     <string name="hw_display">Ekran</string>
@@ -298,6 +297,7 @@
     <string name="elite_buy_monthly_format">Aylık · %1$s</string>
     <string name="elite_plan_active_badge">✓ Hesabında Aktif</string>
     <string name="elite_play_billing_note">Ödemeler Google Play Store güvencesiyle yapılır.</string>
+    <string name="elite_billing_unavailable_toast">Google Play Store bağlantısı kurulamadı. Lütfen internetinizi kontrol edip tekrar deneyin.</string>
     <string name="elite_restore_action">Geri Yükle</string>
     <string name="elite_early_access_title">🎁 Kapalı Test Elit Erken Erişim</string>
     <string name="elite_early_access_body">Google Play mağaza ödeme ürünleri kapalı test sürecinde henüz yayına açılmadığı için seçtiğin Elit &amp; Canavar Modu deneyimini şimdi ücretsiz olarak anında açabilirsin!</string>

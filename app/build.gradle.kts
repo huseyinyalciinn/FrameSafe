@@ -29,6 +29,8 @@ val hasReleaseSigning = !releaseStoreFilePath.isNullOrBlank() &&
     !releaseKeyAlias.isNullOrBlank() &&
     !releaseKeyPassword.isNullOrBlank() &&
     rootProject.file(releaseStoreFilePath).exists()
+val allowClosedTestPreview =
+    project.findProperty("allowClosedTestPreview")?.toString()?.toBooleanStrictOrNull() ?: true
 
 android {
     namespace = "com.huseyindev.framesafe"
@@ -40,6 +42,8 @@ android {
         targetSdk = 36
         versionCode = 8
         versionName = "0.5.0"
+
+        buildConfigField("boolean", "ALLOW_CLOSED_TEST_PREVIEW", allowClosedTestPreview.toString())
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -189,7 +193,7 @@ tasks.register("lintRelease") {
 // C1 Play Store Isolation Binary Audit Gate for app-play-release.aab
 tasks.register("verifyPlayReleaseC1Isolation") {
     group = "verification"
-    description = "Verifies Play Store release AAB contains 0 privileged Beast Mode strings/assets and stays under 3.5 MiB."
+    description = "Verifies Play Store release AAB contains 0 privileged Beast Mode strings/assets and stays under 4.0 MiB."
     dependsOn("bundlePlayRelease")
 
     doLast {

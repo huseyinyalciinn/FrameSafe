@@ -19,7 +19,6 @@
     <string name="hw_device">Device</string>
     <string name="hw_codename">Code Name</string>
     <string name="hw_soc">Processor (SoC)</string>
-    <string name="hw_soc_source">Detection Source</string>
     <string name="hw_gpu">Graphics (GPU)</string>
     <string name="hw_ram">Memory (RAM)</string>
     <string name="hw_display">Display</string>
@@ -217,8 +216,8 @@
     <string name="share_chooser_title">Share your match report</string>
     <string name="history_title">Recent Matches</string>
     <string name="history_row">%1$s · %2$d min · %3$s</string>
-    <string name="history_game_stats">%1$s · %2$d matches · avg %3$s</string>
-    <string name="history_window_note">Last %1$d days · Stored only on your device</string>
+    <string name="history_game_stats" tools:ignore="PluralsCandidate">%1$s · %2$d matches · avg %3$s</string>
+    <string name="history_window_note" tools:ignore="PluralsCandidate">Last %1$d days · Stored only on your device</string>
     <string name="history_pro_teaser">30/90-day heat trend chart coming soon with FpsPal Pro</string>
     <string name="history_clear">Clear history</string>
 
@@ -226,7 +225,7 @@
     <string name="beast_xray_title">Beast Mode Checkup</string>
     <string name="beast_xray_subtitle">Real phone power check · Zero fake cleaner numbers</string>
     <string name="beast_xray_badge_clean">Beast Ready!</string>
-    <string name="beast_xray_badge_issues">%1$d speed tips</string>
+    <string name="beast_xray_badge_issues" tools:ignore="PluralsCandidate">%1$d speed tips</string>
     <string name="beast_xray_metric_ram">Available RAM</string>
     <string name="beast_xray_metric_swap">Virtual RAM</string>
     <string name="beast_xray_metric_storage">Free Space</string>
@@ -298,6 +297,7 @@
     <string name="elite_buy_monthly_format">Monthly · %1$s</string>
     <string name="elite_plan_active_badge">✓ Active on Your Account</string>
     <string name="elite_play_billing_note">Processed securely through Google Play Store.</string>
+    <string name="elite_billing_unavailable_toast">Google Play Store is currently unavailable. Please check your internet connection and try again.</string>
     <string name="elite_restore_action">Restore</string>
     <string name="elite_early_access_title">🎁 Closed Test Elite Early Access</string>
     <string name="elite_early_access_body">Google Play store billing products are still being finalized for Closed Test. You can unlock the full Elite &amp; Beast Mode experience right now at no cost!</string>

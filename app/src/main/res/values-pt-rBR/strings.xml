@@ -19,7 +19,6 @@
     <string name="hw_device">Aparelho</string>
     <string name="hw_codename">Codinome</string>
     <string name="hw_soc">Processador (SoC)</string>
-    <string name="hw_soc_source">Fonte de Detecção</string>
     <string name="hw_gpu">Gráficos (GPU)</string>
     <string name="hw_ram">Memória (RAM)</string>
     <string name="hw_display">Tela</string>
@@ -298,6 +297,7 @@
     <string name="elite_buy_monthly_format">Mensal · %1$s</string>
     <string name="elite_plan_active_badge">✓ Ativo na Sua Conta</string>
     <string name="elite_play_billing_note">Pagamento seguro via Google Play Store.</string>
+    <string name="elite_billing_unavailable_toast">A Google Play Store não está disponível no momento. Verifique sua internet e tente novamente.</string>
     <string name="elite_restore_action">Restaurar</string>
     <string name="elite_early_access_title">🎁 Acesso Antecipado Elite (Teste Fechado)</string>
     <string name="elite_early_access_body">Os produtos da Google Play ainda estão em ativação no Teste Fechado. Você pode desbloquear toda a experiência Elite &amp; Modo Monstro agora sem custo!</string>

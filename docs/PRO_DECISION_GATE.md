@@ -37,7 +37,7 @@
 | SKU | Türkiye Fiyatı (KDV Dahil → Play Net) | ABD Fiyatı (Net `%85`) | Endonezya / Brezilya / LATAM |
 | :--- | :---: | :---: | :---: |
 | **`fpspal_pro_monthly`** | `49,99 TL/ay` → **`~35,4 TL`** | `$2,99/ay` → **`~$2,54 (~130 TL)`** | Play yerel PPP indirimi (`~$0,99–$1,49`) |
-| **`fpspal_pro_season_3m`** *(90 günlük)* | `119,99 TL / 3 ay` → **`~85,0 TL`** | `$6,99 / 3 ay` → **`~$5,94 (~305 TL)`** | Sezonluk oyuncu paketi (yüksek dönüşüm) |
+| **`fpspal_pro_season_3m`** *(90 günlük)* | `119,99 TL / 3 ay` → **`~85,0 TL`** | `$3,99 / 3 ay` → **`~$3,39 (~174 TL)`** | Sezonluk oyuncu paketi (yüksek dönüşüm) |
 | **`fpspal_pro_lifetime`** *(Ömür boyu)* | `249,99 TL` → **`~177,1 TL`** | `$7,99` → **`~$6,79 (~348 TL)`** | Abonelik sevmeyen oyuncular için tek seferlik |
 
 - **Artıları:** Hem yüksek marjlı Pro gelirini (`%70,8–%85` net, `$0` ek sunucu maliyeti) hem kart kullanmayan global hacmi (`opt-in` ödüllü + affiliate) aynı anda yakalar; **Mayıs 2027 başabaş hedefine (`1.350 TL/ay`) ulaşma olasılığı en yüksek modeldir**.

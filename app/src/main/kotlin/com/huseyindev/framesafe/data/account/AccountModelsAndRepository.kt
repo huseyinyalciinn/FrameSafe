@@ -55,6 +55,7 @@ data class AccountSyncRequestDto(
     val tier: String,
     val activeSku: String,
     val eliteTheme: String,
+    val purchaseToken: String = "",
     val explicitDowngrade: Boolean = false,
     val savedModesJson: String = "{}",
     val customGamesJson: String = "[]"
@@ -71,6 +72,8 @@ data class AccountSyncResponseDto(
     val customGamesJson: String = "[]",
     val welcomeReceiptId: String? = null,
     val welcomeSentAt: Long = 0L,
+    val purchaseVerified: Boolean = false,
+    val previewMode: Boolean = false,
     val updatedAt: Long = 0L
 )
 
@@ -165,6 +168,7 @@ class AccountRepository(
         tier: MembershipTier,
         activeSku: String,
         eliteTheme: EliteTheme,
+        purchaseToken: String = "",
         explicitDowngrade: Boolean = false
     ): AccountSyncResponseDto? {
         val tokenHash = buildTokenHash(localSalt, account.email)
@@ -176,6 +180,7 @@ class AccountRepository(
                 tier = tier.name,
                 activeSku = activeSku,
                 eliteTheme = eliteTheme.name,
+                purchaseToken = purchaseToken,
                 explicitDowngrade = explicitDowngrade
             )
         )
