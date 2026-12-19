@@ -73,7 +73,7 @@ jobs:
           echo "Selected iPhone: $IPHONE_SIM_NAME ($IPHONE_SIM_UDID)"
           echo "Selected iPad:   $IPAD_SIM_NAME ($IPAD_SIM_UDID)"
 
-      - name: Build FpsPalApp & Embedded FpsPalWidgets (Simulator, Unsigned)
+      - name: Build FpsPalApp & Embedded FpsPalWidgets (Simulator, Ad-Hoc Signed)
         run: |
           xcodebuild \
             -project ios/FpsPal.xcodeproj \
@@ -81,9 +81,9 @@ jobs:
             -configuration Debug \
             -destination "platform=iOS Simulator,id=$IPHONE_SIM_UDID" \
             -derivedDataPath ios/DerivedData \
-            CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_IDENTITY="-" \
+            DEVELOPMENT_TEAM="" \
             build
           test -f "ios/DerivedData/Build/Products/Debug-iphonesimulator/FpsPal.app/PrivacyInfo.xcprivacy"
           test -f "ios/DerivedData/Build/Products/Debug-iphonesimulator/FpsPal.app/PlugIns/FpsPalWidgets.appex/PrivacyInfo.xcprivacy"
