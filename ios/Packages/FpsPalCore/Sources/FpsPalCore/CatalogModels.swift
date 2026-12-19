@@ -207,8 +207,12 @@ public struct GameComfortProfile: Codable, Equatable, Sendable {
     }
 }
 
-public struct GameCatalogEntry: Codable, Equatable, Identifiable, Sendable {
+public struct GameCatalogEntry: Codable, Equatable, Hashable, Identifiable, Sendable {
     public let id: String
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+    }
     public let packageNames: [String]
     public let title: String
     public let genre: String
