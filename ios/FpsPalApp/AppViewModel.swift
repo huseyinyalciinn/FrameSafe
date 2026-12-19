@@ -103,6 +103,10 @@ final class AppViewModel: ObservableObject {
         refreshHardware()
         syncWidgetSnapshot()
 
+        #if DEBUG
+        await handleDebugLaunchArguments()
+        #endif
+
         storeKit.startObserving { [weak self] tier, sku, jws in
             self?.applyVerifiedEntitlement(tier: tier, sku: sku, jws: jws)
         }
@@ -110,10 +114,6 @@ final class AppViewModel: ObservableObject {
         await storeKit.refreshCurrentEntitlements { [weak self] tier, sku, jws in
             self?.applyVerifiedEntitlement(tier: tier, sku: sku, jws: jws)
         }
-
-        #if DEBUG
-        await handleDebugLaunchArguments()
-        #endif
     }
 
     func refreshHardware() {
@@ -474,7 +474,7 @@ final class AppViewModel: ObservableObject {
                 self.selectedTab = .health
                 try? await Task.sleep(nanoseconds: 2_800_000_000)
                 self.selectedTab = .elite
-                try? await Task.sleep(nanoseconds: 2_200_000_000)
+                try? await Task.sleep(nanoseconds: 2_500_000_000)
                 self.setLanguage(.tr)
                 self.selectedTab = .settings
             }

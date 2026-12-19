@@ -39,6 +39,8 @@ jobs:
           command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
           cd ios
           xcodegen generate
+          cd ..
+          git diff --exit-code ios/FpsPalApp/Info.plist ios/FpsPalWidgets/Info.plist ios/FpsPalApp/FpsPalApp.entitlements ios/FpsPalWidgets/FpsPalWidgets.entitlements
 
       - name: Discover Available iPhone Pro & iPad Pro Simulator UDIDs
         run: |
@@ -87,7 +89,8 @@ jobs:
             build
           test -f "ios/DerivedData/Build/Products/Debug-iphonesimulator/FpsPal.app/PrivacyInfo.xcprivacy"
           test -f "ios/DerivedData/Build/Products/Debug-iphonesimulator/FpsPal.app/PlugIns/FpsPalWidgets.appex/PrivacyInfo.xcprivacy"
-          echo "Verified PrivacyInfo.xcprivacy bundled in both FpsPal.app and FpsPalWidgets.appex."
+          plutil -p "ios/DerivedData/Build/Products/Debug-iphonesimulator/FpsPal.app/PlugIns/FpsPalWidgets.appex/Info.plist" | grep -q "com.apple.widgetkit-extension"
+          echo "Verified PrivacyInfo.xcprivacy and WidgetKit Info.plist bundled in both FpsPal.app and FpsPalWidgets.appex."
 
       - name: Run iPhone Simulator Tour, Screenshots & 12s MP4 Video QA
         run: |
@@ -102,15 +105,15 @@ jobs:
           REC_PID=$!
           sleep 1
           xcrun simctl launch "$IPHONE_SIM_UDID" com.huseyindev.framesafe --seed-demo-sessions --demo-tour
-          sleep 2
+          sleep 1.5
           xcrun simctl io "$IPHONE_SIM_UDID" screenshot ios/artifacts/iphone_01_games_en.png
-          sleep 3
+          sleep 2.2
           xcrun simctl io "$IPHONE_SIM_UDID" screenshot ios/artifacts/iphone_02_profile_en.png
-          sleep 3
+          sleep 2.8
           xcrun simctl io "$IPHONE_SIM_UDID" screenshot ios/artifacts/iphone_03_health_en.png
-          sleep 3
+          sleep 2.8
           xcrun simctl io "$IPHONE_SIM_UDID" screenshot ios/artifacts/iphone_04_elite_en.png
-          sleep 2
+          sleep 2.5
           xcrun simctl io "$IPHONE_SIM_UDID" screenshot ios/artifacts/iphone_05_settings_tr.png
 
           kill -INT "$REC_PID" || true
@@ -119,7 +122,10 @@ jobs:
           xcrun simctl shutdown "$IPHONE_SIM_UDID" || true
 
           ls -lh ios/artifacts/
-          CRASHES=$(ls "$HOME/Library/Logs/DiagnosticReports"/FpsPal* 2>/dev/null | wc -l | tr -d ' ')
+          shopt -s nullglob
+          crash_files=("$HOME/Library/Logs/DiagnosticReports"/FpsPal*)
+          CRASHES=${#crash_files[@]}
+          shopt -u nullglob
           echo "FpsPal Simulator crash count: $CRASHES"
           test "$CRASHES" -eq 0
 
