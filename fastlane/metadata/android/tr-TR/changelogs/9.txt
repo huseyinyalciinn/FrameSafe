@@ -1,3 +1,3 @@
-• Canavar Modu Kontrolü: sahte temizlik şovu olmadan telefonunun gerçek boş RAM, depolama ve ısınma durumunu gör; tek dokunuşla ilgili telefon ayarına geç.
-• Google Mail Otomatik Bağlantı & Elit Kulüp: Gmail hesabınla ayarlarını bulutta koru; Canavar Ateşi, Şampiyon Altını ve Siber Zümrüt temalarıyla görünümü anında değiştir.
-• + Oyun Ekle & 90 Günlük Isınma Grafiği: telefonundaki istediğin oyunu başlangıç ekranına ekle ve maç geçmişini takip et.
+• 13 Oyun Desteği: Honor of Kings, Wuthering Waves ve Standoff 2 için 5 dilli yeni ayar reçeteleri eklendi.
+• Canavar Modu & Elit Kulüp: telefonunun gerçek RAM/ısı kontrolü, Google Mail eşitleme ve yeni Elit temalar.
+• İsteğe Bağlı Sıcaklık Hatırlatıcıları: Ayarlar'dan tek dokunuşla açıp kapatılabilen günlük samimi oyuncu bildirimleri.

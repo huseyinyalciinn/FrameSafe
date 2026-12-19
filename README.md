@@ -1,4 +1,4 @@
-# FpsPal — Hardware-Aware In-Game Settings & Thermal Guide for Android (`v0.5.0`)
+# FpsPal — Hardware-Aware In-Game Settings & Thermal Guide for Android (`v0.5.1`)
 
 [Live Website (6 Languages)](https://huseyinyalciinn.github.io/FrameSafe/) · [Privacy Policy](https://huseyinyalciinn.github.io/FrameSafe/privacy/) · [PC Companion (`/beast/`)](https://huseyinyalciinn.github.io/FrameSafe/beast/) · [License (MIT Core)](LICENSE) · [Trademark](TRADEMARK.md)
 
@@ -6,14 +6,14 @@
 
 ---
 
-## Join the Google Play Closed Test (`v0.5.0` Live)
+## Join the Google Play Closed Test (2 Quick Steps · `~1.3 MB`)
 
-1. **Step 1 — Join the Google Group (unlocks the Google Play link):**  
-   https://groups.google.com/g/framesafe-testers
-2. **Step 2 — Opt-in on the Web:**  
+1. **Step 1 — Join the Google Group first** (use the same Gmail account open in Google Play Store):  
+   https://groups.google.com/g/framesafe-testers/about
+2. **Step 2 — Become a tester & install from Google Play:**  
    https://play.google.com/apps/testing/com.huseyindev.framesafe
-3. **Step 3 — Download on Google Play (`~1.54 MB`):**  
-   https://play.google.com/store/apps/details?id=com.huseyindev.framesafe
+
+> **Tip:** If Google Play says *"Item not found"*, tap your profile photo in the top-right corner of Google Play Store and switch to the Gmail account you used in Step 1.
 
 ---
 
@@ -29,7 +29,7 @@
 
 - **Hardware & Thermal Detection:** Reads brand, model, chipset (SoC), GPU (`EGL14`), RAM, refresh rate, Android version, and battery temperature with zero invasive permissions.
 - **62+ Chipsets & 3 Comfort Modes:** Maps Snapdragon, Dimensity, Helio, Exynos, Tensor, Kirin, and Unisoc chipsets (`S`–`D` tiers) to **Cool & Battery**, **Balanced Smooth**, or **Max Stable FPS** recipes using each game's own menu names.
-- **10 Popular Games + Custom Game Picker:** Covers PUBG Mobile (`BGMI`, `VNG`), Call of Duty: Mobile (`Garena`, `VNG`), Mobile Legends: Bang Bang, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Free Fire, Roblox, and EA SPORTS FC Mobile — plus any installed game via Android's `ACTION_PICK_ACTIVITY`.
+- **13 Popular Games + Custom Game Picker:** Covers PUBG Mobile (`BGMI`, `VNG`), Call of Duty: Mobile (`Garena`, `VNG`), Mobile Legends: Bang Bang, Honor of Kings, Wuthering Waves, Standoff 2, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Free Fire, Roblox, and EA SPORTS FC Mobile — plus any installed game via Android's `ACTION_PICK_ACTIVITY`.
 - **Daily Match Cockpit:** Includes a pre-game heat & charging check, a `4×2` home-screen live temperature & quick-launch widget, a top-drawer mode-switching notification (zero screen overlays), and post-match thermal report cards with shareable OLED summaries.
 - **Community Votes & 5-Second Feedback:** Anonymous per-chipset `"Runs Smooth / Ran Hot"` votes and in-app feedback without leaving the app.
 - **5 UI Languages:** English, Türkçe, Bahasa Indonesia, Português (Brasil), and Español. Starts instantly without mandatory sign-up (optional Google sync available).
@@ -62,10 +62,11 @@ node --test backend/framesafe-worker/test/worker.test.mjs
 
 **FpsPal**, telefonunuzun işlemcisini (SoC), GPU'sunu, RAM'ini, ekran yenileme hızını ve anlık pil sıcaklığını okuyarak popüler mobil oyunlarda oyunun **kendi ayar menüsünde** hangi grafik ve FPS seçeneklerini seçmeniz gerektiğini adım adım gösteren, reklamsız ve açık kaynaklı bir Android rehberidir. Oyun dosyalarına, OBB'ye veya belleğe asla dokunmaz; root ve ekran üstü overlay gerektirmez.
 
-**Google Play Kapalı Testine 3 Adımda Katılın (`~1.54 MB`):**
-1. **Google Grubuna Katılın (Play bağlantısını açar):** https://groups.google.com/g/framesafe-testers
-2. **Web'den Test Kullanıcısı Olun:** https://play.google.com/apps/testing/com.huseyindev.framesafe
-3. **Google Play'den İndirin:** https://play.google.com/store/apps/details?id=com.huseyindev.framesafe
+**Google Play Kapalı Testine 2 Adımda Katılın (`~1.3 MB`):**
+1. **Google Grubuna Katılın** *(Play Store'da açık olan Gmail hesabınızla "Gruba katıl" deyin)*: https://groups.google.com/g/framesafe-testers/about
+2. **Test Kullanıcısı Olun ve Google Play'den İndirin:** https://play.google.com/apps/testing/com.huseyindev.framesafe
+
+> **Not:** Google Play *"Öğe bulunamadı"* derse, Play Store sağ üstteki profil fotoğrafından 1. adımda gruba katıldığınız Gmail hesabını seçmeniz yeterlidir.
 
 ---
 

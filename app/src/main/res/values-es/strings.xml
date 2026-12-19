@@ -54,7 +54,7 @@
     <!-- Pantalla de Juegos -->
     <string name="section_installed_games">Juegos Instalados</string>
     <string name="section_catalog_games">Catálogo Compatible</string>
-    <string name="empty_installed_games">Ninguno de los 10 juegos compatibles está instalado ahora mismo. Igual puedes revisar cualquier receta abajo.</string>
+    <string name="empty_installed_games">Ninguno de los 13 juegos compatibles está instalado ahora mismo. Igual puedes revisar cualquier receta abajo.</string>
     <string name="badge_not_installed">No Instalado</string>
     <string name="target_fps_format">%1$d FPS</string>
     <string name="catalog_footer_format">Catálogo v%1$s · %2$s</string>
@@ -134,7 +134,7 @@
     <string name="settings_update_updated">Actualizado al catálogo v%1$s.</string>
     <string name="settings_update_failed">Falló la búsqueda de actualizaciones: %1$s</string>
     <string name="settings_permissions_title">Permisos Transparentes</string>
-    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Consulta pasiva del catálogo en CDN, votación anónima y comentarios opcionales.\n• POST_NOTIFICATIONS: Barra opcional en notificaciones para cambiar de modo mientras juegas.\n• ACCESS_NOTIFICATION_POLICY: Interruptor opcional de No Molestar activado por el usuario.\n• &lt;queries&gt; específicas: Solo detecta los 10 juegos compatibles (sin QUERY_ALL_PACKAGES, sin Almacenamiento, sin Superposición).</string>
+    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Consulta pasiva del catálogo en CDN, votación anónima y comentarios opcionales.\n• POST_NOTIFICATIONS: Barra opcional en notificaciones para cambiar de modo mientras juegas.\n• ACCESS_NOTIFICATION_POLICY: Interruptor opcional de No Molestar activado por el usuario.\n• &lt;queries&gt; específicas: Solo detecta los 13 juegos compatibles (sin QUERY_ALL_PACKAGES, sin Almacenamiento, sin Superposición).</string>
     <string name="settings_privacy_title">Política de Privacidad</string>
     <string name="settings_privacy_body">Los votos y comentarios no requieren cuenta. Nunca recopilamos tu nombre, correo ni ubicación. Consulta exactamente qué se envía y por qué.</string>
     <string name="settings_privacy_action">Abrir Política de Privacidad</string>
@@ -288,6 +288,7 @@
     <string name="elite_badge_pro">ELITE PRO</string>
     <string name="elite_plan_beast_title">🔥 Modo Bestia Pro (Todo Incluido)</string>
     <string name="elite_plan_pro_title">👑 FpsPal Elite Pro</string>
+    <string name="elite_perk_beast_exclusive">Guía de mantenimiento profundo Modo Bestia y acceso prioritario a nuevos juegos</string>
     <string name="elite_perk_themes">Temas exclusivos Fuego Bestia, Oro 24K y Neón para app + widget</string>
     <string name="elite_perk_90d_chart">Historial de 90 días y gráfico visual de calor</string>
     <string name="elite_perk_unlimited_games">Añade juegos ilimitados desde tu teléfono</string>

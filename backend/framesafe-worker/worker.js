@@ -81,6 +81,7 @@ async function ensureAccountsTable(db) {
         "purchase_verified INTEGER NOT NULL DEFAULT 0, " +
         "purchase_token_hash TEXT NOT NULL DEFAULT '', " +
         "expiry_time_ms INTEGER NOT NULL DEFAULT 0, " +
+        "founder_tester INTEGER NOT NULL DEFAULT 0, " +
         "updated_at INTEGER NOT NULL" +
         ") WITHOUT ROWID"
     )
@@ -89,6 +90,7 @@ async function ensureAccountsTable(db) {
     "ALTER TABLE user_accounts ADD COLUMN purchase_verified INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE user_accounts ADD COLUMN purchase_token_hash TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE user_accounts ADD COLUMN expiry_time_ms INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE user_accounts ADD COLUMN founder_tester INTEGER NOT NULL DEFAULT 0",
   ]) {
     try {
       await db.prepare(ddl).run();
@@ -134,10 +136,10 @@ async function ensureFeedbackTable(db) {
 
 const CATALOG_MANIFEST = {
   schemaVersion: 1,
-  catalogVersion: "2026.12.16.1",
+  catalogVersion: "2026.12.19.1",
   profilesUrl:
     "https://raw.githubusercontent.com/huseyinyalciinn/FrameSafe/master/app/src/main/assets/profiles_v1.json",
-  sha256: "ad700cd30b2d64f488d38b3ce9fe1cb23703742313a5ae37f3ec64be1cc2a450",
+  sha256: "7515b1909ae0e0c93f2dbb420ded257bb50f0976ac9608e2de7214ee0e90712b",
 };
 
 function jsonResponse(body, status = 200, extraHeaders = {}) {
@@ -723,7 +725,7 @@ async function handleAccountSync(request, env, ctx) {
   await ensureAccountsTable(env.DB);
   const accountKey = await sha256Hex(`${email}:${tokenHash}`);
   const existing = await env.DB.prepare(
-    "SELECT display_name, tier, active_sku, elite_theme, saved_modes_json, custom_games_json, welcome_sent_at, purchase_verified, purchase_token_hash, expiry_time_ms FROM user_accounts WHERE account_key = ?1"
+    "SELECT display_name, tier, active_sku, elite_theme, saved_modes_json, custom_games_json, welcome_sent_at, purchase_verified, purchase_token_hash, expiry_time_ms, founder_tester FROM user_accounts WHERE account_key = ?1"
   )
     .bind(accountKey)
     .first();
@@ -742,6 +744,8 @@ async function handleAccountSync(request, env, ctx) {
       env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON.trim()
   );
   const strictMode = env?.STRICT_BILLING_ENFORCEMENT === "true" || hasServiceAccount;
+  const isFounderTester = Number(existing?.founder_tester) === 1 || !strictMode;
+  const persistedFounderTester = isFounderTester ? 1 : 0;
 
   let verifiedPurchase = { verified: false };
   if (reqTier !== "FREE" && purchaseToken && hasServiceAccount) {
@@ -786,14 +790,14 @@ async function handleAccountSync(request, env, ctx) {
     persistedTier !== "FREE" ? (prevWelcome > 0 ? prevWelcome : nowMs) : prevWelcome;
 
   await env.DB.prepare(
-    "INSERT INTO user_accounts (account_key, email_masked, display_name, tier, active_sku, elite_theme, saved_modes_json, custom_games_json, welcome_sent_at, purchase_verified, purchase_token_hash, expiry_time_ms, updated_at) " +
-      "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13) " +
+    "INSERT INTO user_accounts (account_key, email_masked, display_name, tier, active_sku, elite_theme, saved_modes_json, custom_games_json, welcome_sent_at, purchase_verified, purchase_token_hash, expiry_time_ms, founder_tester, updated_at) " +
+      "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14) " +
       "ON CONFLICT(account_key) DO UPDATE SET " +
       "display_name = excluded.display_name, tier = excluded.tier, active_sku = excluded.active_sku, " +
       "elite_theme = excluded.elite_theme, saved_modes_json = excluded.saved_modes_json, " +
       "custom_games_json = excluded.custom_games_json, welcome_sent_at = excluded.welcome_sent_at, " +
       "purchase_verified = excluded.purchase_verified, purchase_token_hash = excluded.purchase_token_hash, " +
-      "expiry_time_ms = excluded.expiry_time_ms, updated_at = excluded.updated_at"
+      "expiry_time_ms = excluded.expiry_time_ms, founder_tester = excluded.founder_tester, updated_at = excluded.updated_at"
   )
     .bind(
       accountKey,
@@ -808,21 +812,33 @@ async function handleAccountSync(request, env, ctx) {
       persistedVerified,
       persistedTokenHash,
       persistedExpiryMs,
+      persistedFounderTester,
       nowMs
     )
     .run();
 
   const isPreviewEcho = !strictMode && persistedTier === "FREE" && !explicitDowngrade && reqTier !== "FREE";
-  const responseTier = isPreviewEcho ? reqTier : persistedTier;
-  const responseSku = isPreviewEcho ? reqSku : persistedSku;
+  const isFounderGrant = strictMode && persistedTier === "FREE" && isFounderTester && !explicitDowngrade;
+  const responseTier = isPreviewEcho ? reqTier : isFounderGrant ? "PRO" : persistedTier;
+  const responseSku = isPreviewEcho
+    ? reqSku
+    : isFounderGrant
+      ? "FOUNDER_TESTER_LIFETIME"
+      : persistedSku;
   const responseTheme = isPreviewEcho
     ? reqTheme !== "CLASSIC"
       ? reqTheme
       : reqTier === "BEAST_PRO"
         ? "BEAST_CRIMSON"
         : "ELITE_GOLD"
-    : persistedTheme;
-  const responseWelcomeAt = welcomeSentAt > 0 ? welcomeSentAt : isPreviewEcho ? nowMs : 0;
+    : isFounderGrant
+      ? reqTheme !== "CLASSIC"
+        ? reqTheme
+        : existing?.elite_theme && existing.elite_theme !== "CLASSIC"
+          ? existing.elite_theme
+          : "ELITE_GOLD"
+      : persistedTheme;
+  const responseWelcomeAt = welcomeSentAt > 0 ? welcomeSentAt : isPreviewEcho || isFounderGrant ? nowMs : 0;
   const welcomeReceiptId =
     responseWelcomeAt > 0 ? `ELITE-${accountKey.slice(0, 8).toUpperCase()}` : null;
 
@@ -838,6 +854,7 @@ async function handleAccountSync(request, env, ctx) {
       welcomeReceiptId,
       welcomeSentAt: responseWelcomeAt,
       purchaseVerified: persistedVerified === 1,
+      founderTester: isFounderTester,
       previewMode: isPreviewEcho,
       updatedAt: nowMs,
     },
@@ -878,7 +895,7 @@ export default {
         response = jsonResponse({
           status: "ok",
           service: "framesafe-api",
-          version: "0.5.0",
+          version: "0.5.1",
         });
       } else if (
         request.method === "GET" &&

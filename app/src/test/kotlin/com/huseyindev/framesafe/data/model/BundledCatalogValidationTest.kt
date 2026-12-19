@@ -36,10 +36,10 @@ class BundledCatalogValidationTest {
         val catalog = loadBundledCatalog()
 
         assertEquals(1, catalog.schemaVersion)
-        assertEquals("2026.12.16.1", catalog.catalogVersion)
+        assertEquals("2026.12.19.1", catalog.catalogVersion)
         assertTrue("Expected at least 50 SoCs, found ${catalog.socCatalog.size}", catalog.socCatalog.size >= 50)
         assertTrue("Expected device overrides to be populated", catalog.deviceOverrides.size >= 8)
-        assertEquals("Expected 10 MVP games", 10, catalog.games.size)
+        assertEquals("Expected 13 catalog games", 13, catalog.games.size)
 
         val expectedGameIds = setOf(
             "pubg_mobile",
@@ -51,7 +51,10 @@ class BundledCatalogValidationTest {
             "efootball",
             "free_fire",
             "roblox",
-            "fc_mobile"
+            "fc_mobile",
+            "honor_of_kings",
+            "wuthering_waves",
+            "standoff_2"
         )
         assertEquals(expectedGameIds, catalog.games.map { it.id }.toSet())
 
@@ -94,7 +97,7 @@ class BundledCatalogValidationTest {
                 }
             }
         }
-        assertEquals(150, seenProfileIds.size)
+        assertEquals(195, seenProfileIds.size)
         for (override in catalog.deviceOverrides) {
             override.thermalNote?.let { note ->
                 for (lang in listOf("id", "pt-BR", "es")) {
@@ -115,7 +118,7 @@ class BundledCatalogValidationTest {
         // 1. POCO X6 Pro (Device Override -> TIER_A + matched Dimensity 8300-Ultra)
         val pocoX6Pro = makeHw("Xiaomi", "POCO", "2311DRK48G", "MT6897", "Mali-G615 MC6", 12f, 120)
         val pocoResults = resolver.resolveAllGames(catalog, pocoX6Pro, ComfortMode.BALANCED)
-        assertEquals(10, pocoResults.size)
+        assertEquals(13, pocoResults.size)
         assertEquals(TierMatchSource.DEVICE_OVERRIDE, pocoResults.first().classification.source)
         assertEquals(ComfortTier.TIER_A, pocoResults.first().classification.effectiveTier)
         assertEquals("dimensity_8300_ultra", pocoResults.first().classification.matchedSoc?.id)
@@ -124,7 +127,7 @@ class BundledCatalogValidationTest {
         val galaxyS10Plus = makeHw("samsung", "samsung", "SM-G975F", "Exynos 9820", "Mali-G76 MP12", 7.4f, 60)
         assertEquals("Samsung SM-G975F", galaxyS10Plus.identity.displayTitle)
         val s10Results = resolver.resolveAllGames(catalog, galaxyS10Plus, ComfortMode.BALANCED)
-        assertEquals(10, s10Results.size)
+        assertEquals(13, s10Results.size)
         assertEquals(TierMatchSource.SOC_MODEL, s10Results.first().classification.source)
         assertEquals(ComfortTier.TIER_B, s10Results.first().classification.effectiveTier)
         assertEquals("exynos_9820", s10Results.first().classification.matchedSoc?.id)
@@ -132,7 +135,7 @@ class BundledCatalogValidationTest {
         // 3. Budget 4 GB RAM + 60 Hz Helio G85 device
         val budgetPhone = makeHw("Xiaomi", "Redmi", "Redmi 12C", "MT6769H", "Mali-G52 MC2", 4.0f, 60)
         val budgetResults = resolver.resolveAllGames(catalog, budgetPhone, ComfortMode.MAX_STABLE)
-        assertEquals(10, budgetResults.size)
+        assertEquals(13, budgetResults.size)
         assertEquals(ComfortTier.TIER_D, budgetResults.first().classification.effectiveTier)
         assertTrue(budgetResults.all { it.effectiveTargetFps <= 60 })
         assertTrue(budgetResults.first().adjustments.any { it.type == RuntimeAdjustmentType.RAM_TIER_STEP_DOWN })
@@ -146,12 +149,14 @@ class BundledCatalogValidationTest {
         val expectedRegional = mapOf(
             "pubg_mobile" to listOf("com.pubg.imobile", "com.vng.pubgmobile"),
             "cod_mobile" to listOf("com.garena.game.codm", "com.vng.codmvn"),
-            "wild_rift" to listOf("com.riotgames.league.wildriftvn")
+            "wild_rift" to listOf("com.riotgames.league.wildriftvn"),
+            "honor_of_kings" to listOf("com.tencent.tmgp.sgame")
         )
         val expectedPrimary = mapOf(
             "pubg_mobile" to "com.tencent.ig",
             "cod_mobile" to "com.activision.callofduty.shooter",
-            "wild_rift" to "com.riotgames.league.wildrift"
+            "wild_rift" to "com.riotgames.league.wildrift",
+            "honor_of_kings" to "com.levelinfinite.sgameGlobal"
         )
         for ((gameId, regional) in expectedRegional) {
             val game = byId[gameId]

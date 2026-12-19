@@ -54,7 +54,7 @@
     <!-- Oyunlar Ekranı -->
     <string name="section_installed_games">Yüklü Oyunlar</string>
     <string name="section_catalog_games">Desteklenen Katalog</string>
-    <string name="empty_installed_games">Desteklenen 10 oyundan hiçbiri şu an yüklü değil. Aşağıdan tüm oyun reçetelerini inceleyebilirsiniz.</string>
+    <string name="empty_installed_games">Desteklenen 13 oyundan hiçbiri şu an yüklü değil. Aşağıdan tüm oyun reçetelerini inceleyebilirsiniz.</string>
     <string name="badge_not_installed">Yüklü Değil</string>
     <string name="target_fps_format">%1$d FPS</string>
     <string name="catalog_footer_format">Katalog v%1$s · %2$s</string>
@@ -134,7 +134,7 @@
     <string name="settings_update_updated">Katalog v%1$s sürümüne güncellendi.</string>
     <string name="settings_update_failed">Güncelleme denetimi başarısız: %1$s</string>
     <string name="settings_permissions_title">Şeffaf İzin Listesi</string>
-    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Pasif CDN katalog kontrolü, anonim topluluk oylaması ve isteğe bağlı uygulama içi geri bildirim.\n• POST_NOTIFICATIONS: İsteğe bağlı oyun sırasında üst bildirim mod geçiş çubuğu.\n• ACCESS_NOTIFICATION_POLICY: İsteğe bağlı kullanıcı onaylı DND anahtarı.\n• Hedefli &lt;queries&gt;: Sadece desteklenen 10 oyunu algılar (QUERY_ALL_PACKAGES, Depolama veya Ekran Üstü izin yok).</string>
+    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Pasif CDN katalog kontrolü, anonim topluluk oylaması ve isteğe bağlı uygulama içi geri bildirim.\n• POST_NOTIFICATIONS: İsteğe bağlı oyun sırasında üst bildirim mod geçiş çubuğu.\n• ACCESS_NOTIFICATION_POLICY: İsteğe bağlı kullanıcı onaylı DND anahtarı.\n• Hedefli &lt;queries&gt;: Sadece desteklenen 13 oyunu algılar (QUERY_ALL_PACKAGES, Depolama veya Ekran Üstü izin yok).</string>
     <string name="settings_privacy_title">Gizlilik Politikası</string>
     <string name="settings_privacy_body">Topluluk oyları ve geri bildirimler üyelik gerektirmez. Adınız, e-postanız veya konumunuz asla toplanmaz. Neyin, neden gönderildiğini açıkça okuyun.</string>
     <string name="settings_privacy_action">Gizlilik Politikasını Aç</string>
@@ -288,6 +288,7 @@
     <string name="elite_badge_pro">ELİT PRO</string>
     <string name="elite_plan_beast_title">🔥 Canavar Modu Pro (Her Şey Dahil)</string>
     <string name="elite_plan_pro_title">👑 FpsPal Elit Pro</string>
+    <string name="elite_perk_beast_exclusive">Canavar Modu derin bakım rehberi ve yeni oyun ayarlarına öncelikli erişim</string>
     <string name="elite_perk_themes">Özel Canavar Ateşi, Şampiyon Altını ve Siber Zümrüt uygulama + widget temaları</string>
     <string name="elite_perk_90d_chart">90 günlük maç geçmişi ve renkli ısınma grafiği</string>
     <string name="elite_perk_unlimited_games">Telefonundaki tüm oyunları sınırsız ekleme</string>

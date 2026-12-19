@@ -54,7 +54,7 @@
     <!-- Games Screen -->
     <string name="section_installed_games">Installed Games</string>
     <string name="section_catalog_games">Supported Catalog</string>
-    <string name="empty_installed_games">None of the 10 supported games are currently installed. You can still inspect any game recipe below.</string>
+    <string name="empty_installed_games">None of the 13 supported games are currently installed. You can still inspect any game recipe below.</string>
     <string name="badge_not_installed">Not Installed</string>
     <string name="target_fps_format">%1$d FPS</string>
     <string name="catalog_footer_format">Catalog v%1$s · %2$s</string>
@@ -134,7 +134,7 @@
     <string name="settings_update_updated">Updated to catalog v%1$s.</string>
     <string name="settings_update_failed">Update check failed: %1$s</string>
     <string name="settings_permissions_title">Transparent Permissions</string>
-    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Passive CDN catalog checks, anonymous community voting, and optional in-app feedback.\n• POST_NOTIFICATIONS: Optional active game mode switcher bar while playing.\n• ACCESS_NOTIFICATION_POLICY: Optional user-initiated DND toggle.\n• Targeted &lt;queries&gt;: Detects only the 10 supported games (no QUERY_ALL_PACKAGES, no Storage, no Overlay).</string>
+    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Passive CDN catalog checks, anonymous community voting, and optional in-app feedback.\n• POST_NOTIFICATIONS: Optional active game mode switcher bar while playing.\n• ACCESS_NOTIFICATION_POLICY: Optional user-initiated DND toggle.\n• Targeted &lt;queries&gt;: Detects only the 13 supported games (no QUERY_ALL_PACKAGES, no Storage, no Overlay).</string>
     <string name="settings_privacy_title">Privacy Policy</string>
     <string name="settings_privacy_body">Community votes and in-app feedback need no account. We never collect your name, email or location. Read exactly what is sent and why.</string>
     <string name="settings_privacy_action">Open Privacy Policy</string>
@@ -288,6 +288,7 @@
     <string name="elite_badge_pro">ELITE PRO</string>
     <string name="elite_plan_beast_title">🔥 Beast Mode Pro (All-In)</string>
     <string name="elite_plan_pro_title">👑 FpsPal Elite Pro</string>
+    <string name="elite_perk_beast_exclusive">Beast Mode deep-care companion guide &amp; priority new game profiles</string>
     <string name="elite_perk_themes">Exclusive Beast Crimson, 24K Gold &amp; Cyber Emerald app + widget skins</string>
     <string name="elite_perk_90d_chart">90-day match history &amp; visual heat trend chart</string>
     <string name="elite_perk_unlimited_games">Add unlimited custom games from your phone</string>

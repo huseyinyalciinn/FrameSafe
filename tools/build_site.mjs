@@ -16,18 +16,18 @@ const outDir = join(root, "site");
 export const SITE_URL = "https://huseyinyalciinn.github.io/FrameSafe/";
 const BRAND = "FpsPal";
 const PACKAGE_ID = "com.huseyindev.framesafe";
-const VERSION = "0.5.0";
+const VERSION = "0.5.1";
 const LAST_MOD = "2026-12-19";
 const PLAY_LIVE = false; // flip to true once the public production listing is open to everyone
 const PLAY_CLOSED_TEST = true; // Google Play Closed Test (Alpha) is live
-const TEST_GROUP_URL = "https://groups.google.com/g/framesafe-testers";
+const TEST_GROUP_URL = "https://groups.google.com/g/framesafe-testers/about";
 const TEST_OPTIN_URL = `https://play.google.com/apps/testing/${PACKAGE_ID}`;
 const PLAY_URL = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}&utm_source=web&utm_medium=landing&utm_campaign=seo`;
 const GITHUB_URL = "https://github.com/huseyinyalciinn/FrameSafe";
 const CONTACT = "huseyinyalciinn@gmail.com";
 
 const GAMES =
-  "PUBG Mobile / BGMI, Call of Duty: Mobile (Garena, VNG), Mobile Legends: Bang Bang, Free Fire, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Roblox, EA SPORTS FC Mobile";
+  "PUBG Mobile / BGMI, Call of Duty: Mobile (Garena, VNG), Mobile Legends: Bang Bang, Honor of Kings, Wuthering Waves, Standoff 2, Free Fire, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Roblox, EA SPORTS FC Mobile";
 
 export const LOCALES = [
   {

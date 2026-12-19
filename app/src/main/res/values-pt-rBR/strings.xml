@@ -54,7 +54,7 @@
     <!-- Tela de Jogos -->
     <string name="section_installed_games">Jogos Instalados</string>
     <string name="section_catalog_games">Catálogo Suportado</string>
-    <string name="empty_installed_games">Nenhum dos 10 jogos suportados está instalado no momento. Você ainda pode consultar todas as receitas abaixo.</string>
+    <string name="empty_installed_games">Nenhum dos 13 jogos suportados está instalado no momento. Você ainda pode consultar todas as receitas abaixo.</string>
     <string name="badge_not_installed">Não Instalado</string>
     <string name="target_fps_format">%1$d FPS</string>
     <string name="catalog_footer_format">Catálogo v%1$s · %2$s</string>
@@ -134,7 +134,7 @@
     <string name="settings_update_updated">Atualizado para o catálogo v%1$s.</string>
     <string name="settings_update_failed">Falha ao verificar atualização: %1$s</string>
     <string name="settings_permissions_title">Permissões Transparentes</string>
-    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Verificação passiva do catálogo na CDN, votação anônima e envio opcional de sugestões.\n• POST_NOTIFICATIONS: Barra opcional de troca de modo na notificação durante o jogo.\n• ACCESS_NOTIFICATION_POLICY: Atalho opcional de Não Perturbe ativado pelo usuário.\n• &lt;queries&gt; direcionadas: Detecta apenas os 10 jogos suportados (sem QUERY_ALL_PACKAGES, sem Armazenamento, sem Sobreposição).</string>
+    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Verificação passiva do catálogo na CDN, votação anônima e envio opcional de sugestões.\n• POST_NOTIFICATIONS: Barra opcional de troca de modo na notificação durante o jogo.\n• ACCESS_NOTIFICATION_POLICY: Atalho opcional de Não Perturbe ativado pelo usuário.\n• &lt;queries&gt; direcionadas: Detecta apenas os 13 jogos suportados (sem QUERY_ALL_PACKAGES, sem Armazenamento, sem Sobreposição).</string>
     <string name="settings_privacy_title">Política de Privacidade</string>
     <string name="settings_privacy_body">Os votos e sugestões não exigem conta. Nunca coletamos seu nome, e-mail ou localização. Veja exatamente o que é enviado e por quê.</string>
     <string name="settings_privacy_action">Abrir Política de Privacidade</string>
@@ -288,6 +288,7 @@
     <string name="elite_badge_pro">ELITE PRO</string>
     <string name="elite_plan_beast_title">🔥 Modo Monstro Pro (Completo)</string>
     <string name="elite_plan_pro_title">👑 FpsPal Elite Pro</string>
+    <string name="elite_perk_beast_exclusive">Guia de manutenção profunda Modo Monstro e acesso prioritário a novos jogos</string>
     <string name="elite_perk_themes">Temas exclusivos Fogo Monstro, Ouro 24K e Neon para app + widget</string>
     <string name="elite_perk_90d_chart">Histórico de 90 dias com gráfico visual de calor</string>
     <string name="elite_perk_unlimited_games">Adicione jogos ilimitados do seu celular</string>

@@ -238,6 +238,7 @@ class MockD1Database {
         purchaseVerified,
         purchaseTokenHash,
         expiryTimeMs,
+        founderTester,
         updatedAt,
       ] = args;
       this.tables.user_accounts.set(accountKey, {
@@ -253,6 +254,7 @@ class MockD1Database {
         purchase_verified: purchaseVerified,
         purchase_token_hash: purchaseTokenHash,
         expiry_time_ms: expiryTimeMs,
+        founder_tester: founderTester,
         updated_at: updatedAt,
       });
       return { success: true };
@@ -328,7 +330,7 @@ test("GET /health and GET /v1/catalog/manifest.json return expected metadata", a
   assert.deepEqual(healthJson, {
     status: "ok",
     service: "framesafe-api",
-    version: "0.5.0",
+    version: "0.5.1",
   });
 
   const manifestRes = await worker.fetch(
@@ -855,4 +857,76 @@ test("POST /v1/account/sync verifies Google Play inapp & subs tokens via RS256 S
   } finally {
     globalThis.fetch = origFetch;
   }
+});
+
+test("POST /v1/account/sync preserves FOUNDER_TESTER_LIFETIME Pro across strictMode while blocking post-launch spoofing", async () => {
+  installGlobalCaches();
+  const db = new MockD1Database();
+  const ctx = createExecContext();
+  const tokenHash = validVoterHash("f");
+
+  // 1. Closed-test user connects Gmail before strictMode is enabled -> tagged founder_tester = 1
+  const closedRes = await worker.fetch(
+    new Request("https://api.example.test/v1/account/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "9.9.9.9" },
+      body: JSON.stringify({
+        email: "founder@gmail.com",
+        tokenHash,
+        displayName: "FounderTester",
+        tier: "FREE",
+        eliteTheme: "CLASSIC",
+      }),
+    }),
+    { DB: db },
+    ctx
+  );
+  assert.equal(closedRes.status, 200);
+  const closedBody = await closedRes.json();
+  assert.equal(closedBody.founderTester, true);
+
+  // 2. Production strictMode turns on -> founder tester receives lifetime PRO without Play receipt
+  const prodFounderRes = await worker.fetch(
+    new Request("https://api.example.test/v1/account/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "9.9.9.9" },
+      body: JSON.stringify({
+        email: "founder@gmail.com",
+        tokenHash,
+        displayName: "FounderTester",
+        tier: "FREE",
+        eliteTheme: "ELITE_GOLD",
+      }),
+    }),
+    { DB: db, STRICT_BILLING_ENFORCEMENT: "true" },
+    ctx
+  );
+  assert.equal(prodFounderRes.status, 200);
+  const prodFounderBody = await prodFounderRes.json();
+  assert.equal(prodFounderBody.tier, "PRO");
+  assert.equal(prodFounderBody.activeSku, "FOUNDER_TESTER_LIFETIME");
+  assert.equal(prodFounderBody.founderTester, true);
+  assert.equal(prodFounderBody.purchaseVerified, false);
+
+  // 3. Brand-new post-launch user under strictMode cannot spoof PRO or BEAST_PRO
+  const lateRes = await worker.fetch(
+    new Request("https://api.example.test/v1/account/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "9.9.9.9" },
+      body: JSON.stringify({
+        email: "latecomer@gmail.com",
+        tokenHash,
+        tier: "BEAST_PRO",
+        activeSku: "fpspal_beast_pro_lifetime",
+        eliteTheme: "BEAST_CRIMSON",
+      }),
+    }),
+    { DB: db, STRICT_BILLING_ENFORCEMENT: "true" },
+    ctx
+  );
+  assert.equal(lateRes.status, 200);
+  const lateBody = await lateRes.json();
+  assert.equal(lateBody.tier, "FREE");
+  assert.equal(lateBody.founderTester, false);
+  assert.equal(lateBody.purchaseVerified, false);
 });

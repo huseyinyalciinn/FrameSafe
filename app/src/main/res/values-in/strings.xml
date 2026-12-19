@@ -54,7 +54,7 @@
     <!-- Layar Game -->
     <string name="section_installed_games">Game Terpasang</string>
     <string name="section_catalog_games">Katalog Didukung</string>
-    <string name="empty_installed_games">Belum ada dari 10 game yang didukung yang terpasang saat ini. Kamu tetap bisa melihat semua resep game di bawah.</string>
+    <string name="empty_installed_games">Belum ada dari 13 game yang didukung yang terpasang saat ini. Kamu tetap bisa melihat semua resep game di bawah.</string>
     <string name="badge_not_installed">Belum Terpasang</string>
     <string name="target_fps_format">%1$d FPS</string>
     <string name="catalog_footer_format">Katalog v%1$s · %2$s</string>
@@ -134,7 +134,7 @@
     <string name="settings_update_updated">Diperbarui ke katalog v%1$s.</string>
     <string name="settings_update_failed">Gagal mengecek pembaruan: %1$s</string>
     <string name="settings_permissions_title">Izin yang Transparan</string>
-    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Pemeriksaan pasif katalog CDN, penilaian komunitas anonim, dan masukan opsional.\n• POST_NOTIFICATIONS: Bilah notifikasi ganti mode opsional saat bermain.\n• ACCESS_NOTIFICATION_POLICY: Tombol DND opsional atas persetujuan pengguna.\n• &lt;queries&gt; terarah: Hanya mendeteksi 10 game yang didukung (tanpa QUERY_ALL_PACKAGES, tanpa Penyimpanan, tanpa Overlay).</string>
+    <string name="settings_permissions_body">• INTERNET &amp; NETWORK_STATE: Pemeriksaan pasif katalog CDN, penilaian komunitas anonim, dan masukan opsional.\n• POST_NOTIFICATIONS: Bilah notifikasi ganti mode opsional saat bermain.\n• ACCESS_NOTIFICATION_POLICY: Tombol DND opsional atas persetujuan pengguna.\n• &lt;queries&gt; terarah: Hanya mendeteksi 13 game yang didukung (tanpa QUERY_ALL_PACKAGES, tanpa Penyimpanan, tanpa Overlay).</string>
     <string name="settings_privacy_title">Kebijakan Privasi</string>
     <string name="settings_privacy_body">Penilaian komunitas dan masukan tidak butuh akun. Kami tidak pernah mengumpulkan nama, email, atau lokasi kamu. Baca dengan jelas apa saja yang dikirim dan alasannya.</string>
     <string name="settings_privacy_action">Buka Kebijakan Privasi</string>
@@ -288,6 +288,7 @@
     <string name="elite_badge_pro">ELITE PRO</string>
     <string name="elite_plan_beast_title">🔥 Mode Monster Pro (Lengkap)</string>
     <string name="elite_plan_pro_title">👑 FpsPal Elite Pro</string>
+    <string name="elite_perk_beast_exclusive">Panduan perawatan mendalam Mode Beast &amp; akses prioritas profil game baru</string>
     <string name="elite_perk_themes">Tema eksklusif Api Monster, Emas 24K &amp; Neon untuk aplikasi + widget</string>
     <string name="elite_perk_90d_chart">Riwayat match 90 hari &amp; grafik suhu visual</string>
     <string name="elite_perk_unlimited_games">Tambah game kustom tanpa batas dari HP-mu</string>

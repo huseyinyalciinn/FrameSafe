@@ -210,6 +210,7 @@ fun EliteClubUpgradeSheet(
                 badgeText = stringResource(R.string.elite_badge_most_popular),
                 title = stringResource(R.string.elite_plan_beast_title),
                 perks = listOf(
+                    stringResource(R.string.elite_perk_beast_exclusive),
                     stringResource(R.string.elite_perk_themes),
                     stringResource(R.string.elite_perk_90d_chart),
                     stringResource(R.string.elite_perk_unlimited_games),

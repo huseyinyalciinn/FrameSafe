@@ -52,6 +52,13 @@
         <package android:name="com.roblox.client" />
         <!-- 10. EA SPORTS FC Mobile -->
         <package android:name="com.ea.gp.fifamobile" />
+        <!-- 11. Honor of Kings (Global / CN) -->
+        <package android:name="com.levelinfinite.sgameGlobal" />
+        <package android:name="com.tencent.tmgp.sgame" />
+        <!-- 12. Wuthering Waves (Global) -->
+        <package android:name="com.kurogame.wutheringwaves.global" />
+        <!-- 13. Standoff 2 -->
+        <package android:name="com.axlebolt.standoff2" />
 
         <!-- Play Store deep-link resolution for uninstalled catalog games -->
         <intent>
