@@ -314,4 +314,28 @@
     <string name="theme_elite_gold">👑 Oro 24K</string>
     <string name="theme_cyber_emerald">⚡ Neón Ciber</string>
     <string name="theme_classic">Clásico</string>
+
+    <!-- v0.5.1 Notificaciones Divertidas -->
+    <string name="notif_channel_fun_name">Avisos Divertidos Gamer</string>
+    <string name="notif_channel_fun_desc">Recordatorios divertidos dos veces al día (13:30 y 21:00) para revisar el calor del teléfono.</string>
+    <string name="notif_fun_mute_action">Silenciar</string>
+    <string name="settings_fun_nudges_title">Avisos Divertidos (13:30 y 21:00)</string>
+    <string name="settings_fun_nudges_body">Mensajes divertidos dos veces al día para revisar tu temperatura y mantener la prueba de 14 días.</string>
+    <string name="settings_fun_nudges_test_cta">Enviar Aviso Divertido Ahora</string>
+    <string name="fun_nudge_1_title">🌡️ ¡Hola Tester, Chequeo de Calor!</string>
+    <string name="fun_nudge_1_body">Tu teléfono está a %1$s ahora — súper fresco, ¡entra a una partida! 😄🔥</string>
+    <string name="fun_nudge_2_title">🚨 ¡Lista de No Desinstalar!</string>
+    <string name="fun_nudge_2_body">¿FpsPal sigue instalado? Mantenlo 14 días y tu regalo Pro de por vida queda asegurado 👑</string>
+    <string name="fun_nudge_3_title">👑 ¡Tu Regalo Pro de por Vida!</string>
+    <string name="fun_nudge_3_body">Conecta tu Google Mail dentro de FpsPal para activar tu Pro gratis al lanzamiento 🎁</string>
+    <string name="fun_nudge_4_title">🧪 ¡Reto Toca Todos los Botones!</string>
+    <string name="fun_nudge_4_body">Prueba cada botón hoy — si rompes algo, presúmelo en el ícono amarillo de sugerencias 😎</string>
+    <string name="fun_nudge_5_title">☕ ¡Hora de Partida Nocturna!</string>
+    <string name="fun_nudge_5_body">¡Tu escuadra espera en la sala! Abre el juego desde FpsPal para evitar que el teléfono hierva 🎮</string>
+    <string name="fun_nudge_6_title">😂 ¡Solo 1,5 MB!</string>
+    <string name="fun_nudge_6_body">Más pequeño que un meme del chat — déjalo tranquilo 14 días, crack ❤️</string>
+    <string name="fun_nudge_7_title">🔥 ¡El Modo Bestia Te Llama!</string>
+    <string name="fun_nudge_7_body">¡Sin limpiadores falsos! Entra a Salud del Dispositivo y revisa tu RAM libre real.</string>
+    <string name="fun_nudge_8_title">🏅 Control de Testers Élite</string>
+    <string name="fun_nudge_8_body">Al terminar tu partida, vota Fluido o Se Calentó — ¡disfruta el juego! 🚀</string>
 </resources>

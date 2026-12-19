@@ -91,6 +91,11 @@
             android:name=".data.session.GameSessionActionReceiver"
             android:exported="false" />
 
+        <!-- Twice-daily (13:30 & 21:00) friendly gamer & tester notification receiver -->
+        <receiver
+            android:name=".data.session.TesterNudgeAlarmReceiver"
+            android:exported="false" />
+
         <!-- 4x2 Home Screen Quick-Launch Game Dock Widget -->
         <receiver
             android:name=".widget.FpsPalQuickLaunchWidgetProvider"

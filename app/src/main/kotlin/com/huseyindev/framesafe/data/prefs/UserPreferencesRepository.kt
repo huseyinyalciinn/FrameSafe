@@ -231,6 +231,30 @@ class CockpitSyncStore(context: Context) {
         ).apply()
     }
 
+    fun isFunNudgesEnabled(): Boolean = prefs.getBoolean(KEY_FUN_NUDGES_ENABLED, true)
+
+    fun writeFunNudgesEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_FUN_NUDGES_ENABLED, enabled).apply()
+    }
+
+    fun readFunNudgeIndex(): Int = prefs.getInt(KEY_FUN_NUDGE_INDEX, 0)
+
+    fun writeFunNudgeIndex(index: Int) {
+        prefs.edit().putInt(KEY_FUN_NUDGE_INDEX, index).apply()
+    }
+
+    fun readLastFunNudgeEpochMs(): Long = prefs.getLong(KEY_LAST_FUN_NUDGE_MS, 0L)
+
+    fun writeLastFunNudgeEpochMs(epochMs: Long) {
+        prefs.edit().putLong(KEY_LAST_FUN_NUDGE_MS, epochMs).apply()
+    }
+
+    fun hasShownInitialNotifPrompt(): Boolean = prefs.getBoolean(KEY_INITIAL_NOTIF_PROMPT_SHOWN, false)
+
+    fun markInitialNotifPromptShown() {
+        prefs.edit().putBoolean(KEY_INITIAL_NOTIF_PROMPT_SHOWN, true).apply()
+    }
+
     companion object {
         private const val PREFS_NAME = "fpspal_cockpit_sync"
         private const val KEY_LANGUAGE = "language"
@@ -242,6 +266,10 @@ class CockpitSyncStore(context: Context) {
         private const val KEY_MEMBERSHIP_TIER = "membership_tier"
         private const val KEY_ELITE_THEME = "elite_theme"
         private const val KEY_CUSTOM_GAMES = "custom_games_json"
+        private const val KEY_FUN_NUDGES_ENABLED = "fun_nudges_enabled"
+        private const val KEY_FUN_NUDGE_INDEX = "fun_nudge_index"
+        private const val KEY_LAST_FUN_NUDGE_MS = "last_fun_nudge_ms"
+        private const val KEY_INITIAL_NOTIF_PROMPT_SHOWN = "initial_notif_prompt_shown"
     }
 }
 

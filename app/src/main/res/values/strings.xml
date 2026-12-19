@@ -314,4 +314,28 @@
     <string name="theme_elite_gold">👑 24K Gold</string>
     <string name="theme_cyber_emerald">⚡ Cyber Neon</string>
     <string name="theme_classic">Classic</string>
+
+    <!-- v0.5.1 Twice-Daily Funny Gamer & Tester Notifications -->
+    <string name="notif_channel_fun_name">Funny Gamer Check-ins</string>
+    <string name="notif_channel_fun_desc">Playful twice-daily temperature check-ins and closed-test reminders (13:30 &amp; 21:00).</string>
+    <string name="notif_fun_mute_action">Mute</string>
+    <string name="settings_fun_nudges_title">Funny Gamer Check-ins (13:30 &amp; 21:00)</string>
+    <string name="settings_fun_nudges_body">Twice-daily playful reminders to check your phone temperature, try Beast Mode, and keep your streak alive.</string>
+    <string name="settings_fun_nudges_test_cta">Send Funny Notification Now (Preview)</string>
+    <string name="fun_nudge_1_title">🌡️ Dear Tester, Heat Check!</string>
+    <string name="fun_nudge_1_body">Your phone is at %1$s right now — super chill! Jump into a match before it gets bored 😄🔥</string>
+    <string name="fun_nudge_2_title">🚨 Do-Not-Uninstall Roll Call!</string>
+    <string name="fun_nudge_2_body">Still keeping FpsPal on your phone, right? Keep it for 14 days and your lifetime Pro gift is locked in 👑</string>
+    <string name="fun_nudge_3_title">👑 Claim Your Lifetime Pro Gift!</string>
+    <string name="fun_nudge_3_body">Psst champion! Connect your Google Mail inside FpsPal so your free lifetime Pro gift links automatically 🎁</string>
+    <string name="fun_nudge_4_title">🧪 Tap Every Button Challenge!</string>
+    <string name="fun_nudge_4_body">Go wild and tap every button today — if you break anything, brag about it in the yellow feedback icon 😎</string>
+    <string name="fun_nudge_5_title">☕ Evening Match Time!</string>
+    <string name="fun_nudge_5_body">Your squad is waiting in the lobby! Launch through FpsPal so your phone does not turn into a toaster 🎮</string>
+    <string name="fun_nudge_6_title">😂 Tiny 1.5 MB Companion!</string>
+    <string name="fun_nudge_6_body">We are smaller than a single chat meme photo — let us chill in the corner for 14 days, legend ❤️</string>
+    <string name="fun_nudge_7_title">🔥 Beast Mode Is Calling!</string>
+    <string name="fun_nudge_7_body">Zero fake cleaner scores here! Open Device Health to check your real free RAM and heat headroom.</string>
+    <string name="fun_nudge_8_title">🏅 Pioneer Tester Check-in</string>
+    <string name="fun_nudge_8_body">After your match, tap Runs Smooth or Ran Hot — enjoy the vibes and see you in the next game! 🚀</string>
 </resources>

@@ -24,8 +24,12 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.LocalContext
+import com.huseyindev.framesafe.data.prefs.CockpitSyncStore
+import com.huseyindev.framesafe.data.session.TesterNudgeScheduler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -246,6 +250,63 @@ fun SettingsScreen(
                                 style = MaterialTheme.typography.labelMedium
                             )
                         }
+                    }
+                }
+            }
+        }
+
+        // Twice-daily funny gamer & tester notifications card (13:30 & 21:00)
+        item(key = "fun_nudges_card") {
+            val ctx = LocalContext.current
+            val syncStore = remember(ctx) { CockpitSyncStore(ctx) }
+            var nudgesEnabled by remember { mutableStateOf(syncStore.isFunNudgesEnabled()) }
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_fun_nudges_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = nudgesEnabled,
+                            onCheckedChange = { checked ->
+                                nudgesEnabled = checked
+                                syncStore.writeFunNudgesEnabled(checked)
+                                TesterNudgeScheduler.ensureNextSlotScheduled(ctx)
+                                if (!checked) TesterNudgeScheduler.dismiss(ctx)
+                            }
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.settings_fun_nudges_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedButton(
+                        onClick = { TesterNudgeScheduler.showNextFunNudge(ctx, force = true) },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_fun_nudges_test_cta),
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
                 }
             }

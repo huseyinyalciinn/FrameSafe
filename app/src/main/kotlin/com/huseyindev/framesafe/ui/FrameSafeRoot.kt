@@ -55,6 +55,7 @@ import com.huseyindev.framesafe.data.feedback.FeedbackCategory
 import com.huseyindev.framesafe.data.model.ComfortMode
 import com.huseyindev.framesafe.data.session.ActiveGameSession
 import com.huseyindev.framesafe.data.session.GameSessionNotificationController
+import com.huseyindev.framesafe.data.session.TesterNudgeScheduler
 import com.huseyindev.framesafe.data.system.SystemShortcuts
 import com.huseyindev.framesafe.ui.common.readableSocName
 import com.huseyindev.framesafe.ui.common.resolveLanguageCode
@@ -99,6 +100,7 @@ fun FrameSafeRoot(
             }
         }
         container.playBillingManager.connectAndRefresh()
+        TesterNudgeScheduler.ensureNextSlotScheduled(baseContext)
     }
 
     val googleAccountPickerLauncher = rememberLauncherForActivityResult(
@@ -184,6 +186,16 @@ fun FrameSafeRoot(
                     localizedContext.getString(R.string.launch_error_message),
                     Toast.LENGTH_SHORT
                 ).show()
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val syncStore = com.huseyindev.framesafe.data.prefs.CockpitSyncStore(baseContext)
+            if (!syncStore.hasShownInitialNotifPrompt() && !GameSessionNotificationController.canPostNotifications(baseContext)) {
+                syncStore.markInitialNotifPromptShown()
+                notificationPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
     }

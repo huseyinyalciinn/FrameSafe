@@ -314,4 +314,28 @@
     <string name="theme_elite_gold">👑 Şampiyon Altını</string>
     <string name="theme_cyber_emerald">⚡ Siber Zümrüt</string>
     <string name="theme_classic">Klasik</string>
+
+    <!-- v0.5.1 Günde 2 Kez Komik Oyuncu & Tester Bildirimleri -->
+    <string name="notif_channel_fun_name">Komik Oyuncu &amp; Tester Bildirimleri</string>
+    <string name="notif_channel_fun_desc">Günde 2 kez (13:30 &amp; 21:00) samimi sıcaklık yoklaması ve kapalı test hatırlatmaları.</string>
+    <string name="notif_fun_mute_action">Sustur</string>
+    <string name="settings_fun_nudges_title">Komik Bildirimler (13:30 &amp; 21:00)</string>
+    <string name="settings_fun_nudges_body">Günde 2 kez tatlı tatlı telefon sıcaklığını yoklayan, 14 gün sayacını hatırlatan samimi bildirimler.</string>
+    <string name="settings_fun_nudges_test_cta">Şimdi Komik Bildirim Gönder (Test Et)</string>
+    <string name="fun_nudge_1_title">🌡️ Sayın Denek, Sıcaklık Yoklaması!</string>
+    <string name="fun_nudge_1_body">Telefonun şu an %1$s — buz gibi yatıyor kanka, bir el oyuna gir de dar boğaz olmasın 😄🔥</string>
+    <string name="fun_nudge_2_title">🚨 Sakın Silmeyin Yoklaması!</string>
+    <string name="fun_nudge_2_body">Kıymetli testerımız, FpsPal hâlâ telefonda duruyor değil mi? Biri silerse Google kronometresi ağlıyormuş 😂</string>
+    <string name="fun_nudge_3_title">👑 Ömür Boyu Pro Hediyeni Unutma!</string>
+    <string name="fun_nudge_3_body">Şşşt şampiyon! İçeriden Gmail hesabını bağladın mı? Yayına çıkınca ömür boyu ücretsiz Pro hediyen hazır 🎁</string>
+    <string name="fun_nudge_4_title">🧪 Hırçınca Tuşlara Basma Vakti!</string>
+    <string name="fun_nudge_4_body">Sayın denek, bugün hiçbir tuşa hırçınca basmadın! Aç kurcala, bozabilirsen sarı öneri balonundan hava at 😎</string>
+    <string name="fun_nudge_5_title">☕ Akşam Mesaisi &amp; Tost Makinesi Kontrolü</string>
+    <string name="fun_nudge_5_body">Takım lobide seni bekliyor! Maça FpsPal üzerinden gir de 15. dakikada telefon el ısıtıcısına dönmesin 🎮</string>
+    <string name="fun_nudge_6_title">😂 1,5 MB\'lık Tatlı Darboğaz!</string>
+    <string name="fun_nudge_6_body">WhatsApp\'taki tek bir günaydın resminden küçüğüz kanka — 14 gün köşede dursun, çaylar şirketten ❤️</string>
+    <string name="fun_nudge_7_title">🔥 Canavar Modu Seni Çağırıyor!</string>
+    <string name="fun_nudge_7_body">Sahte temizlik şovu yok! Cihaz Sağlığı sekmesine girip telefonunun gerçek boş RAM gücüne baktın mı?</string>
+    <string name="fun_nudge_8_title">🏅 Kadim Tester Rütbe Kontrolü</string>
+    <string name="fun_nudge_8_body">Maçtan çıkınca Bende Stabil mi Isındı mı oyla canlar; ortamın tadını çıkarın, byesss! 🚀</string>
 </resources>
