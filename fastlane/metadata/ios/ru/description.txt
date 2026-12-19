@@ -1,0 +1,10 @@
+FpsPal определяет реальный чип, Metal GPU, память, экран 60 Гц или 120 Гц ProMotion и официальный тепловой статус, чтобы рекомендовать комфортные игровые настройки.
+
+- 13 популярных игр и 3 режима комфорта.
+- Dynamic Island и виджеты экрана «Домой».
+- Предупреждения о режиме энергосбережения (ограничение 60 Гц) и нехватке памяти.
+- Без рекламы, без трекинга, без вмешательства в файлы игр. Подписка FpsPal Elite Pro продлевается автоматически, если не отменена за 24 часа.
+
+Privacy Policy: https://huseyinyalciinn.github.io/FrameSafe/privacy/
+Terms of Use (EULA): https://huseyinyalciinn.github.io/FrameSafe/terms/
+FpsPal is an independent companion guide and is not affiliated with or endorsed by any game publisher.

@@ -1,0 +1,11 @@
+FpsPal membaca chip, Metal GPU, memori, layar 60Hz atau 120Hz ProMotion, dan status termal resmi perangkatmu untuk memberikan resep pengaturan dalam game yang lebih sejuk dan stabil.
+
+- 13 game populer dengan 3 mode kenyamanan: Sejuk & Hemat Baterai, Seimbang Lancar, FPS Stabil Maks.
+- Dynamic Island & Widget Layar Utama untuk cek kesiapan termal dan ganti mode cepat.
+- Cek Kesiapan Game: peringatan Mode Daya Rendah (60Hz) dan ruang penyimpanan rendah.
+- Riwayat termal & baterai pasca-match di perangkat.
+- Tanpa iklan, tanpa pelacakan, tanpa menyentuh file game. FpsPal Elit Pro opsional diperpanjang otomatis kecuali dibatalkan 24 jam sebelumnya.
+
+Privacy Policy: https://huseyinyalciinn.github.io/FrameSafe/privacy/
+Terms of Use (EULA): https://huseyinyalciinn.github.io/FrameSafe/terms/
+FpsPal is an independent companion guide and is not affiliated with or endorsed by any game publisher.

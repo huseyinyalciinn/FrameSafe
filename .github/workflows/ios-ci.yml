@@ -1,0 +1,172 @@
+name: iOS CI (Swift Tests, XcodeGen, Simulator QA & TestFlight)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios-build-and-qa:
+    name: Swift Test, XcodeGen, iPhone/iPad Simulator Build & MP4 QA
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run iOS Metadata, Privacy, C1 & Worker Tests
+        run: |
+          node tools/check_ios_metadata.mjs
+          node --test backend/framesafe-worker/test/worker.test.mjs
+
+      - name: Run FpsPalCore Swift Package Unit Tests
+        working-directory: ios/Packages/FpsPalCore
+        run: swift test --parallel
+
+      - name: Generate Xcode Project with XcodeGen
+        run: |
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+          cd ios
+          xcodegen generate
+
+      - name: Discover Available iPhone Pro & iPad Pro Simulator UDIDs
+        run: |
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json, subprocess
+          data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]).decode())
+          iphones, ipads = [], []
+          for rt, devs in sorted(data.get("devices", {}).items(), reverse=True):
+              if "iOS" not in rt:
+                  continue
+              for d in devs:
+                  if not d.get("isAvailable"):
+                      continue
+                  name = d.get("name", "")
+                  if "iPhone" in name:
+                      iphones.append((name, d["udid"]))
+                  elif "iPad" in name:
+                      ipads.append((name, d["udid"]))
+          def pick(cands, prefs):
+              for p in prefs:
+                  for name, udid in cands:
+                      if p in name:
+                          return name, udid
+              return cands[0]
+          inm, iud = pick(iphones, ["iPhone 16 Pro", "iPhone 16", "iPhone 15 Pro", "iPhone"])
+          pnm, pud = pick(ipads, ["iPad Pro 13-inch", "iPad Pro (12.9-inch)", "iPad Pro", "iPad"])
+          print(f"IPHONE_SIM_NAME={inm}")
+          print(f"IPHONE_SIM_UDID={iud}")
+          print(f"IPAD_SIM_NAME={pnm}")
+          print(f"IPAD_SIM_UDID={pud}")
+          PY
+          echo "Selected iPhone: $IPHONE_SIM_NAME ($IPHONE_SIM_UDID)"
+          echo "Selected iPad:   $IPAD_SIM_NAME ($IPAD_SIM_UDID)"
+
+      - name: Build FpsPalApp & Embedded FpsPalWidgets (Simulator, Unsigned)
+        run: |
+          xcodebuild \
+            -project ios/FpsPal.xcodeproj \
+            -scheme FpsPalApp \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$IPHONE_SIM_UDID" \
+            -derivedDataPath ios/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+          test -f "ios/DerivedData/Build/Products/Debug-iphonesimulator/FpsPal.app/PrivacyInfo.xcprivacy"
+          test -f "ios/DerivedData/Build/Products/Debug-iphonesimulator/FpsPal.app/PlugIns/FpsPalWidgets.appex/PrivacyInfo.xcprivacy"
+          echo "Verified PrivacyInfo.xcprivacy bundled in both FpsPal.app and FpsPalWidgets.appex."
+
+      - name: Run iPhone Simulator Tour, Screenshots & 12s MP4 Video QA
+        run: |
+          mkdir -p ios/artifacts
+          APP_PATH="ios/DerivedData/Build/Products/Debug-iphonesimulator/FpsPal.app"
+          xcrun simctl boot "$IPHONE_SIM_UDID" || true
+          xcrun simctl bootstatus "$IPHONE_SIM_UDID" -b
+          xcrun simctl status_bar "$IPHONE_SIM_UDID" override --time "09:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+          xcrun simctl install "$IPHONE_SIM_UDID" "$APP_PATH"
+
+          xcrun simctl io "$IPHONE_SIM_UDID" recordVideo --codec=h264 ios/artifacts/ios-flow-iphone.mp4 &
+          REC_PID=$!
+          sleep 1
+          xcrun simctl launch "$IPHONE_SIM_UDID" com.huseyindev.framesafe --seed-demo-sessions --demo-tour
+          sleep 2
+          xcrun simctl io "$IPHONE_SIM_UDID" screenshot ios/artifacts/iphone_01_games_en.png
+          sleep 3
+          xcrun simctl io "$IPHONE_SIM_UDID" screenshot ios/artifacts/iphone_02_profile_en.png
+          sleep 3
+          xcrun simctl io "$IPHONE_SIM_UDID" screenshot ios/artifacts/iphone_03_health_en.png
+          sleep 3
+          xcrun simctl io "$IPHONE_SIM_UDID" screenshot ios/artifacts/iphone_04_elite_en.png
+          sleep 2
+          xcrun simctl io "$IPHONE_SIM_UDID" screenshot ios/artifacts/iphone_05_settings_tr.png
+
+          kill -INT "$REC_PID" || true
+          wait "$REC_PID" || true
+          xcrun simctl terminate "$IPHONE_SIM_UDID" com.huseyindev.framesafe || true
+          xcrun simctl shutdown "$IPHONE_SIM_UDID" || true
+
+          ls -lh ios/artifacts/
+          CRASHES=$(ls "$HOME/Library/Logs/DiagnosticReports"/FpsPal* 2>/dev/null | wc -l | tr -d ' ')
+          echo "FpsPal Simulator crash count: $CRASHES"
+          test "$CRASHES" -eq 0
+
+      - name: Run iPad Pro Simulator Layout Verification
+        run: |
+          APP_PATH="ios/DerivedData/Build/Products/Debug-iphonesimulator/FpsPal.app"
+          xcrun simctl boot "$IPAD_SIM_UDID" || true
+          xcrun simctl bootstatus "$IPAD_SIM_UDID" -b
+          xcrun simctl status_bar "$IPAD_SIM_UDID" override --time "09:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+          xcrun simctl install "$IPAD_SIM_UDID" "$APP_PATH"
+          xcrun simctl launch "$IPAD_SIM_UDID" com.huseyindev.framesafe --seed-demo-sessions
+          sleep 3
+          xcrun simctl io "$IPAD_SIM_UDID" screenshot ios/artifacts/ipad_01_games_en.png
+          xcrun simctl terminate "$IPAD_SIM_UDID" com.huseyindev.framesafe || true
+          xcrun simctl shutdown "$IPAD_SIM_UDID" || true
+
+      - name: Upload iOS Simulator Screenshots & MP4 QA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fpspal-ios-simulator-qa
+          path: ios/artifacts/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Optional Signed Archive & TestFlight Upload
+        # NOTE: Never use secrets inside step-level `if:`. Pass via env and branch in bash.
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8_BASE64" ] && [ -n "$APPLE_TEAM_ID" ]; then
+            mkdir -p "$HOME/.appstoreconnect/private_keys"
+            echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+            xcodebuild \
+              -project ios/FpsPal.xcodeproj \
+              -scheme FpsPalApp \
+              -configuration Release \
+              -archivePath ios/DerivedData/FpsPal.xcarchive \
+              DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+              -authenticationKeyID "$ASC_KEY_ID" \
+              -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+              archive
+            echo "Release archive built; ready for exportArchive & TestFlight upload."
+          else
+            echo "App Store Connect secrets not configured yet; skipping TestFlight upload."
+          fi

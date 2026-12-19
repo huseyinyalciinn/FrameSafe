@@ -1,6 +1,6 @@
 # FpsPal Privacy Policy / Gizlilik Politikası
 
-**Effective date / Yürürlük tarihi:** 19 December 2026 / 19 Aralık 2026 (`v0.5.0` update)
+**Effective date / Yürürlük tarihi:** 19 December 2026 / 19 Aralık 2026 (`Android v0.5.1` & `iOS v1.0.0` update)
 **App / Uygulama:** FpsPal (formerly "FrameSafe" / eski adıyla "FrameSafe"; `com.huseyindev.framesafe`), version 0.2.0 and later
 **Developer / Geliştirici:** Hüseyin Yalçın — huseyinyalciinn@gmail.com
 
@@ -10,7 +10,7 @@
 
 ## English
 
-FpsPal is an independent Android app and quick-launch game cockpit that suggests hardware-matched in-game graphics and frame-rate settings for your phone. This policy explains what data the app uses, what leaves your device and why. In short: **no mandatory account, no ads, no advertising ID, no tracking, no selling of data.**
+FpsPal is an independent Android, iOS, and iPadOS app and quick-launch game cockpit that suggests hardware-matched in-game graphics and frame-rate settings for your device. This policy explains what data the app uses, what leaves your device and why. In short: **no mandatory account, no ads, no advertising ID, no tracking, no selling of data.**
 
 ### 1. Data that stays on your device
 The following is read or stored only on your phone and is never sent to us automatically:
@@ -40,7 +40,7 @@ No account, name or email address is requested. Please avoid typing personal con
 
 **d) Settings database updates.** At most once a day the app downloads a small catalog file over HTTPS. No personal data is included in these requests. As with any internet request, the hosting providers receive your IP address to deliver the file.
 
-**e) Optional Google Account cloud sync & Google Play purchases (`v0.5.0`).** If you choose to connect your Google Mail account inside FpsPal, we store a masked email reference, your chosen display name, membership tier, Elite theme choice, and synced preferences on Cloudflare D1 so your settings stay safe across devices. Optional Pro / Beast Mode upgrades are processed exclusively by Google Play Billing; when synced, the Google Play purchase token is transmitted over HTTPS solely for server-side receipt verification with Google Play Developer API (the raw token is never stored—only a one-way SHA-256 hash is kept). FpsPal never sees your payment card details. You can permanently delete your cloud account record at any time inside **Settings → Delete Account & Cloud Data** or by emailing huseyinyalciinn@gmail.com.
+**e) Optional Google / Apple Account cloud sync & Store purchases (`Android v0.5.0+` & `iOS v1.0.0+`).** If you choose to connect your Google account (Android) or Sign in with Apple (iOS/iPadOS) inside FpsPal, we store a masked email reference, your chosen display name, membership tier, Elite theme choice, and synced preferences on Cloudflare D1 so your settings stay safe across devices. Optional Pro upgrades are processed exclusively by Google Play Billing (Android) or Apple StoreKit 2 (iOS/iPadOS); purchase verification tokens/JWS are transmitted over HTTPS solely for server-side receipt verification (raw tokens are never stored—only a one-way SHA-256 hash is kept). FpsPal never sees your payment card details. You can permanently delete your cloud account record (including Sign in with Apple token revocation via Apple `/auth/revoke`) at any time inside **Settings → Delete Account & Cloud Data** or by emailing huseyinyalciinn@gmail.com.
 
 ### 3. Service providers
 - **Cloudflare, Inc.** (Workers and D1) hosts the voting, feedback, and optional Google account sync API and processes data on our behalf.

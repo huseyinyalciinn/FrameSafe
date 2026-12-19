@@ -1,0 +1,1 @@
+Lanzamiento inicial con 13 juegos, Dynamic Island, widgets e interfaz en 5 idiomas.

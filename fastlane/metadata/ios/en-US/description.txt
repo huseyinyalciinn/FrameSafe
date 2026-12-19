@@ -1,0 +1,16 @@
+FpsPal detects your device's real chip, Metal GPU, memory, 60Hz or 120Hz ProMotion display, and official thermal state to recommend comfortable in-game graphics and frame-rate recipes.
+
+NATIVE GAMING COCKPIT
+- Automatic chip & ProMotion refresh rate matching across 13 popular competitive titles.
+- Dynamic Island & Lock Screen Live Activity: switch between Cool & Battery, Balanced Smooth, and Max Stable FPS without leaving your match.
+- Home Screen & Lock Screen Game Dock Widgets showing live thermal readiness.
+- Gaming Readiness X-Ray: alerts you when Low Power Mode silently caps 120Hz displays to 60Hz or when low free storage risks shader stutters.
+- On-device Match Thermal & Battery History chart with shareable OLED match cards.
+
+HONEST & PRIVATE
+- Zero ads, zero tracking, zero game file modification.
+- Optional FpsPal Elite Pro unlocks 90-day thermal history, 3 OLED themes, Gold share cards, and unlimited pinned games. Subscriptions auto-renew unless canceled at least 24 hours before period end.
+
+Privacy Policy: https://huseyinyalciinn.github.io/FrameSafe/privacy/
+Terms of Use (EULA): https://huseyinyalciinn.github.io/FrameSafe/terms/
+FpsPal is an independent companion guide and is not affiliated with or endorsed by any game publisher.

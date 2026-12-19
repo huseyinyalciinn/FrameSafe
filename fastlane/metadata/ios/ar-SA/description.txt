@@ -1,0 +1,10 @@
+يقرأ FpsPal المعالج الحقيقي ورسوميات Metal والذاكرة وشاشة 60Hz أو 120Hz ProMotion وحالة الحرارة الرسمية ليقترح إعدادات داخل اللعبة تحافظ على البرودة والاستقرار.
+
+- 13 لعبة شهيرة مع 3 أوضاع للراحة.
+- Dynamic Island وودجت الشاشة الرئيسية.
+- تنبيه وضع الطاقة المنخفضة (تقييد 60Hz) وانخفاض المساحة التخزينية.
+- بدون إعلانات، بدون تتبع، ولا يعدل ملفات الألعاب. يتجدد اشتراك FpsPal Elite Pro الاختياري تلقائياً ما لم يُلغَ قبل 24 ساعة.
+
+Privacy Policy: https://huseyinyalciinn.github.io/FrameSafe/privacy/
+Terms of Use (EULA): https://huseyinyalciinn.github.io/FrameSafe/terms/
+FpsPal is an independent companion guide and is not affiliated with or endorsed by any game publisher.

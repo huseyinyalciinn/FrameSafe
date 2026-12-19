@@ -29,3 +29,18 @@ Thumbs.db
 
 # Raw device screenshot captures (final assets live in fastlane/metadata/android/)
 store_assets/
+
+# iOS signing secrets, XcodeGen outputs & build artifacts
+*.p8
+*.mobileprovision
+*.cer
+*.ipa
+*.dSYM.zip
+ios/certs/
+ios/*.xcodeproj/
+ios/*.xcworkspace/
+ios/.build/
+ios/Packages/*/.build/
+ios/DerivedData/
+xcuserdata/
+

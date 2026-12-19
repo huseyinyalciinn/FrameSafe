@@ -36,8 +36,8 @@ class BundledCatalogValidationTest {
         val catalog = loadBundledCatalog()
 
         assertEquals(1, catalog.schemaVersion)
-        assertEquals("2026.12.19.1", catalog.catalogVersion)
-        assertTrue("Expected at least 50 SoCs, found ${catalog.socCatalog.size}", catalog.socCatalog.size >= 50)
+        assertEquals("2026.12.19.2", catalog.catalogVersion)
+        assertTrue("Expected at least 64 SoCs including Apple Silicon, found ${catalog.socCatalog.size}", catalog.socCatalog.size >= 64)
         assertTrue("Expected device overrides to be populated", catalog.deviceOverrides.size >= 8)
         assertEquals("Expected 13 catalog games", 13, catalog.games.size)
 
@@ -139,6 +139,20 @@ class BundledCatalogValidationTest {
         assertEquals(ComfortTier.TIER_D, budgetResults.first().classification.effectiveTier)
         assertTrue(budgetResults.all { it.effectiveTargetFps <= 60 })
         assertTrue(budgetResults.first().adjustments.any { it.type == RuntimeAdjustmentType.RAM_TIER_STEP_DOWN })
+
+        // 4. Apple iPhone 16 Pro (A18 Pro, 120 Hz ProMotion -> TIER_S, 120 FPS)
+        val iphone16Pro = makeHw("Apple", "Apple", "iPhone17,1", "iPhone17,1", "Apple A18 Pro GPU", 8.0f, 120)
+        val iphone16ProPubg = resolver.resolveForGameId(catalog, "pubg_mobile", iphone16Pro, ComfortMode.MAX_STABLE)!!
+        assertEquals(ComfortTier.TIER_S, iphone16ProPubg.classification.effectiveTier)
+        assertEquals("apple_a18_pro", iphone16ProPubg.classification.matchedSoc?.id)
+        assertEquals(120, iphone16ProPubg.effectiveTargetFps)
+
+        // 5. Apple iPhone 16 (A18, 60 Hz panel -> TIER_S capped to 60 FPS by panel)
+        val iphone16 = makeHw("Apple", "Apple", "iPhone17,3", "iPhone17,3", "Apple A18 GPU", 8.0f, 60)
+        val iphone16Pubg = resolver.resolveForGameId(catalog, "pubg_mobile", iphone16, ComfortMode.MAX_STABLE)!!
+        assertEquals(ComfortTier.TIER_S, iphone16Pubg.classification.effectiveTier)
+        assertEquals(60, iphone16Pubg.effectiveTargetFps)
+        assertTrue(iphone16Pubg.adjustments.any { it.type == RuntimeAdjustmentType.DISPLAY_HZ_FPS_CAP })
     }
 
     @Test

@@ -237,7 +237,7 @@ function jsonLd(l) {
     description: l.description,
     url: abs(l.path),
     inLanguage: l.hreflang,
-    operatingSystem: "Android 8.0+",
+    operatingSystem: "Android 8.0+, iOS 17.0+",
     applicationCategory: "UtilitiesApplication",
     softwareVersion: VERSION,
     installUrl: PLAY_URL,
@@ -875,6 +875,8 @@ function sitemap(entries) {
     .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${abs("")}"/>`).join("\n");
   const urls = LOCALES.map((l) => `  <url>\n    <loc>${abs(l.path)}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n${alternates}\n  </url>`);
   urls.push(`  <url>\n    <loc>${abs("privacy/")}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n  </url>`);
+  urls.push(`  <url>\n    <loc>${abs("terms/")}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n  </url>`);
+  urls.push(`  <url>\n    <loc>${abs("support/")}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n  </url>`);
   urls.push(`  <url>\n    <loc>${abs("beast/")}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n  </url>`);
   urls.push(`  <url>\n    <loc>${abs("guides/")}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n  </url>`);
   for (const e of entries) {
@@ -925,11 +927,72 @@ a:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offse
 const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b1020"/><path d="M32 10 52 32 32 54 12 32Z" fill="#4fd1c5"/></svg>
 `;
 
+function termsPage() {
+  const url = abs("terms/");
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FpsPal Terms of Use (EULA)</title>
+  <meta name="description" content="Terms of Use and End User License Agreement (EULA) for FpsPal on Android and iOS, including optional Elite Pro subscriptions.">
+  <link rel="canonical" href="${url}">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="top"><a class="brand" href="../"><span class="logo" aria-hidden="true">◆</span> FpsPal</a></header>
+  <main class="doc">
+    <h1>Terms of Use (EULA)</h1>
+    <p>FpsPal is an independent companion settings guide for mobile games. It does not modify game files, game memory, or system partitions.</p>
+    <h2>Subscriptions &amp; Purchases</h2>
+    <p>Optional FpsPal Elite Pro plans on Apple App Store are governed by Apple's Standard End User License Agreement (<a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple Standard EULA</a>). Subscriptions renew automatically unless canceled at least 24 hours before the end of the current billing period in your Apple ID Account Settings.</p>
+    <h2>Contact</h2>
+    <p>Questions or account requests: <a href="mailto:${CONTACT}">${CONTACT}</a> · <a href="../privacy/">Privacy Policy</a> · <a href="../support/">Support</a></p>
+  </main>
+  <footer><p class="small">© 2026 FpsPal</p></footer>
+</body>
+</html>
+`;
+}
+
+function supportPage() {
+  const url = abs("support/");
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FpsPal Support &amp; Account Help</title>
+  <meta name="description" content="Official FpsPal support page for iOS, iPadOS, and Android: in-app feedback, Restore Purchases, and cloud account deletion.">
+  <link rel="canonical" href="${url}">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="top"><a class="brand" href="../"><span class="logo" aria-hidden="true">◆</span> FpsPal</a></header>
+  <main class="doc">
+    <h1>FpsPal Support</h1>
+    <p>Need help with FpsPal on iPhone, iPad, or Android? Reach us directly at <a href="mailto:${CONTACT}">${CONTACT}</a> or use the in-app Quick Feedback sheet.</p>
+    <h2>Account &amp; Cloud Data Deletion</h2>
+    <p>You can permanently delete your optional cloud sync record inside the app via <strong>Settings → Delete Account &amp; Cloud Data</strong> (which also revokes Sign in with Apple tokens), or by emailing <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>
+    <h2>Restore Purchases</h2>
+    <p>Open <strong>Elite Club → Restore Purchases</strong> to restore any active App Store or Google Play purchase.</p>
+    <p><a href="../privacy/">Privacy Policy</a> · <a href="../terms/">Terms of Use (EULA)</a></p>
+  </main>
+  <footer><p class="small">© 2026 FpsPal</p></footer>
+</body>
+</html>
+`;
+}
+
 export function buildFiles() {
   const entries = getGuideEntries();
   const files = {};
   for (const l of LOCALES) files[join(l.path, "index.html")] = landing(l);
   files["privacy/index.html"] = privacyPage();
+  files["terms/index.html"] = termsPage();
+  files["support/index.html"] = supportPage();
   files["beast/index.html"] = beastCompanionPage();
   files["beast/fpspal-beast.ps1"] = BEAST_PS1;
   files["beast/fpspal-beast.sh"] = BEAST_SH;

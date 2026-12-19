@@ -930,3 +930,267 @@ test("POST /v1/account/sync preserves FOUNDER_TESTER_LIFETIME Pro across strictM
   assert.equal(lateBody.founderTester, false);
   assert.equal(lateBody.purchaseVerified, false);
 });
+
+// --- iOS StoreKit 2 JWS (P-384 Root -> P-256 Inter -> P-256 Leaf) & Sign in with Apple /auth/revoke Tests ---
+
+function derLen(n) {
+  if (n < 0x80) return Uint8Array.from([n]);
+  if (n < 0x100) return Uint8Array.from([0x81, n]);
+  return Uint8Array.from([0x82, (n >> 8) & 0xff, n & 0xff]);
+}
+
+function derWrap(tag, ...parts) {
+  const total = parts.reduce((acc, p) => acc + p.length, 0);
+  const lenBytes = derLen(total);
+  const out = new Uint8Array(1 + lenBytes.length + total);
+  out[0] = tag;
+  out.set(lenBytes, 1);
+  let pos = 1 + lenBytes.length;
+  for (const p of parts) {
+    out.set(p, pos);
+    pos += p.length;
+  }
+  return out;
+}
+
+function derInt(bytes) {
+  let s = bytes;
+  while (s.length > 1 && s[0] === 0 && (s[1] & 0x80) === 0) s = s.subarray(1);
+  if (s[0] & 0x80) {
+    const padded = new Uint8Array(s.length + 1);
+    padded[0] = 0;
+    padded.set(s, 1);
+    s = padded;
+  }
+  return derWrap(0x02, s);
+}
+
+function p1363ToDerEcdsa(sigBytes) {
+  const half = sigBytes.length / 2;
+  return derWrap(0x30, derInt(sigBytes.subarray(0, half)), derInt(sigBytes.subarray(half)));
+}
+
+async function buildMockX509Cert(subjectPublicKey, issuerPrivateKey, issuerHash) {
+  const spki = new Uint8Array(await crypto.subtle.exportKey("spki", subjectPublicKey));
+  const version = derWrap(0xa0, derWrap(0x02, Uint8Array.from([2])));
+  const serial = derWrap(0x02, Uint8Array.from([1]));
+  const alg = derWrap(0x30, derWrap(0x06, Uint8Array.from([0x2a, 0x86, 0x48, 0xce, 0x3d, 0x04, 0x03, 0x02])));
+  const name = derWrap(0x30);
+  const validity = derWrap(0x30);
+  const tbs = derWrap(0x30, version, serial, alg, name, validity, name, spki);
+  const sigP1363 = new Uint8Array(
+    await crypto.subtle.sign({ name: "ECDSA", hash: issuerHash }, issuerPrivateKey, tbs)
+  );
+  const sigDer = p1363ToDerEcdsa(sigP1363);
+  const bitString = new Uint8Array(1 + sigDer.length);
+  bitString[0] = 0;
+  bitString.set(sigDer, 1);
+  return derWrap(0x30, tbs, alg, derWrap(0x03, bitString));
+}
+
+function b64Url(buf) {
+  return Buffer.from(buf).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function buildSignedAppleJwsChain(payloadObj) {
+  const rootKp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-384" }, true, ["sign", "verify"]);
+  const interKp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const leafKp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+
+  const rootDer = await buildMockX509Cert(rootKp.publicKey, rootKp.privateKey, "SHA-384");
+  const interDer = await buildMockX509Cert(interKp.publicKey, rootKp.privateKey, "SHA-384");
+  const leafDer = await buildMockX509Cert(leafKp.publicKey, interKp.privateKey, "SHA-256");
+
+  const headerB64 = b64Url(
+    JSON.stringify({
+      alg: "ES256",
+      x5c: [
+        Buffer.from(leafDer).toString("base64"),
+        Buffer.from(interDer).toString("base64"),
+        Buffer.from(rootDer).toString("base64"),
+      ],
+    })
+  );
+  const payloadB64 = b64Url(JSON.stringify(payloadObj));
+  const signingInput = `${headerB64}.${payloadB64}`;
+  const sig = await crypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" },
+    leafKp.privateKey,
+    new TextEncoder().encode(signingInput)
+  );
+  const rootDigest = await crypto.subtle.digest("SHA-256", rootDer);
+  const rootSha256 = Buffer.from(rootDigest).toString("hex");
+  return { jws: `${signingInput}.${b64Url(sig)}`, rootSha256 };
+}
+
+test("POST /v1/account/sync verifies iOS StoreKit 2 ES256 JWS x5c chain (P-384 root -> P-256 leaf)", async () => {
+  installGlobalCaches();
+  const db = new MockD1Database();
+  const ctx = createExecContext();
+  const tokenHash = validVoterHash("1");
+
+  const { jws, rootSha256 } = await buildSignedAppleJwsChain({
+    bundleId: "com.huseyindev.framesafe",
+    productId: "fpspal_pro_season_3m",
+    environment: "Production",
+    expiresDate: Date.now() + 86_400_000 * 90,
+    appAccountToken: "11111111-1111-4111-a111-111111111111",
+  });
+
+  const res = await worker.fetch(
+    new Request("https://api.example.test/v1/account/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "10.0.0.1" },
+      body: JSON.stringify({
+        platform: "ios",
+        email: "iosgamer@privaterelay.appleid.com",
+        tokenHash,
+        displayName: "iOS Player",
+        tier: "PRO",
+        activeSku: "fpspal_pro_season_3m",
+        eliteTheme: "ELITE_GOLD",
+        appleTransactionJws: jws,
+        appleAppAccountToken: "11111111-1111-4111-a111-111111111111",
+      }),
+    }),
+    { DB: db, STRICT_BILLING_ENFORCEMENT: "true", APPLE_TRUSTED_ROOT_SHA256: rootSha256 },
+    ctx
+  );
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.tier, "PRO");
+  assert.equal(body.purchaseVerified, true);
+  assert.equal(body.activeSku, "fpspal_pro_season_3m");
+});
+
+test("POST /v1/account/sync rejects untrusted root or revoked iOS JWS in strict mode", async () => {
+  installGlobalCaches();
+  const db = new MockD1Database();
+  const ctx = createExecContext();
+  const tokenHash = validVoterHash("2");
+
+  const { jws: revokedJws, rootSha256 } = await buildSignedAppleJwsChain({
+    bundleId: "com.huseyindev.framesafe",
+    productId: "fpspal_pro_lifetime",
+    environment: "Production",
+    revocationDate: Date.now() - 1000,
+  });
+
+  const revokedRes = await worker.fetch(
+    new Request("https://api.example.test/v1/account/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "10.0.0.2" },
+      body: JSON.stringify({
+        platform: "ios",
+        email: "refund@appleid.fpspal.app",
+        tokenHash,
+        tier: "PRO",
+        activeSku: "fpspal_pro_lifetime",
+        appleTransactionJws: revokedJws,
+      }),
+    }),
+    { DB: db, STRICT_BILLING_ENFORCEMENT: "true", APPLE_TRUSTED_ROOT_SHA256: rootSha256 },
+    ctx
+  );
+  const revokedBody = await revokedRes.json();
+  assert.equal(revokedBody.tier, "FREE");
+  assert.equal(revokedBody.purchaseVerified, false);
+
+  // Untrusted root (default Apple Root CA - G3 won't match mock root)
+  const untrustedRes = await worker.fetch(
+    new Request("https://api.example.test/v1/account/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "10.0.0.2" },
+      body: JSON.stringify({
+        platform: "ios",
+        email: "spoof@appleid.fpspal.app",
+        tokenHash,
+        tier: "PRO",
+        activeSku: "fpspal_pro_lifetime",
+        appleTransactionJws: revokedJws,
+      }),
+    }),
+    { DB: db, STRICT_BILLING_ENFORCEMENT: "true" },
+    ctx
+  );
+  const untrustedBody = await untrustedRes.json();
+  assert.equal(untrustedBody.tier, "FREE");
+  assert.equal(untrustedBody.purchaseVerified, false);
+});
+
+test("DELETE /v1/account revokes Sign in with Apple token via /auth/token + /auth/revoke and deletes D1 row", async () => {
+  installGlobalCaches();
+  const db = new MockD1Database();
+  const ctx = createExecContext();
+  const tokenHash = validVoterHash("3");
+
+  const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const pkcs8 = await crypto.subtle.exportKey("pkcs8", kp.privateKey);
+  const pemBody = Buffer.from(pkcs8).toString("base64").match(/.{1,64}/g).join("\n");
+  const pem = `-----BEGIN PRIVATE KEY-----\n${pemBody}\n-----END PRIVATE KEY-----`;
+
+  const origFetch = globalThis.fetch;
+  const calledUrls = [];
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    calledUrls.push(u);
+    if (u === "https://appleid.apple.com/auth/token") {
+      return new Response(JSON.stringify({ refresh_token: "apple_ref_tok_123" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    if (u === "https://appleid.apple.com/auth/revoke") {
+      return new Response("", { status: 200 });
+    }
+    return new Response("not found", { status: 404 });
+  };
+
+  try {
+    await worker.fetch(
+      new Request("https://api.example.test/v1/account/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "10.0.0.3" },
+        body: JSON.stringify({
+          platform: "ios",
+          email: "del@appleid.fpspal.app",
+          tokenHash,
+          tier: "FREE",
+        }),
+      }),
+      { DB: db },
+      ctx
+    );
+    assert.equal(db.tables.user_accounts.size, 1);
+
+    const delRes = await worker.fetch(
+      new Request("https://api.example.test/v1/account", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "10.0.0.3" },
+        body: JSON.stringify({
+          email: "del@appleid.fpspal.app",
+          tokenHash,
+          appleAuthorizationCode: "c1234567890abcdef",
+        }),
+      }),
+      {
+        DB: db,
+        APPLE_SIWA_PRIVATE_KEY_PEM: pem,
+        APPLE_SIWA_KEY_ID: "KEY1234567",
+        APPLE_TEAM_ID: "TEAM123456",
+      },
+      ctx
+    );
+    assert.equal(delRes.status, 200);
+    const delBody = await delRes.json();
+    assert.equal(delBody.status, "deleted");
+    assert.equal(delBody.appleTokenRevoked, true);
+    assert.equal(db.tables.user_accounts.size, 0);
+    assert.deepEqual(calledUrls, [
+      "https://appleid.apple.com/auth/token",
+      "https://appleid.apple.com/auth/revoke",
+    ]);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});

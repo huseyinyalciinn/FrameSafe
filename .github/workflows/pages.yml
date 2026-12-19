@@ -35,7 +35,9 @@ jobs:
         with:
           node-version: 22
       - name: Store listing lint (limits + banned words)
-        run: node tools/check_store_metadata.mjs
+        run: |
+          node tools/check_store_metadata.mjs
+          node tools/check_ios_metadata.mjs
       - name: Generated site is up to date
         run: node tools/build_site.mjs --check
       - name: Site SEO lint (hreflang, JSON-LD, sitemap, links)

@@ -41,6 +41,15 @@ const PLAY_SKU_CATALOG = {
   fpspal_beast_pro_season_3m: { productType: "subs", tier: "BEAST_PRO" },
   fpspal_beast_pro_lifetime: { productType: "inapp", tier: "BEAST_PRO" },
 };
+const APPLE_SKU_CATALOG = {
+  fpspal_pro_monthly: { productType: "subs", tier: "PRO" },
+  fpspal_pro_season_3m: { productType: "subs", tier: "PRO" },
+  fpspal_pro_lifetime: { productType: "inapp", tier: "PRO" },
+};
+const APPLE_ROOT_CA_G3_SHA256 =
+  "63343abfb89a6a03ebb57e9b3f5fa7be7c4f5c756f3017b3a8c488c3653e9179";
+const VALID_APPLE_JWS = /^[A-Za-z0-9_-]{10,4096}\.[A-Za-z0-9_-]{10,4096}\.[A-Za-z0-9_-]{10,512}$/;
+const VALID_APPLE_TX_ID = /^[0-9]{1,32}$/;
 const ACTIVE_SUBSCRIPTION_STATES = new Set([
   "SUBSCRIPTION_STATE_ACTIVE",
   "SUBSCRIPTION_STATE_IN_GRACE_PERIOD",
@@ -54,7 +63,8 @@ let cachedGoogleAuth = {
 
 const MAX_BODY_BYTES = 2048;
 const MAX_FEEDBACK_BODY_BYTES = 4096;
-const MAX_ACCOUNT_BODY_BYTES = 8192;
+const MAX_ACCOUNT_BODY_BYTES = 16384;
+const MAX_DELETE_BODY_BYTES = 4096;
 const MAX_WRITES_PER_HOUR = 30;
 const MAX_FEEDBACK_PER_HOUR = 12;
 const MAX_ACCOUNT_SYNC_PER_HOUR = 60;
@@ -136,10 +146,10 @@ async function ensureFeedbackTable(db) {
 
 const CATALOG_MANIFEST = {
   schemaVersion: 1,
-  catalogVersion: "2026.12.19.1",
+  catalogVersion: "2026.12.19.2",
   profilesUrl:
     "https://raw.githubusercontent.com/huseyinyalciinn/FrameSafe/master/app/src/main/assets/profiles_v1.json",
-  sha256: "7515b1909ae0e0c93f2dbb420ded257bb50f0976ac9608e2de7214ee0e90712b",
+  sha256: "6ea087e7e4ab8749bd98f7a56a0a6fa0507e71650397f81c985ebb3f43cfeac4",
 };
 
 function jsonResponse(body, status = 200, extraHeaders = {}) {
@@ -153,12 +163,15 @@ function jsonResponse(body, status = 200, extraHeaders = {}) {
   });
 }
 
-async function sha256Hex(input) {
-  const bytes = new TextEncoder().encode(input);
+async function sha256HexBytes(bytes) {
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
+}
+
+async function sha256Hex(input) {
+  return sha256HexBytes(new TextEncoder().encode(input));
 }
 
 async function readBoundedJson(request, maxBytes) {
@@ -601,6 +614,315 @@ async function getGooglePlayAccessToken(env) {
   return accessToken;
 }
 
+function base64ToBytes(b64) {
+  const normalized = b64.replace(/-/g, "+").replace(/_/g, "/").replace(/\s+/g, "");
+  const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
+  const binary = atob(padded);
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
+  return out;
+}
+
+function readDerNode(bytes, offset) {
+  if (offset >= bytes.length) throw new Error("DER overflow");
+  const tag = bytes[offset];
+  let idx = offset + 1;
+  let len = bytes[idx++];
+  if (len & 0x80) {
+    const count = len & 0x7f;
+    len = 0;
+    for (let i = 0; i < count; i++) len = (len << 8) | bytes[idx++];
+  }
+  const end = idx + len;
+  if (end > bytes.length) throw new Error("DER length overflow");
+  return { tag, start: offset, contentStart: idx, end };
+}
+
+function readDerChildren(bytes, node) {
+  const children = [];
+  let pos = node.contentStart;
+  while (pos < node.end) {
+    const child = readDerNode(bytes, pos);
+    children.push(child);
+    pos = child.end;
+  }
+  return children;
+}
+
+function bytesContainSubsequence(haystack, needle) {
+  outer: for (let i = 0; i <= haystack.length - needle.length; i++) {
+    for (let j = 0; j < needle.length; j++) {
+      if (haystack[i + j] !== needle[j]) continue outer;
+    }
+    return true;
+  }
+  return false;
+}
+
+function derEcdsaSigToP1363(derSig, componentSize) {
+  const seq = readDerNode(derSig, 0);
+  const [rNode, sNode] = readDerChildren(derSig, seq);
+  const out = new Uint8Array(componentSize * 2);
+  for (const [node, targetOffset] of [
+    [rNode, 0],
+    [sNode, componentSize],
+  ]) {
+    let slice = derSig.subarray(node.contentStart, node.end);
+    while (slice.length > componentSize && slice[0] === 0) slice = slice.subarray(1);
+    if (slice.length > componentSize) throw new Error("ECDSA integer too large");
+    out.set(slice, targetOffset + (componentSize - slice.length));
+  }
+  return out;
+}
+
+function parseX509Minimal(derBytes) {
+  const rootSeq = readDerNode(derBytes, 0);
+  const top = readDerChildren(derBytes, rootSeq);
+  if (top.length < 3) throw new Error("Invalid X.509");
+  const tbsNode = top[0];
+  const sigBitString = top[2];
+  const tbsBytes = derBytes.subarray(tbsNode.start, tbsNode.end);
+  const sigRaw = derBytes.subarray(sigBitString.contentStart + 1, sigBitString.end);
+
+  const tbsChildren = readDerChildren(derBytes, tbsNode);
+  let idx = tbsChildren[0].tag === 0xa0 ? 1 : 0; // optional version [0]
+  // serialNumber (idx), signature (idx+1), issuer (idx+2), validity (idx+3), subject (idx+4), spki (idx+5)
+  const spkiNode = tbsChildren[idx + 5];
+  const spkiBytes = derBytes.subarray(spkiNode.start, spkiNode.end);
+
+  // OID 1.3.132.0.34 (secp384r1 / P-384) = 06 05 2b 81 04 00 22
+  const P384_OID = new Uint8Array([0x06, 0x05, 0x2b, 0x81, 0x04, 0x00, 0x22]);
+  const isP384 = bytesContainSubsequence(spkiBytes, P384_OID);
+  return {
+    tbsBytes,
+    spkiBytes,
+    sigRaw,
+    namedCurve: isP384 ? "P-384" : "P-256",
+    hashName: isP384 ? "SHA-384" : "SHA-256",
+    componentSize: isP384 ? 48 : 32,
+  };
+}
+
+async function verifyAppleStoreKitJws(env, jws, expectedSku, expectedAppAccountToken) {
+  if (!VALID_APPLE_JWS.test(jws)) return { verified: false };
+  const parts = jws.split(".");
+  let header;
+  let payload;
+  try {
+    header = JSON.parse(new TextDecoder().decode(base64ToBytes(parts[0])));
+    payload = JSON.parse(new TextDecoder().decode(base64ToBytes(parts[1])));
+  } catch {
+    return { verified: false };
+  }
+
+  if (header?.alg !== "ES256" || !Array.isArray(header?.x5c) || header.x5c.length !== 3) {
+    return { verified: false };
+  }
+
+  try {
+    const leafDer = base64ToBytes(header.x5c[0]);
+    const interDer = base64ToBytes(header.x5c[1]);
+    const rootDer = base64ToBytes(header.x5c[header.x5c.length - 1]);
+
+    const trustedRoot = (env?.APPLE_TRUSTED_ROOT_SHA256 || APPLE_ROOT_CA_G3_SHA256).toLowerCase();
+    const actualRootHash = await sha256HexBytes(rootDer);
+    if (actualRootHash !== trustedRoot) {
+      return { verified: false };
+    }
+
+    const leaf = parseX509Minimal(leafDer);
+    const inter = parseX509Minimal(interDer);
+    const root = parseX509Minimal(rootDer);
+
+    // Verify Root -> Intermediate
+    const rootKey = await crypto.subtle.importKey(
+      "spki",
+      root.spkiBytes,
+      { name: "ECDSA", namedCurve: root.namedCurve },
+      false,
+      ["verify"]
+    );
+    const interSig = derEcdsaSigToP1363(inter.sigRaw, root.componentSize);
+    const interOk = await crypto.subtle.verify(
+      { name: "ECDSA", hash: root.hashName },
+      rootKey,
+      interSig,
+      inter.tbsBytes
+    );
+    if (!interOk) return { verified: false };
+
+    // Verify Intermediate -> Leaf
+    const interKey = await crypto.subtle.importKey(
+      "spki",
+      inter.spkiBytes,
+      { name: "ECDSA", namedCurve: inter.namedCurve },
+      false,
+      ["verify"]
+    );
+    const leafSig = derEcdsaSigToP1363(leaf.sigRaw, inter.componentSize);
+    const leafOk = await crypto.subtle.verify(
+      { name: "ECDSA", hash: inter.hashName },
+      interKey,
+      leafSig,
+      leaf.tbsBytes
+    );
+    if (!leafOk) return { verified: false };
+
+    // Verify Leaf -> JWS ES256 signature
+    const leafKey = await crypto.subtle.importKey(
+      "spki",
+      leaf.spkiBytes,
+      { name: "ECDSA", namedCurve: "P-256" },
+      false,
+      ["verify"]
+    );
+    const jwsSig = base64ToBytes(parts[2]);
+    const signingInput = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
+    const jwsOk = await crypto.subtle.verify(
+      { name: "ECDSA", hash: "SHA-256" },
+      leafKey,
+      jwsSig,
+      signingInput
+    );
+    if (!jwsOk) return { verified: false };
+  } catch {
+    return { verified: false };
+  }
+
+  return validateAppleTransactionPayload(env, payload, expectedSku, expectedAppAccountToken);
+}
+
+function validateAppleTransactionPayload(env, payload, expectedSku, expectedAppAccountToken) {
+  const expectedBundleId = env?.APPLE_BUNDLE_ID || "com.huseyindev.framesafe";
+  if (payload?.bundleId !== expectedBundleId) return { verified: false };
+
+  const productId = typeof payload?.productId === "string" ? payload.productId.trim() : "";
+  const skuInfo = APPLE_SKU_CATALOG[productId];
+  if (!skuInfo) return { verified: false };
+  if (expectedSku && expectedSku !== productId) return { verified: false };
+
+  const allowSandbox = env?.APPLE_ALLOW_SANDBOX === "true";
+  const envName = typeof payload?.environment === "string" ? payload.environment.trim() : "";
+  if (envName !== "Production" && !(allowSandbox && (envName === "Sandbox" || envName === "Xcode"))) {
+    return { verified: false };
+  }
+
+  if (payload?.revocationDate) return { verified: false };
+
+  if (
+    expectedAppAccountToken &&
+    typeof payload?.appAccountToken === "string" &&
+    payload.appAccountToken.trim() !== "" &&
+    payload.appAccountToken.trim().toLowerCase() !== expectedAppAccountToken.trim().toLowerCase()
+  ) {
+    return { verified: false };
+  }
+
+  const nowMs = Date.now();
+  const expiresDate = Number(payload?.expiresDate) || 0;
+  if (skuInfo.productType === "subs" && expiresDate <= nowMs) {
+    return { verified: false };
+  }
+
+  return {
+    verified: true,
+    tier: skuInfo.tier,
+    sku: productId,
+    expiryTimeMs: skuInfo.productType === "subs" ? expiresDate : 0,
+  };
+}
+
+async function signEs256Jwt(privateKeyPem, headerObj, payloadObj) {
+  const headerB64 = base64UrlEncodeJson(headerObj);
+  const payloadB64 = base64UrlEncodeJson(payloadObj);
+  const signingInput = `${headerB64}.${payloadB64}`;
+  const key = await crypto.subtle.importKey(
+    "pkcs8",
+    pemToPkcs8ArrayBuffer(privateKeyPem),
+    { name: "ECDSA", namedCurve: "P-256" },
+    false,
+    ["sign"]
+  );
+  const sigBuffer = await crypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" },
+    key,
+    new TextEncoder().encode(signingInput)
+  );
+  return `${signingInput}.${base64UrlEncodeBytes(new Uint8Array(sigBuffer))}`;
+}
+
+async function verifyAppleViaServerApi(env, transactionId, expectedSku, expectedAppAccountToken) {
+  const keyPem = typeof env?.APPLE_IAP_PRIVATE_KEY_PEM === "string" ? env.APPLE_IAP_PRIVATE_KEY_PEM.trim() : "";
+  const keyId = typeof env?.APPLE_IAP_KEY_ID === "string" ? env.APPLE_IAP_KEY_ID.trim() : "";
+  const issuerId = typeof env?.APPLE_IAP_ISSUER_ID === "string" ? env.APPLE_IAP_ISSUER_ID.trim() : "";
+  if (!keyPem || !keyId || !issuerId || !VALID_APPLE_TX_ID.test(String(transactionId || ""))) {
+    return null;
+  }
+
+  const bundleId = env?.APPLE_BUNDLE_ID || "com.huseyindev.framesafe";
+  const iat = Math.floor(Date.now() / 1000);
+  const jwt = await signEs256Jwt(
+    keyPem,
+    { alg: "ES256", kid: keyId, typ: "JWT" },
+    { iss: issuerId, iat, exp: iat + 900, aud: "appstoreconnect-v1", bid: bundleId }
+  );
+
+  const hosts = ["https://api.storekit.itunes.apple.com"];
+  if (env?.APPLE_ALLOW_SANDBOX === "true") {
+    hosts.push("https://api.storekit-sandbox.itunes.apple.com");
+  }
+  for (const host of hosts) {
+    const res = await fetch(`${host}/inApps/v1/transactions/${encodeURIComponent(transactionId)}`, {
+      headers: { Authorization: `Bearer ${jwt}` },
+    });
+    if (!res.ok) continue;
+    const data = await res.json();
+    const signedTx = typeof data?.signedTransactionInfo === "string" ? data.signedTransactionInfo : "";
+    if (signedTx) {
+      return await verifyAppleStoreKitJws(env, signedTx, expectedSku, expectedAppAccountToken);
+    }
+  }
+  return { verified: false };
+}
+
+async function revokeAppleSignInToken(env, authorizationCode, refreshToken) {
+  const keyPem = typeof env?.APPLE_SIWA_PRIVATE_KEY_PEM === "string" ? env.APPLE_SIWA_PRIVATE_KEY_PEM.trim() : "";
+  const keyId = typeof env?.APPLE_SIWA_KEY_ID === "string" ? env.APPLE_SIWA_KEY_ID.trim() : "";
+  const teamId = typeof env?.APPLE_TEAM_ID === "string" ? env.APPLE_TEAM_ID.trim() : "";
+  if (!keyPem || !keyId || !teamId) return false;
+  if (!authorizationCode && !refreshToken) return false;
+
+  const clientId = env?.APPLE_BUNDLE_ID || "com.huseyindev.framesafe";
+  const iat = Math.floor(Date.now() / 1000);
+  const clientSecret = await signEs256Jwt(
+    keyPem,
+    { alg: "ES256", kid: keyId, typ: "JWT" },
+    { iss: teamId, iat, exp: iat + 300, aud: "https://appleid.apple.com", sub: clientId }
+  );
+
+  let tokenToRevoke = refreshToken;
+  let tokenTypeHint = "refresh_token";
+  if (!tokenToRevoke && authorizationCode) {
+    const tokenRes = await fetch("https://appleid.apple.com/auth/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: `client_id=${encodeURIComponent(clientId)}&client_secret=${encodeURIComponent(clientSecret)}&code=${encodeURIComponent(authorizationCode)}&grant_type=authorization_code`,
+    });
+    if (!tokenRes.ok) return false;
+    const tokenData = await tokenRes.json();
+    tokenToRevoke = tokenData?.refresh_token || tokenData?.access_token || "";
+    tokenTypeHint = tokenData?.refresh_token ? "refresh_token" : "access_token";
+  }
+  if (!tokenToRevoke) return false;
+
+  const revokeRes = await fetch("https://appleid.apple.com/auth/revoke", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: `client_id=${encodeURIComponent(clientId)}&client_secret=${encodeURIComponent(clientSecret)}&token=${encodeURIComponent(tokenToRevoke)}&token_type_hint=${encodeURIComponent(tokenTypeHint)}`,
+  });
+  return revokeRes.ok;
+}
+
 async function verifyGooglePlayPurchase(env, activeSku, purchaseToken, expectedAccountHash) {
   const skuInfo = PLAY_SKU_CATALOG[activeSku];
   if (!skuInfo || !VALID_PURCHASE_TOKEN.test(purchaseToken)) {
@@ -686,7 +1008,17 @@ async function handleAccountSync(request, env, ctx) {
   const reqTier = typeof body.tier === "string" ? body.tier.trim().toUpperCase() : "FREE";
   const reqSku = typeof body.activeSku === "string" ? body.activeSku.trim().slice(0, 64) : "";
   const reqTheme = typeof body.eliteTheme === "string" ? body.eliteTheme.trim().toUpperCase() : "CLASSIC";
+  const platform =
+    typeof body.platform === "string" && body.platform.trim().toLowerCase() === "ios"
+      ? "ios"
+      : "android";
   const purchaseToken = typeof body.purchaseToken === "string" ? body.purchaseToken.trim() : "";
+  const appleTransactionJws =
+    typeof body.appleTransactionJws === "string" ? body.appleTransactionJws.trim() : "";
+  const appleTransactionId =
+    typeof body.appleTransactionId === "string" ? body.appleTransactionId.trim() : "";
+  const appleAppAccountToken =
+    typeof body.appleAppAccountToken === "string" ? body.appleAppAccountToken.trim().slice(0, 64) : "";
   const explicitDowngrade = body.explicitDowngrade === true;
   const savedModesJson =
     typeof body.savedModesJson === "string" && body.savedModesJson.length <= 2048
@@ -748,7 +1080,25 @@ async function handleAccountSync(request, env, ctx) {
   const persistedFounderTester = isFounderTester ? 1 : 0;
 
   let verifiedPurchase = { verified: false };
-  if (reqTier !== "FREE" && purchaseToken && hasServiceAccount) {
+  let receiptMaterialForHash = purchaseToken;
+  if (platform === "ios") {
+    if (reqTier !== "FREE" && (appleTransactionJws || appleTransactionId)) {
+      try {
+        const apiResult = appleTransactionId
+          ? await verifyAppleViaServerApi(env, appleTransactionId, reqSku, appleAppAccountToken)
+          : null;
+        if (apiResult !== null) {
+          verifiedPurchase = apiResult;
+          receiptMaterialForHash = appleTransactionId;
+        } else if (appleTransactionJws) {
+          verifiedPurchase = await verifyAppleStoreKitJws(env, appleTransactionJws, reqSku, appleAppAccountToken);
+          receiptMaterialForHash = appleTransactionJws;
+        }
+      } catch {
+        verifiedPurchase = { verified: false };
+      }
+    }
+  } else if (reqTier !== "FREE" && purchaseToken && hasServiceAccount) {
     try {
       verifiedPurchase = await verifyGooglePlayPurchase(env, reqSku, purchaseToken, tokenHash);
     } catch {
@@ -766,8 +1116,8 @@ async function handleAccountSync(request, env, ctx) {
   if (verifiedPurchase.verified) {
     persistedTier = verifiedPurchase.tier;
     persistedVerified = 1;
-    persistedSku = reqSku;
-    persistedTokenHash = await sha256Hex(purchaseToken);
+    persistedSku = verifiedPurchase.sku || reqSku;
+    persistedTokenHash = await sha256Hex(receiptMaterialForHash);
     persistedExpiryMs = verifiedPurchase.expiryTimeMs || 0;
   }
 
@@ -864,24 +1214,58 @@ async function handleAccountSync(request, env, ctx) {
 }
 
 async function handleDeleteAccount(request, env, ctx) {
-  const parsed = await readBoundedJson(request, MAX_BODY_BYTES);
+  const parsed = await readBoundedJson(request, MAX_DELETE_BODY_BYTES);
   if (parsed.error) {
     return jsonResponse({ error: parsed.error }, parsed.status);
   }
   const body = parsed.data;
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const tokenHash = typeof body?.tokenHash === "string" ? body.tokenHash.trim().toLowerCase() : "";
+  const appleAuthorizationCode =
+    typeof body?.appleAuthorizationCode === "string" ? body.appleAuthorizationCode.trim().slice(0, 1024) : "";
+  const appleRefreshToken =
+    typeof body?.appleRefreshToken === "string" ? body.appleRefreshToken.trim().slice(0, 1024) : "";
   if (!VALID_EMAIL.test(email) || !VALID_VOTER_HASH.test(tokenHash)) {
     return jsonResponse({ error: "Invalid account deletion payload" }, 400);
   }
 
+  const allowed = await checkHourlyRateLimit(
+    env,
+    ctx,
+    request,
+    "framesafe-acct-del-v1",
+    20
+  );
+  if (!allowed) {
+    return jsonResponse(
+      { error: "Rate limit exceeded. Please try again later." },
+      429,
+      { "Retry-After": "3600" }
+    );
+  }
+
   await ensureAccountsTable(env.DB);
   const accountKey = await sha256Hex(`${email}:${tokenHash}`);
+  const existingRow = await env.DB.prepare(
+    "SELECT display_name, tier, active_sku FROM user_accounts WHERE account_key = ?1"
+  )
+    .bind(accountKey)
+    .first();
+
+  let appleTokenRevoked = false;
+  if (existingRow && (appleAuthorizationCode || appleRefreshToken)) {
+    try {
+      appleTokenRevoked = await revokeAppleSignInToken(env, appleAuthorizationCode, appleRefreshToken);
+    } catch {
+      appleTokenRevoked = false;
+    }
+  }
+
   await env.DB.prepare("DELETE FROM user_accounts WHERE account_key = ?1")
     .bind(accountKey)
     .run();
 
-  return jsonResponse({ status: "deleted" }, 200, { "Cache-Control": "no-store" });
+  return jsonResponse({ status: "deleted", appleTokenRevoked }, 200, { "Cache-Control": "no-store" });
 }
 
 export default {

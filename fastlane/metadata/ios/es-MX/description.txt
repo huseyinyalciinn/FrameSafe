@@ -1,0 +1,11 @@
+FpsPal detecta el chip, GPU Metal, memoria, pantalla de 60Hz o 120Hz ProMotion y estado térmico oficial para recomendar ajustes dentro del juego más frescos y estables.
+
+- 13 juegos populares con 3 modos: Fresco y Batería, Equilibrado Fluido y FPS Estables Máx.
+- Dynamic Island y Widgets de Pantalla de Inicio.
+- Chequeo de Juego: alerta cuando Ahorrar batería limita 120Hz a 60Hz o falta espacio libre.
+- Historial térmico y de batería local con tarjetas compartibles.
+- Sin anuncios, sin rastreo, sin tocar archivos del juego. FpsPal Elite Pro opcional se renueva automáticamente salvo cancelación 24 horas antes.
+
+Privacy Policy: https://huseyinyalciinn.github.io/FrameSafe/privacy/
+Terms of Use (EULA): https://huseyinyalciinn.github.io/FrameSafe/terms/
+FpsPal is an independent companion guide and is not affiliated with or endorsed by any game publisher.

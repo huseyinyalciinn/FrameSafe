@@ -1,0 +1,10 @@
+FpsPal nhận diện chip, Metal GPU, bộ nhớ, màn hình 60Hz hoặc 120Hz ProMotion và trạng thái nhiệt chính thức để đề xuất cài đặt trong game mát và ổn định hơn.
+
+- 13 tựa game phổ biến với 3 chế độ thoải mái.
+- Dynamic Island và Widget Màn Hình Chính.
+- Cảnh báo Chế độ Nguồn điện Thấp (giới hạn 60Hz) và bộ nhớ trống thấp.
+- Không quảng cáo, không theo dõi, không can thiệp tệp game. Gói FpsPal Elite Pro tùy chọn tự động gia hạn trừ khi hủy trước 24 giờ.
+
+Privacy Policy: https://huseyinyalciinn.github.io/FrameSafe/privacy/
+Terms of Use (EULA): https://huseyinyalciinn.github.io/FrameSafe/terms/
+FpsPal is an independent companion guide and is not affiliated with or endorsed by any game publisher.

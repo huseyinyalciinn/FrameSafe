@@ -1,0 +1,1 @@
+Initial release for iOS & iPadOS with 13 supported games, Dynamic Island match cockpit, Home/Lock Screen widgets, and 5 UI languages.

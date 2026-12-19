@@ -1,0 +1,74 @@
+{
+  "identifier" : "F4E9D2A1-8C1B-4F3A-9D0E-2B7A1C5E6F01",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "7.99",
+      "familyShareable" : true,
+      "internalID" : "FPSPAL_LIFE_01",
+      "localizations" : [
+        {
+          "description" : "Lifetime access to 90-day thermal history, 3 OLED themes, Gold match cards, and unlimited pinned games.",
+          "displayName" : "FpsPal Elite Pro (Lifetime)",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "fpspal_pro_lifetime",
+      "referenceName" : "FpsPal Elite Pro Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_storefront" : "USA"
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "FPSPAL_ELITE_GRP",
+      "localizations" : [],
+      "name" : "FpsPal Elite Pro",
+      "subscriptions" : [
+        {
+          "displayPrice" : "2.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "FPSPAL_MO_01",
+          "localizations" : [
+            {
+              "description" : "Monthly FpsPal Elite Pro membership.",
+              "displayName" : "FpsPal Elite Pro Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "fpspal_pro_monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "FpsPal Elite Pro Monthly",
+          "subscriptionGroupID" : "FPSPAL_ELITE_GRP",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "displayPrice" : "3.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "FPSPAL_3M_01",
+          "localizations" : [
+            {
+              "description" : "3-Month Season FpsPal Elite Pro membership.",
+              "displayName" : "FpsPal Elite Pro 3-Month Season",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "fpspal_pro_season_3m",
+          "recurringSubscriptionPeriod" : "P3M",
+          "referenceName" : "FpsPal Elite Pro 3-Month Season",
+          "subscriptionGroupID" : "FPSPAL_ELITE_GRP",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

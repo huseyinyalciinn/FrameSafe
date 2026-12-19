@@ -1,0 +1,10 @@
+FpsPal ตรวจสอบชิป, Metal GPU, หน่วยความจำ, หน้าจอ 60Hz หรือ 120Hz ProMotion และสถานะความร้อนอย่างเป็นทางการเพื่อแนะนำการตั้งค่าในเกมที่เย็นและลื่นไหลกว่า
+
+- รองรับ 13 เกมยอดนิยมพร้อมโหมดความสบาย 3 แบบ
+- Dynamic Island และวิดเจ็ตหน้าจอโฮม
+- แจ้งเตือนโหมดประหยัดพลังงาน (ล็อก 60Hz) และพื้นที่เก็บข้อมูลเหลือน้อย
+- ไม่มีโฆษณา ไม่มีการติดตาม ไม่แก้ไขไฟล์เกม แพ็กเกจ FpsPal Elite Pro ต่ออายุอัตโนมัติหากไม่ยกเลิกล่วงหน้า 24 ชั่วโมง
+
+Privacy Policy: https://huseyinyalciinn.github.io/FrameSafe/privacy/
+Terms of Use (EULA): https://huseyinyalciinn.github.io/FrameSafe/terms/
+FpsPal is an independent companion guide and is not affiliated with or endorsed by any game publisher.

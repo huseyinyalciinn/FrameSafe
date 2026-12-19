@@ -1,0 +1,16 @@
+FpsPal cihazının gerçek çipini, Metal GPU'sunu, belleğini, 60Hz veya 120Hz ProMotion ekranını ve resmi termal durumunu okuyarak uzun maçlarda daha serin ve stabil oynaman için oyun içi ayar reçeteleri sunar.
+
+YEREL OYUNCU KOKPİTİ
+- 13 popüler rekabetçi oyun için 3 konfor modu: Serin & Uzun Pil, Dengeli Akıcı ve Maks Stabil FPS.
+- Dinamik Ada ve Kilit Ekranı Canlı Etkinliği ile oyundan çıkmadan mod değiştir.
+- Ana Ekran ve Kilit Ekranı Hızlı Oyun Widget'ları.
+- Oyun Hazırlık Röntgeni: 120Hz ekranı 60Hz'e kilitleyen Düşük Güç Modu ve düşük boş depolama uyarıları.
+- Cihaz içi Maç Termal & Pil Karnesi ve paylaşılabilir OLED maç kartları.
+
+DÜRÜST & GİZLİLİK ODAKLI
+- Sıfır reklam, sıfır izleme, oyun dosyalarına sıfır müdahale.
+- İsteğe bağlı FpsPal Elit Pro: 90 günlük grafik, 3 OLED tema ve sınırsız sabit oyun. Abonelikler dönem bitiminden en az 24 saat önce iptal edilmezse otomatik yenilenir.
+
+Privacy Policy: https://huseyinyalciinn.github.io/FrameSafe/privacy/
+Terms of Use (EULA): https://huseyinyalciinn.github.io/FrameSafe/terms/
+FpsPal is an independent companion guide and is not affiliated with or endorsed by any game publisher.

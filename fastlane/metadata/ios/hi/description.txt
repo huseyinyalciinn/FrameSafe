@@ -1,0 +1,10 @@
+FpsPal आपके डिवाइस के चिप, Metal GPU, मेमोरी, 60Hz या 120Hz ProMotion डिस्प्ले और आधिकारिक थर्मल स्थिति के आधार पर गेम के अंदर सही ग्राफ़िक्स और FPS सेटिंग्स सुझाता है।
+
+- 13 लोकप्रिय गेम्स और 3 कम्फर्ट मोड: Cool & Battery, Balanced Smooth, Max Stable FPS।
+- Dynamic Island और होम स्क्रीन विजेट।
+- लो पावर मोड (60Hz सीमा) और कम स्टोरेज की चेतावनी।
+- कोई विज्ञापन नहीं, कोई ट्रैकिंग नहीं, गेम फ़ाइलों में कोई बदलाव नहीं। वैकल्पिक FpsPal Elite Pro अवधि समाप्त होने से 24 घंटे पहले रद्द न करने पर स्वतः नवीनीकृत होता है।
+
+Privacy Policy: https://huseyinyalciinn.github.io/FrameSafe/privacy/
+Terms of Use (EULA): https://huseyinyalciinn.github.io/FrameSafe/terms/
+FpsPal is an independent companion guide and is not affiliated with or endorsed by any game publisher.
