@@ -1,0 +1,3 @@
+• Raio-X de Gargalos: veja medições reais de RAM, swap, armazenamento e temperatura no aparelho sem notas falsas.
+• Atalhos de Configurações: acesse direto os menus de memória ou armazenamento quando um gargalo for encontrado.
+• Guia PC Companion: passos opcionais de manutenção profunda para usuários de ADB no PC.

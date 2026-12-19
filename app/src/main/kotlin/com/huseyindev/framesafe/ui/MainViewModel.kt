@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.huseyindev.framesafe.AppContainer
 import com.huseyindev.framesafe.BuildConfig
+import com.huseyindev.framesafe.data.beast.BeastDiagnosticSnapshot
+import com.huseyindev.framesafe.data.beast.BeastDiagnosticsProvider
 import com.huseyindev.framesafe.data.catalog.CatalogRepository
 import com.huseyindev.framesafe.data.catalog.CatalogSource
 import com.huseyindev.framesafe.data.catalog.CatalogUpdateResult
@@ -137,6 +139,7 @@ data class FrameSafeUiState(
     val feedbackToast: FeedbackToastEvent? = null,
     val showSessionEndPrompt: Boolean = false,
     val sessionHistory: SessionHistoryUiState = SessionHistoryUiState(),
+    val beastDiagnostics: BeastDiagnosticSnapshot? = null,
     val errorMessage: String? = null
 )
 
@@ -153,7 +156,8 @@ class MainViewModel(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val nowProvider: () -> Long = { System.currentTimeMillis() },
     private val sessionHistoryStore: SessionHistoryStore = InMemorySessionHistoryStore(),
-    private val entitlementProvider: EntitlementProvider = FreeTierEntitlementProvider
+    private val entitlementProvider: EntitlementProvider = FreeTierEntitlementProvider,
+    private val beastDiagnosticScanner: BeastDiagnosticsProvider? = null
 ) : ViewModel() {
 
     private var backgroundedAtMs: Long? = null
@@ -228,6 +232,9 @@ class MainViewModel(
                 val classification = profileResolver.classifyDevice(loadedCatalog.catalog, hardware)
                 val installedMap = scanInstalledGames(loadedCatalog.catalog)
                 val dndStatus = dndController.readStatus()
+                val beastDiag = beastDiagnosticScanner?.let { scanner ->
+                    runCatching { scanner.scan(existingHardware = hardware) }.getOrNull()
+                }
 
                 updateUiState {
                     it.copy(
@@ -238,7 +245,8 @@ class MainViewModel(
                         classification = classification,
                         installedPackageByGameId = installedMap,
                         preferences = prefs,
-                        dndStatus = dndStatus
+                        dndStatus = dndStatus,
+                        beastDiagnostics = beastDiag
                     )
                 }
 
@@ -329,13 +337,17 @@ class MainViewModel(
             val classification = catalog?.let { profileResolver.classifyDevice(it, hardware) }
             val installedMap = catalog?.let { scanInstalledGames(it) } ?: emptyMap()
             val dndStatus = dndController.readStatus()
+            val beastDiag = beastDiagnosticScanner?.let { scanner ->
+                runCatching { scanner.scan(existingHardware = hardware) }.getOrNull()
+            }
 
             updateUiState {
                 it.copy(
                     hardwareScan = hardware,
                     classification = classification ?: it.classification,
                     installedPackageByGameId = if (catalog != null) installedMap else it.installedPackageByGameId,
-                    dndStatus = dndStatus
+                    dndStatus = dndStatus,
+                    beastDiagnostics = beastDiag ?: it.beastDiagnostics
                 )
             }
             if (alsoRefreshWidget) {
@@ -1036,7 +1048,8 @@ class MainViewModel(
                         communityVoteRepository = container.communityVoteRepository,
                         feedbackRepository = container.feedbackRepository,
                         onWidgetRefresh = container.widgetRefresher,
-                        sessionHistoryStore = container.sessionHistoryStore
+                        sessionHistoryStore = container.sessionHistoryStore,
+                        beastDiagnosticScanner = container.beastDiagnosticScanner
                     ) as T
                 }
             }

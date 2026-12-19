@@ -1,6 +1,6 @@
 # EAÜ 8 Boyutlu Ön Araştırma & Karar Kapısı — Katalog Dışı Özel Oyun Ekleme (`Custom Game Dock`)
 
-> **Tarih:** 2026-12-19 · **Durum:** **EAÜ Hazırlık / Karar Kapısı (Kodlama Yok — Kurucu Onayı Bekler)** · **Hedef Sürüm:** `v0.4.1` / `v0.5.0`
+> **Tarih:** 2026-12-19 · **Durum:** **KİLİTLENDİ — Kurucu Onayı: Seçenek B (`ACTION_PICK_ACTIVITY` — %0 Play Riski) + Genel Termal Konfor Rehberi + Maç Karnesi (`P4-4` sonrası sıradaki sprint)** · **Hedef Sürüm:** `v0.5.1`
 > **Sorumlu Birimler:** `exec-ceo-office`, `platform-engineering`, `anti-cheat-legal`, `gamer-cockpit-ux`
 
 ---

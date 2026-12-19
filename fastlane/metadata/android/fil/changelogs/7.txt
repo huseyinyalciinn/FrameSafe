@@ -1,0 +1,3 @@
+• Device Bottleneck X-Ray: tingnan ang totoong sukatan ng RAM, swap, storage at temperatura nang walang pekeng porsyento.
+• Gabay sa Settings: buksan agad ang memory o storage settings ng phone kapag may nakitang bottleneck.
+• PC Companion Guide: opsyonal na hakbang sa malalim na maintenance para sa desktop ADB.

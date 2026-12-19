@@ -1,0 +1,3 @@
+• Radiografía de Cuellos de Botella: consulta mediciones reales de RAM, swap, almacenamiento y temperatura sin porcentajes falsos.
+• Accesos a Ajustes: abre los menús de memoria o almacenamiento del teléfono al detectar un cuello de botella.
+• Guía PC Companion: pasos opcionales de mantenimiento profundo para usuarios de ADB en PC.

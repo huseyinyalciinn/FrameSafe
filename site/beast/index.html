@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PC Companion Maintenance CLI · FpsPal</title>
+  <meta name="description" content="Open-source multi-OEM ADB maintenance companion for Android gamers: native ARM64 ART speed compile, TRIM storage care, and reversible settings.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="canonical" href="https://huseyinyalciinn.github.io/FrameSafe/beast/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FpsPal">
+  <meta property="og:title" content="PC Companion Maintenance CLI · FpsPal">
+  <meta property="og:description" content="Open-source multi-OEM ADB maintenance companion for Android gamers: native ARM64 ART speed compile, TRIM storage care, and reversible settings.">
+  <meta property="og:url" content="https://huseyinyalciinn.github.io/FrameSafe/beast/">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../"><span class="logo" aria-hidden="true">◆</span> FpsPal</a>
+    <nav class="langs" aria-label="Navigation"><ul><li><a href="../">Home</a></li><li><a href="../guides/">Guides</a></li><li><a href="../privacy/">Privacy Policy</a></li></ul></nav>
+  </header>
+  <main class="doc">
+    <h1>FpsPal PC Companion (Multi-OEM ADB CLI)</h1>
+    <p class="lead">Open-source multi-OEM ADB maintenance companion for Android gamers: native ARM64 ART speed compile, TRIM storage care, and reversible settings.</p>
+    <p class="ctas">
+      <a class="btn primary" href="fpspal-beast.ps1" download>Download Windows PowerShell CLI</a>
+      <a class="btn" href="fpspal-beast.sh" download>Download macOS / Linux Bash CLI</a>
+    </p>
+    <section>
+      <h2>What it does (and never touches)</h2>
+      <ul class="checks">
+        <li>Runs official Android ART <code>cmd package compile -m speed -f</code> per package (never via stdin pipe, never <code>--compile-layouts</code> on Android 12+).</li>
+        <li>Reclaims stale caches and trims UFS/eMMC flash via <code>pm trim-caches 999G</code> and <code>sm fstrim</code>.</li>
+        <li>Enables Android 12+ Cached Apps Freezer (dual-key <code>device_config</code> + <code>Settings.Global</code>) and sets <code>0.5x</code> system animations (reversible via Rollback).</li>
+        <li>Protects low-RAM devices (&lt; 5,200 MB physical RAM), Secure Folder (User 150), Deep-Sleeping apps, active Wi-Fi Hotspot sessions, and One UI 6/7 (SDK 34+) SDHM thermal guards.</li>
+        <li>Never touches game files (<code>Android/data</code>, <code>obb</code>), never weakens Play Protect verification, never runs <code>am kill-all</code>, and saves a local JSON snapshot for 1-command rollback.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Quick Start (Windows PowerShell)</h2>
+      <p>1. Enable <strong>USB Debugging</strong> on your Android phone and connect via USB.</p>
+      <p>2. Preview changes safely with <code>-DryRun</code> before applying:</p>
+      <p><code>.\fpspal-beast.ps1 -Mode Inspect</code></p>
+      <p><code>.\fpspal-beast.ps1 -Mode Full -DryRun</code></p>
+      <p><code>.\fpspal-beast.ps1 -Mode Full</code></p>
+      <p><code>.\fpspal-beast.ps1 -Mode Rollback</code></p>
+    </section>
+    <section>
+      <h2>Quick Start (macOS / Linux Bash)</h2>
+      <p><code>chmod +x fpspal-beast.sh</code></p>
+      <p><code>./fpspal-beast.sh --mode inspect</code></p>
+      <p><code>./fpspal-beast.sh --mode full --dry-run</code></p>
+      <p><code>./fpspal-beast.sh --mode full</code></p>
+      <p><code>./fpspal-beast.sh --mode rollback</code></p>
+    </section>
+  </main>
+  <footer>
+    <p><a href="../privacy/">Privacy Policy</a> · Contact: <a href="mailto:huseyinyalciinn@gmail.com">huseyinyalciinn@gmail.com</a> · <a href="https://github.com/huseyinyalciinn/FrameSafe" rel="noopener">GitHub</a></p>
+    <p class="small">FpsPal is an independent tool and is not affiliated with, endorsed by or sponsored by any game publisher. All game names and trademarks belong to their respective owners.</p>
+    <p class="small">© 2026 Hüseyin Yalçın · FpsPal v0.5.0</p>
+  </footer>
+</body>
+</html>

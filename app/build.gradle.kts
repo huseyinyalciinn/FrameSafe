@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
+import java.util.zip.ZipFile
 
 plugins {
     alias(libs.plugins.android.application)
@@ -37,8 +38,8 @@ android {
         applicationId = "com.huseyindev.framesafe"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "0.4.0"
+        versionCode = 7
+        versionName = "0.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -50,6 +51,19 @@ android {
     bundle {
         language {
             enableSplit = false
+        }
+    }
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("play") {
+            dimension = "distribution"
+            isDefault = true
+        }
+        create("beastHelper") {
+            dimension = "distribution"
+            applicationIdSuffix = ".beasthelper"
+            versionNameSuffix = "-beast"
         }
     }
 
@@ -155,4 +169,74 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+// Convenience aggregate tasks preserving standard Gradle invocations across both flavors
+tasks.register("testDebugUnitTest") {
+    dependsOn("testPlayDebugUnitTest", "testBeastHelperDebugUnitTest")
+}
+tasks.register("testReleaseUnitTest") {
+    dependsOn("testPlayReleaseUnitTest", "testBeastHelperReleaseUnitTest")
+}
+tasks.register("lintDebug") {
+    dependsOn("lintPlayDebug", "lintBeastHelperDebug")
+}
+tasks.register("lintRelease") {
+    dependsOn("lintPlayRelease", "lintBeastHelperRelease")
+}
+
+// C1 Play Store Isolation Binary Audit Gate for app-play-release.aab
+tasks.register("verifyPlayReleaseC1Isolation") {
+    group = "verification"
+    description = "Verifies Play Store release AAB contains 0 privileged Beast Mode strings/assets and stays under 3.5 MiB."
+    dependsOn("bundlePlayRelease")
+
+    doLast {
+        val aabFile = layout.buildDirectory.file("outputs/bundle/playRelease/app-play-release.aab").get().asFile
+        require(aabFile.exists()) { "Expected Play release AAB not found: ${aabFile.absolutePath}" }
+
+        val maxBytes = (3.5 * 1024 * 1024).toLong()
+        require(aabFile.length() <= maxBytes) {
+            "Play release AAB exceeds 3.5 MiB gate: ${aabFile.length()} bytes"
+        }
+
+        val forbiddenTokens = listOf(
+            "pm disable-user",
+            "disable-user",
+            "device_config",
+            "devicesecurity",
+            "game.gos",
+            "smartfpsadjuster",
+            "verifier_timeout",
+            "am kill-all",
+            "rikka.shizuku",
+            "beast_rules_v1.json"
+        )
+
+        val violations = mutableListOf<String>()
+        ZipFile(aabFile).use { zip ->
+            val entries = zip.entries()
+            while (entries.hasMoreElements()) {
+                val entry = entries.nextElement()
+                if (entry.isDirectory) continue
+                if (entry.name.endsWith("beast_rules_v1.json", ignoreCase = true)) {
+                    violations += "Forbidden asset entry: ${entry.name}"
+                    continue
+                }
+                if (entry.name.startsWith("BUNDLE-METADATA/")) continue
+                val text = zip.getInputStream(entry).use { it.readBytes().toString(Charsets.ISO_8859_1) }
+                for (token in forbiddenTokens) {
+                    if (text.contains(token, ignoreCase = true)) {
+                        violations += "Entry ${entry.name} contains forbidden token '$token'"
+                    }
+                }
+            }
+        }
+
+        require(violations.isEmpty()) {
+            "C1 Play Store isolation FAILED:\n${violations.joinToString("\n")}"
+        }
+        val mib = aabFile.length().toDouble() / (1024.0 * 1024.0)
+        logger.lifecycle(String.format("C1 Play Store isolation PASSED: %.3f MiB (%d bytes), 0 forbidden tokens.", mib, aabFile.length()))
+    }
 }

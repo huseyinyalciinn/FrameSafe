@@ -221,4 +221,38 @@
     <string name="history_window_note">Últimos %1$d días · Guardado solo en tu dispositivo</string>
     <string name="history_pro_teaser">Gráfico de calor de 30/90 días próximamente con FpsPal Pro</string>
     <string name="history_clear">Borrar historial</string>
+
+    <!-- v0.5.0 Capa 1 Radiografía de Cuellos de Botella -->
+    <string name="beast_xray_title">Radiografía de Cuellos de Botella</string>
+    <string name="beast_xray_subtitle">Mediciones reales del kernel · Se queda en tu teléfono · Sin porcentajes falsos</string>
+    <string name="beast_xray_badge_clean">Listo</string>
+    <string name="beast_xray_badge_issues">%1$d detectado(s)</string>
+    <string name="beast_xray_metric_ram">RAM Disponible</string>
+    <string name="beast_xray_metric_swap">Swap / RAM Virtual</string>
+    <string name="beast_xray_metric_storage">Almacenamiento Libre (/data)</string>
+    <string name="beast_xray_swap_off">Desactivada</string>
+    <string name="beast_xray_all_clear_body">No se detectan cuellos de botella de memoria, swap, almacenamiento ni temperatura. Tu teléfono está listo para partidas largas.</string>
+    <string name="beast_xray_pc_companion_cta">Guía de Mantenimiento Profundo (PC Companion)</string>
+    <string name="beast_xray_pro_teaser">Herramientas de mantenimiento Beast Mode a medida muy pronto</string>
+    <string name="beast_xray_settings_path">Ruta: %1$s</string>
+    <string name="beast_xray_reboot_note">Reinicia el teléfono tras cambiar este ajuste para que el kernel libere el espacio swap.</string>
+    <string name="beast_xray_open_settings">Abrir Ajustes del Teléfono</string>
+    <string name="beast_bn_vram_title">RAM Virtual en Disco Activada</string>
+    <string name="beast_bn_vram_desc">En teléfonos con 6 GB+ de RAM, la RAM virtual en disco puede añadir carga de E/S y tirones.</string>
+    <string name="beast_bn_swap_title">Presión Alta de Swap</string>
+    <string name="beast_bn_swap_desc">El uso intensivo de swap ralentiza el cambio de apps y puede causar caídas bruscas de FPS.</string>
+    <string name="beast_bn_ram_title">Poca Memoria Disponible</string>
+    <string name="beast_bn_ram_desc">Cierra apps en segundo plano antes de jugar para dejar margen libre al juego.</string>
+    <string name="beast_bn_storage_title">Poco Almacenamiento Libre</string>
+    <string name="beast_bn_storage_desc" formatted="false">Mantener al menos 15% libre ayuda a que la caché y las actualizaciones funcionen sin trabas.</string>
+    <string name="beast_bn_freezer_title">Congelador de Apps en Caché Desactivado</string>
+    <string name="beast_bn_freezer_desc">El congelador nativo de Android pausa apps inactivas en segundo plano para ahorrar CPU y batería.</string>
+    <string name="beast_bn_anim_title">Animaciones del Sistema en 1.0x</string>
+    <string name="beast_bn_anim_desc">Ajustar las escalas de animación a 0.5x hace más ágil el cambio entre FpsPal y tus juegos.</string>
+    <string name="beast_bn_thermal_title">Temperatura Elevada del Dispositivo</string>
+    <string name="beast_bn_thermal_desc">Deja enfriar el teléfono unos minutos o cambia al modo Fresco y Batería antes de jugar.</string>
+    <string name="beast_oem_path_samsung">Ajustes &gt; Cuidado del dispositivo &gt; Memoria &gt; RAM Plus</string>
+    <string name="beast_oem_path_xiaomi">Ajustes &gt; Ajustes adicionales &gt; Extensión de memoria</string>
+    <string name="beast_oem_path_oplus">Ajustes &gt; Acerca del dispositivo &gt; RAM &gt; Expansión de RAM</string>
+    <string name="beast_oem_path_vivo">Ajustes &gt; RAM y espacio de almacenamiento &gt; RAM</string>
 </resources>

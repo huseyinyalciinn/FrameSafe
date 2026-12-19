@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.huseyindev.framesafe.data.beast.BeastRollbackLocalStore
 import com.huseyindev.framesafe.data.feedback.FeedbackLocalStore
 import com.huseyindev.framesafe.data.feedback.PendingFeedbackEntry
 import com.huseyindev.framesafe.data.model.ComfortMode
@@ -218,7 +219,7 @@ interface UserPreferencesStore {
 
 class UserPreferencesRepository(
     private val context: Context
-) : UserPreferencesStore, CommunityVoteLocalStore, FeedbackLocalStore {
+) : UserPreferencesStore, CommunityVoteLocalStore, FeedbackLocalStore, BeastRollbackLocalStore {
 
     val cockpitSyncStore = CockpitSyncStore(context)
 
@@ -241,6 +242,7 @@ class UserPreferencesRepository(
         val ACTIVE_SESSION_JSON = stringPreferencesKey("active_game_session_json")
         val LAST_THERMAL_SUMMARY_JSON = stringPreferencesKey("last_thermal_summary_json")
         val WIDGET_PROMO_DISMISSED = booleanPreferencesKey("widget_promo_dismissed")
+        val BEAST_ROLLBACK_SNAPSHOT_JSON = stringPreferencesKey("beast_rollback_snapshot_json")
     }
 
     override val preferencesFlow: Flow<UserPreferencesSnapshot> = context.frameSafeDataStore.data.map { prefs ->
@@ -493,6 +495,34 @@ class UserPreferencesRepository(
                     ListSerializer(PendingFeedbackEntry.serializer()),
                     entries
                 )
+            }
+        }
+    }
+
+    override suspend fun getBeastRollbackSnapshotJson(): String? {
+        return context.frameSafeDataStore.data.first()[Keys.BEAST_ROLLBACK_SNAPSHOT_JSON]
+    }
+
+    override suspend fun saveBeastRollbackSnapshotJson(rawJson: String?) {
+        context.frameSafeDataStore.edit { prefs ->
+            if (rawJson.isNullOrBlank()) {
+                prefs.remove(Keys.BEAST_ROLLBACK_SNAPSHOT_JSON)
+            } else {
+                prefs[Keys.BEAST_ROLLBACK_SNAPSHOT_JSON] = rawJson
+            }
+        }
+    }
+
+    override suspend fun updateBeastRollbackSnapshotAtomically(
+        transform: (currentRaw: String?) -> String?
+    ) {
+        context.frameSafeDataStore.edit { prefs ->
+            val current = prefs[Keys.BEAST_ROLLBACK_SNAPSHOT_JSON]
+            val updated = transform(current)
+            if (updated.isNullOrBlank()) {
+                prefs.remove(Keys.BEAST_ROLLBACK_SNAPSHOT_JSON)
+            } else {
+                prefs[Keys.BEAST_ROLLBACK_SNAPSHOT_JSON] = updated
             }
         }
     }

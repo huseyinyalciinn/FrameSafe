@@ -1,0 +1,3 @@
+• X-Ray Hambatan Perangkat: lihat pengukuran RAM, swap, penyimpanan, dan suhu asli di perangkat tanpa skor palsu.
+• Jalur Pengaturan Perangkat: buka menu memori atau penyimpanan ponsel langsung saat hambatan terdeteksi.
+• Panduan PC Companion: langkah perawatan mendalam opsional bagi pengguna ADB desktop.

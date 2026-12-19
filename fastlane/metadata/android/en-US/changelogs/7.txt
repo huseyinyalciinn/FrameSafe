@@ -1,0 +1,3 @@
+• Device Bottleneck X-Ray: view real on-device RAM, swap, storage and thermal telemetry with zero fake scores.
+• Native OEM Settings Paths: jump straight to device memory or storage settings when a bottleneck is detected.
+• Open-Source PC Companion Guide: optional multi-OEM maintenance steps for desktop ADB users.

@@ -482,6 +482,7 @@ fun FrameSafeRoot(
                             hardware = hardware,
                             classification = state.classification,
                             sessionHistory = state.sessionHistory,
+                            beastDiagnostics = state.beastDiagnostics,
                             onClearSessionHistory = { viewModel.clearSessionHistory() },
                             onRefresh = { viewModel.refreshHardwareAndStatus() },
                             onOpenDisplaySettings = {
@@ -489,6 +490,18 @@ fun FrameSafeRoot(
                             },
                             onOpenBatterySettings = {
                                 SystemShortcuts.openBatterySettings(baseContext)
+                            },
+                            onOpenStorageSettings = {
+                                SystemShortcuts.openStorageSettings(baseContext)
+                            },
+                            onOpenDeveloperSettings = {
+                                SystemShortcuts.openDeveloperOrGeneralSettings(baseContext)
+                            },
+                            onOpenGeneralSettings = {
+                                SystemShortcuts.openGeneralSettings(baseContext)
+                            },
+                            onOpenBeastCompanionGuide = {
+                                SystemShortcuts.openBeastCompanionGuide(baseContext)
                             }
                         )
                     }

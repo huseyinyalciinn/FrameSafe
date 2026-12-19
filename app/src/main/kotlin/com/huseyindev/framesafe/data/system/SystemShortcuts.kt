@@ -20,6 +20,10 @@ object SystemShortcuts {
     const val PRIVACY_POLICY_URL =
         "https://huseyinyalciinn.github.io/FrameSafe/privacy/"
 
+    /** Open-source multi-OEM PC Companion CLI & deep maintenance guide. */
+    const val BEAST_COMPANION_URL =
+        "https://huseyinyalciinn.github.io/FrameSafe/beast/"
+
     fun launchInstalledGame(
         context: Context,
         checker: InstalledGamesChecker,
@@ -84,6 +88,59 @@ object SystemShortcuts {
     }
 
     fun openPrivacyPolicy(context: Context): Boolean = openWebPage(context, PRIVACY_POLICY_URL)
+
+    fun openBeastCompanionGuide(context: Context): Boolean = openWebPage(context, BEAST_COMPANION_URL)
+
+    fun openStorageSettings(context: Context): Boolean {
+        if (safeStartActivity(
+                context,
+                Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        ) {
+            return true
+        }
+        if (safeStartActivity(
+                context,
+                Intent(Settings.ACTION_MEMORY_CARD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        ) {
+            return true
+        }
+        return openGeneralSettings(context)
+    }
+
+    fun openDeveloperOrGeneralSettings(context: Context): Boolean {
+        val devEnabled = runCatching {
+            Settings.Global.getInt(
+                context.contentResolver,
+                Settings.Global.DEVELOPMENT_SETTINGS_ENABLED,
+                0
+            ) == 1
+        }.getOrDefault(false)
+        if (devEnabled && safeStartActivity(
+                context,
+                Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        ) {
+            return true
+        }
+        if (safeStartActivity(
+                context,
+                Intent(Settings.ACTION_DEVICE_INFO_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        ) {
+            return true
+        }
+        return openGeneralSettings(context)
+    }
+
+    fun openGeneralSettings(context: Context): Boolean {
+        return safeStartActivity(
+            context,
+            Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
 
     private fun openWebPage(context: Context, url: String): Boolean {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {

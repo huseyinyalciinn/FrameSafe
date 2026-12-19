@@ -1,6 +1,7 @@
 # FpsPal — Gelir Modeli & `FpsPal Pro` Karar Kapısı (`Decision Gate`)
 
 > **Sahibi:** `edge-cloud-finops` + `product-intelligence` + `anti-cheat-legal`  
+> **Durum (2026-12-19 Kurucu Kararı):** **KİLİTLENDİ — Seçenek B (Basamaklı Saf Pro, `%0` Reklam SDK) + Standart Pro (`49,99 / 119,99 / 249,99 TL`) + Canavar Üst Paketi (`149,99 TL / $4,99` sezon · `349,99 TL / $11,99` ömür boyu) + `≥ 40°C` soğutucu rehberi onaylandı. Canlı Google Play Billing entegrasyonu `K6` mali müşavir onayı sonrasına kilitlidir.**
 > **Kapsam:** `MUHASEBE.md` başabaş planı (`1.350 TL/ay` Ultra payı, hedef **Mayıs 2027**) doğrultusunda **Hüseyin Bey onayına** sunulan 3 ticari/mimari seçenek ve birim ekonomisi analizi.  
 > **Kanıt Bazı:** `docs/research/WORLD_NO1_RESEARCH_2026-12-18.md` §12 (Denetçi düzeltmeleri), `docs/COMPETITOR_TEARDOWN_AND_WIN_WIN_SYSTEM.md`, `MUHASEBE.md`.
 
@@ -77,3 +78,16 @@ Kodlamaya (`Phase 4 / v0.4.0`) geçilmeden önce Hüseyin Bey'den şu 3 net kara
 1. **Model Seçimi:** **Seçenek A** *(Hibrit Pro + Opt-In Ödüllü + Soğutucu Affiliate)* mi, **Seçenek B** *(Sadece Pro, %0 Reklam SDK — önce çıkıp veri görünce A'ya genişleme)* mi tercih ediliyor? *(Teknik öneri: Üretime çıkışta **`B` ile başlayıp ilk 30 gün Pro dönüşümünü ve `12k+` MAU hacmini ölçtükten sonra `A` içindeki Opt-In Ödüllü Video'yu açmak** hem AAB/Data Safety sürtünmesini sıfırlar hem en düşük riskli basamaklı yolu sağlar; doğrudan `A` da tek seferde kurulabilir.)*
 2. **Vergi & Statü Teyidi (`K6`):** Mali müşavirden kamu/akademik statüyle uyumlu **GVK 20/B** veya şirket ödeme alma yapısının doğrulanması.
 3. **Play Console Satıcı Ödeme Profili & Affiliate Onayı (`K4`–`K5`):** Üretim erişimi onaylandığında Google Play satıcı ödeme profilinin aktif edilmesi ve `≥ 40°C` soğutucu rehberi için Amazon/Trendyol/Hepsiburada ortaklık hesaplarının bağlanması.
+
+---
+
+## 5. Ek Paket Genişlemesi (2026-12-19 Kurucu Talimatı): Ayrı Üst Paket Olarak `Canavar Modu (Beast Mode Pro)`
+
+Hüseyin Bey'in `2026-12-19` talimatıyla, Galaxy S10+ (`SM-G975F`) üzerinde canlı kanıtlanan derin sistem/oyun/depolama bakımı (`+15,50 GiB` alan, `[kswapd0]` `%32,2 → %0` CPU, `MemAvailable` `3,20 → 4,21 GB` [`3,06 → 4,02 GiB`], `64 MB fsync` `172 → 148 MB/s`, 28 uygulama `%100` native ARM64 `-m speed`) **herkesin telefonuna göre uyarlanan ayrı bir amiral gemisi Pro paketi** olarak `FpsPal` gelir mimarisine eklendi. Tam teknik şartname: `docs/BEAST_MODE_PRO_ARCHITECTURE.md` · EAÜ & Risk Analizi: `docs/research/BEAST_MODE_EAU_2026-12-19.md` · Saha kanıtları: `tools/beast-mode-reference/`.
+
+| Yeni Üst Paket SKU | Kapsam | Türkiye Fiyatı (KDV Dahil → Play Net) | ABD / Global Fiyatı (Net `%85`) |
+| :--- | :--- | :---: | :---: |
+| **`fpspal_beast_pro_season_3m`** | Tüm `FpsPal Pro` hakları + Cihaza Özel `Canavar Modu` (Shizuku 1-Dokunuş + PC Companion + `QuickGameBoost` + `1-Dokunuş Rollback`) | `149,99 TL / 3 ay` → **`~106,2 TL`** | `$4,99 / 3 ay` → **`~$4,24 (~217 TL)`** |
+| **`fpspal_beast_pro_lifetime`** | Ömür boyu `Canavar Modu Pro` + tüm Standart Pro hakları | `349,99 TL` → **`~247,9 TL`** | `$11,99` → **`~$10,19 (~523 TL)`** |
+
+- **Başabaş Etkisi (`MUHASEBE.md`):** Ücretsiz **"Cihaz Darboğaz Röntgeni (`Katman 1`)"** gerçek darboğazı gösterip doğal dönüşüm yaratır; ayda yalnızca **6–10 Ömür Boyu veya ~13 Sezonluk Canavar Paketi** satışı `1.350 TL/ay` birim gider payını tek başına kapatır.

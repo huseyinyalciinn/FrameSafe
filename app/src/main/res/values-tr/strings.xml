@@ -221,4 +221,38 @@
     <string name="history_window_note">Son %1$d günün kayıtları · Tümü yalnızca cihazında</string>
     <string name="history_pro_teaser">30/90 günlük ısınma grafiği yakında FpsPal Pro ile</string>
     <string name="history_clear">Geçmişi temizle</string>
+
+    <!-- v0.5.0 Katman 1 Cihaz Darboğaz Röntgeni (Play-Safe Salt Okunur) -->
+    <string name="beast_xray_title">Cihaz Darboğaz Röntgeni</string>
+    <string name="beast_xray_subtitle">Gerçek çekirdek ölçümü · Veriler cihazında kalır · Sahte çöp yüzdesi yok</string>
+    <string name="beast_xray_badge_clean">Temiz</string>
+    <string name="beast_xray_badge_issues">%1$d darboğaz</string>
+    <string name="beast_xray_metric_ram">Kullanılabilir RAM</string>
+    <string name="beast_xray_metric_swap">Takas / Sanal RAM</string>
+    <string name="beast_xray_metric_storage">Boş Depolama (/data)</string>
+    <string name="beast_xray_swap_off">Kapalı</string>
+    <string name="beast_xray_all_clear_body">Şu an bellek, takas, depolama veya sıcaklık darboğazı görünmüyor. Telefonun uzun maçlar için hazır.</string>
+    <string name="beast_xray_pc_companion_cta">PC İle Derin Bakım Rehberi (PC Companion)</string>
+    <string name="beast_xray_pro_teaser">Cihaza özel Canavar Modu derin bakım araçları yakında</string>
+    <string name="beast_xray_settings_path">Yol: %1$s</string>
+    <string name="beast_xray_reboot_note">Bu ayarı değiştirdikten sonra çekirdeğin takas alanını boşaltması için telefonu yeniden başlat.</string>
+    <string name="beast_xray_open_settings">Cihaz Ayarlarını Aç</string>
+    <string name="beast_bn_vram_title">Disk Destekli Sanal RAM Açık</string>
+    <string name="beast_bn_vram_desc">6 GB+ RAM\'li telefonlarda disk tabanlı sanal RAM arka planda I/O yükü ve anlık takılma oluşturabilir.</string>
+    <string name="beast_bn_swap_title">Yüksek Takas (Swap) Baskısı</string>
+    <string name="beast_bn_swap_desc">Yoğun takas kullanımı uygulama geçişlerini yavaşlatır ve maç ortasında ani kare düşüşü yapabilir.</string>
+    <string name="beast_bn_ram_title">Düşük Kullanılabilir Bellek</string>
+    <string name="beast_bn_ram_desc">Maça girmeden önce kullanmadığın arka plan uygulamalarını kapatarak oyuna nefes alanı aç.</string>
+    <string name="beast_bn_storage_title">Düşük Boş Depolama</string>
+    <string name="beast_bn_storage_desc" formatted="false">En az 15% boş depolama alanı bırakmak önbellek ve güncellemelerin takılmasını önler.</string>
+    <string name="beast_bn_freezer_title">Önbellekli Uygulama Dondurucu Kapalı</string>
+    <string name="beast_bn_freezer_desc">Android\'in yerleşik dondurucusu boştaki uygulamaları duraklatarak işlemci ve pil yükünü azaltır.</string>
+    <string name="beast_bn_anim_title">Standart 1.0x Sistem Animasyonları</string>
+    <string name="beast_bn_anim_desc">Pencere ve geçiş ölçeğini 0.5x yapmak FpsPal ile oyunlar arasındaki geçişleri belirgin biçimde seri hale getirir.</string>
+    <string name="beast_bn_thermal_title">Yüksek Cihaz Sıcaklığı</string>
+    <string name="beast_bn_thermal_desc">Oyuna girmeden önce telefonu birkaç dakika dinlendir veya Serin &amp; Uzun Pil moduna geç.</string>
+    <string name="beast_oem_path_samsung">Ayarlar &gt; Cihaz bakımı &gt; Bellek &gt; RAM Plus</string>
+    <string name="beast_oem_path_xiaomi">Ayarlar &gt; Ek ayarlar &gt; Bellek uzantısı</string>
+    <string name="beast_oem_path_oplus">Ayarlar &gt; Cihaz hakkında &gt; RAM &gt; RAM Genişletme</string>
+    <string name="beast_oem_path_vivo">Ayarlar &gt; RAM ve depolama alanı &gt; RAM</string>
 </resources>

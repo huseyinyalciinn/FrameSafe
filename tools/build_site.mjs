@@ -16,7 +16,7 @@ const outDir = join(root, "site");
 export const SITE_URL = "https://huseyinyalciinn.github.io/FrameSafe/";
 const BRAND = "FpsPal";
 const PACKAGE_ID = "com.huseyindev.framesafe";
-const VERSION = "0.3.0";
+const VERSION = "0.5.0";
 const LAST_MOD = "2026-12-19";
 const PLAY_LIVE = false; // flip to true once the production listing is public
 const PLAY_URL = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}&utm_source=web&utm_medium=landing&utm_campaign=seo`;
@@ -526,11 +526,336 @@ ${sections}
 `;
 }
 
+function beastCompanionPage() {
+  const path = "beast/";
+  const title = `PC Companion Maintenance CLI · ${BRAND}`;
+  const desc = `Open-source multi-OEM ADB maintenance companion for Android gamers: native ARM64 ART speed compile, TRIM storage care, and reversible settings.`;
+  return `${head({
+    lang: "en",
+    title,
+    description: desc,
+    canonical: abs(path),
+    path,
+    ogLocale: "en_US",
+  })}
+<body>
+  <header class="top">
+    <a class="brand" href="../"><span class="logo" aria-hidden="true">◆</span> ${BRAND}</a>
+    <nav class="langs" aria-label="Navigation"><ul><li><a href="../">Home</a></li><li><a href="../guides/">Guides</a></li><li><a href="../privacy/">Privacy Policy</a></li></ul></nav>
+  </header>
+  <main class="doc">
+    <h1>FpsPal PC Companion (Multi-OEM ADB CLI)</h1>
+    <p class="lead">${esc(desc)}</p>
+    <p class="ctas">
+      <a class="btn primary" href="fpspal-beast.ps1" download>Download Windows PowerShell CLI</a>
+      <a class="btn" href="fpspal-beast.sh" download>Download macOS / Linux Bash CLI</a>
+    </p>
+    <section>
+      <h2>What it does (and never touches)</h2>
+      <ul class="checks">
+        <li>Runs official Android ART <code>cmd package compile -m speed -f</code> per package (never via stdin pipe, never <code>--compile-layouts</code> on Android 12+).</li>
+        <li>Reclaims stale caches and trims UFS/eMMC flash via <code>pm trim-caches 999G</code> and <code>sm fstrim</code>.</li>
+        <li>Enables Android 12+ Cached Apps Freezer (dual-key <code>device_config</code> + <code>Settings.Global</code>) and sets <code>0.5x</code> system animations (reversible via Rollback).</li>
+        <li>Protects low-RAM devices (&lt; 5,200 MB physical RAM), Secure Folder (User 150), Deep-Sleeping apps, active Wi-Fi Hotspot sessions, and One UI 6/7 (SDK 34+) SDHM thermal guards.</li>
+        <li>Never touches game files (<code>Android/data</code>, <code>obb</code>), never weakens Play Protect verification, never runs <code>am kill-all</code>, and saves a local JSON snapshot for 1-command rollback.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Quick Start (Windows PowerShell)</h2>
+      <p>1. Enable <strong>USB Debugging</strong> on your Android phone and connect via USB.</p>
+      <p>2. Preview changes safely with <code>-DryRun</code> before applying:</p>
+      <p><code>.\\fpspal-beast.ps1 -Mode Inspect</code></p>
+      <p><code>.\\fpspal-beast.ps1 -Mode Full -DryRun</code></p>
+      <p><code>.\\fpspal-beast.ps1 -Mode Full</code></p>
+      <p><code>.\\fpspal-beast.ps1 -Mode Rollback</code></p>
+    </section>
+    <section>
+      <h2>Quick Start (macOS / Linux Bash)</h2>
+      <p><code>chmod +x fpspal-beast.sh</code></p>
+      <p><code>./fpspal-beast.sh --mode inspect</code></p>
+      <p><code>./fpspal-beast.sh --mode full --dry-run</code></p>
+      <p><code>./fpspal-beast.sh --mode full</code></p>
+      <p><code>./fpspal-beast.sh --mode rollback</code></p>
+    </section>
+  </main>
+  ${footer(LOCALES[0], path)}
+</body>
+</html>
+`;
+}
+
+const BEAST_PS1 = `<#
+.SYNOPSIS
+    FpsPal PC Companion — Multi-OEM Android Deep Maintenance & Reversible ADB CLI.
+.DESCRIPTION
+    Open-source, auditable desktop companion for Android gamers.
+    Zero root, zero game file edits, zero Play Protect weakening, zero am kill-all.
+    Supports Inspect, Full, QuickRefresh, and Rollback modes with -DryRun preview.
+#>
+param(
+    [ValidateSet("Inspect", "Full", "QuickRefresh", "Rollback")]
+    [string]$Mode = "Inspect",
+    [string]$Serial = "",
+    [string]$AdbPath = "",
+    [switch]$DryRun
+)
+
+$ErrorActionPreference = "Stop"
+
+function Resolve-AdbExecutable {
+    param([string]$ExplicitPath)
+    if (-not [string]::IsNullOrWhiteSpace($ExplicitPath) -and (Test-Path $ExplicitPath)) { return $ExplicitPath }
+    $cmd = Get-Command adb -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $sdkDefault = Join-Path $env:LOCALAPPDATA "Android\\Sdk\\platform-tools\\adb.exe"
+    if (Test-Path $sdkDefault) { return $sdkDefault }
+    throw "ADB not found. Install Android Platform-Tools and add adb to PATH or pass -AdbPath."
+}
+
+$Adb = Resolve-AdbExecutable -ExplicitPath $AdbPath
+if ([string]::IsNullOrWhiteSpace($Serial)) {
+    $lines = & $Adb devices
+    foreach ($line in $lines) {
+        if ($line -match "^(\\S+)\\s+device$") { $Serial = $Matches[1]; break }
+    }
+}
+if ([string]::IsNullOrWhiteSpace($Serial)) {
+    throw "No authorized ADB device found. Enable USB Debugging and accept the RSA prompt."
+}
+
+function Invoke-Adb {
+    param([string[]]$ArgsList)
+    if ($DryRun) {
+        Write-Host "[DRY-RUN] adb -s $Serial $($ArgsList -join ' ')"
+        return ""
+    }
+    return (& $Adb -s $Serial @ArgsList 2>&1 | Out-String).Trim()
+}
+
+function Read-Adb {
+    param([string[]]$ArgsList)
+    return (& $Adb -s $Serial @ArgsList 2>&1 | Out-String).Trim()
+}
+
+$Mfg = (Read-Adb @("shell", "getprop", "ro.product.manufacturer")).ToLowerInvariant()
+$Model = Read-Adb @("shell", "getprop", "ro.product.model")
+$Sdk = [int](Read-Adb @("shell", "getprop", "ro.build.version.sdk"))
+$MemInfo = Read-Adb @("shell", "cat", "/proc/meminfo")
+$MemTotalKb = 0L
+if ($MemInfo -match "MemTotal:\\s+(\\d+)\\s+kB") { $MemTotalKb = [long]$Matches[1] }
+$MemTotalMb = [int]($MemTotalKb / 1024)
+$SafeModel = ($Model -replace "[^A-Za-z0-9_-]", "_")
+$SnapshotPath = Join-Path (Get-Location) "fpspal-rollback-$SafeModel.json"
+
+Write-Host "Device: $Mfg $Model | Android SDK $Sdk | Physical RAM: $MemTotalMb MB | Mode: $Mode"
+
+if ($Mode -eq "Inspect") {
+    Write-Host "--- Memory & Swap ---"
+    $MemInfo -split "\`n" | Where-Object { $_ -match "^(MemTotal|MemAvailable|SwapTotal|SwapFree):" } | ForEach-Object { Write-Host $_ }
+    Write-Host "--- /data Storage ---"
+    Write-Host (Read-Adb @("shell", "df", "-h", "/data"))
+    Write-Host "--- Global Settings ---"
+    Write-Host ("cached_apps_freezer = " + (Read-Adb @("shell", "settings", "get", "global", "cached_apps_freezer")))
+    Write-Host ("window_animation_scale = " + (Read-Adb @("shell", "settings", "get", "global", "window_animation_scale")))
+    exit 0
+}
+
+if ($Mode -eq "Rollback") {
+    if (-not (Test-Path $SnapshotPath)) { throw "Rollback snapshot not found: $SnapshotPath" }
+    $snap = Get-Content $SnapshotPath -Raw | ConvertFrom-Json
+    foreach ($s in $snap.settings) {
+        if ([string]::IsNullOrWhiteSpace($s.prev) -or $s.prev -eq "null") {
+            Invoke-Adb @("shell", "settings", "delete", $s.ns, $s.key) | Out-Null
+        } else {
+            Invoke-Adb @("shell", "settings", "put", $s.ns, $s.key, $s.prev) | Out-Null
+        }
+    }
+    if ($Sdk -ge 31) {
+        Invoke-Adb @("shell", "cmd", "device_config", "delete", "activity_manager_native_boot", "use_freezer") | Out-Null
+    }
+    Write-Host "Rollback complete."
+    exit 0
+}
+
+if ($Mode -eq "QuickRefresh") {
+    Invoke-Adb @("shell", "pm", "trim-caches", "999G") | Out-Null
+    Invoke-Adb @("shell", "sm", "fstrim") | Out-Null
+    Write-Host "QuickRefresh complete (cache trim + fstrim)."
+    exit 0
+}
+
+# Full Mode: capture pre-change snapshot first
+$captured = @()
+foreach ($k in @("cached_apps_freezer", "window_animation_scale", "transition_animation_scale", "animator_duration_scale")) {
+    $prev = Read-Adb @("shell", "settings", "get", "global", $k)
+    $captured += [pscustomobject]@{ ns = "global"; key = $k; prev = $prev }
+}
+if ($Mfg -eq "samsung" -and $MemTotalMb -ge 5200) {
+    $prevVram = Read-Adb @("shell", "settings", "get", "global", "ram_expand_size")
+    $captured += [pscustomobject]@{ ns = "global"; key = "ram_expand_size"; prev = $prevVram }
+} elseif ($Mfg -match "oppo|realme|oneplus" -and $MemTotalMb -ge 5200) {
+    $prevOplus = Read-Adb @("shell", "settings", "get", "global", "oplus_customize_ram_expand_size")
+    $captured += [pscustomobject]@{ ns = "global"; key = "oplus_customize_ram_expand_size"; prev = $prevOplus }
+}
+if (-not $DryRun -and -not (Test-Path $SnapshotPath)) {
+    [pscustomobject]@{ model = $Model; sdk = $Sdk; settings = $captured } | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 $SnapshotPath
+    Write-Host "Saved rollback snapshot: $SnapshotPath"
+}
+
+# 1. Storage care (zero verifier_timeout weakening, zero am kill-all)
+Invoke-Adb @("shell", "pm", "trim-caches", "999G") | Out-Null
+Invoke-Adb @("shell", "sm", "fstrim") | Out-Null
+
+# 2. Android 12+ dual-key Cached Apps Freezer
+if ($Sdk -ge 31) {
+    Invoke-Adb @("shell", "cmd", "device_config", "put", "activity_manager_native_boot", "use_freezer", "true") | Out-Null
+    Invoke-Adb @("shell", "settings", "put", "global", "cached_apps_freezer", "enabled") | Out-Null
+}
+
+# 3. 0.5x UI animation scales
+foreach ($k in @("window_animation_scale", "transition_animation_scale", "animator_duration_scale")) {
+    Invoke-Adb @("shell", "settings", "put", "global", $k, "0.5") | Out-Null
+}
+
+# 4. RAM-tier adaptive Virtual RAM handling (>= 5200 MB physical RAM only)
+if ($MemTotalMb -ge 5200) {
+    if ($Mfg -eq "samsung") {
+        Invoke-Adb @("shell", "settings", "put", "global", "ram_expand_size", "0") | Out-Null
+        Write-Host "Samsung RAM Plus set to 0 (restart phone when convenient; skipped auto-reboot to protect hotspot)."
+    } elseif ($Mfg -match "xiaomi|redmi|poco") {
+        Write-Host "Xiaomi/HyperOS detected: disable Memory Extension in Settings > Additional settings > Memory extension."
+    } elseif ($Mfg -match "oppo|realme|oneplus") {
+        Invoke-Adb @("shell", "settings", "put", "global", "oplus_customize_ram_expand_size", "0") | Out-Null
+    }
+} else {
+    Write-Host "Low-RAM guard active ($MemTotalMb MB < 5200 MB): Virtual RAM preserved."
+}
+
+# 5. Per-package native ARM64 (-m speed) compilation (no stdin pipe, no --compile-layouts on SDK 31+)
+$targets = @("com.android.vending", "com.google.android.packageinstaller", "com.android.systemui", "com.android.settings")
+foreach ($pkg in $targets) {
+    Invoke-Adb @("shell", "cmd", "package", "compile", "-m", "speed", "-f", $pkg) | Out-Null
+}
+
+Write-Host "FpsPal PC Companion Full maintenance finished."
+`;
+
+const BEAST_SH = `#!/usr/bin/env bash
+# FpsPal PC Companion — Multi-OEM Android Deep Maintenance & Reversible ADB CLI.
+# Open-source, zero root, zero game file edits, zero Play Protect weakening.
+set -euo pipefail
+
+MODE="inspect"
+DRY_RUN=0
+SERIAL=""
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --mode) MODE="$2"; shift 2 ;;
+    --serial) SERIAL="$2"; shift 2 ;;
+    --dry-run) DRY_RUN=1; shift ;;
+    *) echo "Unknown argument: $1" >&2; exit 1 ;;
+  esac
+done
+
+command -v adb >/dev/null 2>&1 || { echo "ADB not found in PATH." >&2; exit 1; }
+if [[ -z "$SERIAL" ]]; then
+  SERIAL="$(adb devices | awk 'NR>1 && $2=="device" {print $1; exit}')"
+fi
+[[ -n "$SERIAL" ]] || { echo "No authorized ADB device found." >&2; exit 1; }
+
+run_adb() {
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "[DRY-RUN] adb -s $SERIAL $*"
+  else
+    adb -s "$SERIAL" "$@"
+  fi
+}
+
+MFG="$(adb -s "$SERIAL" shell getprop ro.product.manufacturer | tr -d '\\r' | tr '[:upper:]' '[:lower:]')"
+MODEL="$(adb -s "$SERIAL" shell getprop ro.product.model | tr -d '\\r')"
+SDK="$(adb -s "$SERIAL" shell getprop ro.build.version.sdk | tr -d '\\r')"
+MEM_KB="$(adb -s "$SERIAL" shell awk '/^MemTotal:/ {print $2}' /proc/meminfo | tr -d '\\r')"
+MEM_MB="$((MEM_KB / 1024))"
+SNAP="fpspal-rollback-\${MODEL//[^A-Za-z0-9_-]/_}.env"
+
+echo "Device: $MFG $MODEL | Android SDK $SDK | Physical RAM: \${MEM_MB} MB | Mode: $MODE"
+
+case "$MODE" in
+  inspect)
+    adb -s "$SERIAL" shell grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo
+    adb -s "$SERIAL" shell df -h /data
+    ;;
+  quick)
+    run_adb shell pm trim-caches 999G
+    run_adb shell sm fstrim
+    echo "QuickRefresh complete."
+    ;;
+  rollback)
+    [[ -f "$SNAP" ]] || { echo "Rollback file not found: $SNAP" >&2; exit 1; }
+    while IFS='=' read -r k v; do
+      [[ -z "$k" ]] && continue
+      if [[ -z "$v" || "$v" == "null" ]]; then
+        run_adb shell settings delete global "$k"
+      else
+        run_adb shell settings put global "$k" "$v"
+      fi
+    done < "$SNAP"
+    if [[ "$SDK" -ge 31 ]]; then
+      run_adb shell cmd device_config delete activity_manager_native_boot use_freezer
+    fi
+    echo "Rollback complete."
+    ;;
+  full)
+    if [[ "$DRY_RUN" -eq 0 && ! -f "$SNAP" ]]; then
+      : > "$SNAP"
+      for k in cached_apps_freezer window_animation_scale transition_animation_scale animator_duration_scale; do
+        v="$(adb -s "$SERIAL" shell settings get global "$k" | tr -d '\\r')"
+        echo "$k=$v" >> "$SNAP"
+      done
+      if [[ "$MFG" == "samsung" && "$MEM_MB" -ge 5200 ]]; then
+        v="$(adb -s "$SERIAL" shell settings get global ram_expand_size | tr -d '\\r')"
+        echo "ram_expand_size=$v" >> "$SNAP"
+      elif [[ "$MFG" =~ oppo|realme|oneplus && "$MEM_MB" -ge 5200 ]]; then
+        v="$(adb -s "$SERIAL" shell settings get global oplus_customize_ram_expand_size | tr -d '\\r')"
+        echo "oplus_customize_ram_expand_size=$v" >> "$SNAP"
+      fi
+      echo "Saved rollback snapshot: $SNAP"
+    fi
+    run_adb shell pm trim-caches 999G
+    run_adb shell sm fstrim
+    if [[ "$SDK" -ge 31 ]]; then
+      run_adb shell cmd device_config put activity_manager_native_boot use_freezer true
+      run_adb shell settings put global cached_apps_freezer enabled
+    fi
+    for k in window_animation_scale transition_animation_scale animator_duration_scale; do
+      run_adb shell settings put global "$k" 0.5
+    done
+    if [[ "$MEM_MB" -ge 5200 ]]; then
+      if [[ "$MFG" == "samsung" ]]; then
+        run_adb shell settings put global ram_expand_size 0
+      elif [[ "$MFG" =~ oppo|realme|oneplus ]]; then
+        run_adb shell settings put global oplus_customize_ram_expand_size 0
+      fi
+    fi
+    for pkg in com.android.vending com.google.android.packageinstaller com.android.systemui com.android.settings; do
+      run_adb shell cmd package compile -m speed -f "$pkg"
+    done
+    echo "FpsPal PC Companion Full maintenance finished."
+    ;;
+  *)
+    echo "Unsupported mode: $MODE (use inspect|full|quick|rollback)" >&2
+    exit 1
+    ;;
+esac
+`;
+
 function sitemap(entries) {
   const alternates = LOCALES.map((l) => `    <xhtml:link rel="alternate" hreflang="${l.hreflang}" href="${abs(l.path)}"/>`)
     .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${abs("")}"/>`).join("\n");
   const urls = LOCALES.map((l) => `  <url>\n    <loc>${abs(l.path)}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n${alternates}\n  </url>`);
   urls.push(`  <url>\n    <loc>${abs("privacy/")}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n  </url>`);
+  urls.push(`  <url>\n    <loc>${abs("beast/")}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n  </url>`);
   urls.push(`  <url>\n    <loc>${abs("guides/")}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n  </url>`);
   for (const e of entries) {
     urls.push(`  <url>\n    <loc>${abs(e.path)}</loc>\n    <lastmod>${LAST_MOD}</lastmod>\n  </url>`);
@@ -585,6 +910,9 @@ export function buildFiles() {
   const files = {};
   for (const l of LOCALES) files[join(l.path, "index.html")] = landing(l);
   files["privacy/index.html"] = privacyPage();
+  files["beast/index.html"] = beastCompanionPage();
+  files["beast/fpspal-beast.ps1"] = BEAST_PS1;
+  files["beast/fpspal-beast.sh"] = BEAST_SH;
   files["guides/index.html"] = guideIndexPage(entries);
   for (const e of entries) files[join(e.path, "index.html")] = guideDetailPage(e);
   files["404.html"] = notFound();

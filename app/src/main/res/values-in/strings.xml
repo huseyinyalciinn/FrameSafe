@@ -221,4 +221,38 @@
     <string name="history_window_note">%1$d hari terakhir · Hanya tersimpan di perangkatmu</string>
     <string name="history_pro_teaser">Grafik tren suhu 30/90 hari segera hadir di FpsPal Pro</string>
     <string name="history_clear">Hapus riwayat</string>
+
+    <!-- v0.5.0 Katman 1 X-Ray Hambatan Perangkat -->
+    <string name="beast_xray_title">X-Ray Hambatan Perangkat</string>
+    <string name="beast_xray_subtitle">Pengukuran kernel asli · Tetap di perangkatmu · Tanpa skor sampah palsu</string>
+    <string name="beast_xray_badge_clean">Siap</string>
+    <string name="beast_xray_badge_issues">%1$d temuan</string>
+    <string name="beast_xray_metric_ram">RAM Tersedia</string>
+    <string name="beast_xray_metric_swap">Swap / RAM Virtual</string>
+    <string name="beast_xray_metric_storage">Penyimpanan Kosong (/data)</string>
+    <string name="beast_xray_swap_off">Nonaktif</string>
+    <string name="beast_xray_all_clear_body">Tidak ada hambatan memori, swap, penyimpanan, atau suhu saat ini. Ponselmu siap untuk match panjang.</string>
+    <string name="beast_xray_pc_companion_cta">Panduan Perawatan Mendalam (PC Companion)</string>
+    <string name="beast_xray_pro_teaser">Alat perawatan Beast Mode khusus perangkat segera hadir</string>
+    <string name="beast_xray_settings_path">Jalur: %1$s</string>
+    <string name="beast_xray_reboot_note">Mulai ulang ponsel setelah mengubah pengaturan ini agar kernel melepas ruang swap.</string>
+    <string name="beast_xray_open_settings">Buka Pengaturan Perangkat</string>
+    <string name="beast_bn_vram_title">RAM Virtual Penyimpanan Aktif</string>
+    <string name="beast_bn_vram_desc">Di ponsel dengan RAM 6 GB+, RAM virtual berbasis penyimpanan dapat menambah beban I/O dan stutter.</string>
+    <string name="beast_bn_swap_title">Tekanan Swap Tinggi</string>
+    <string name="beast_bn_swap_desc">Penggunaan swap berat memperlambat perpindahan aplikasi dan memicu penurunan FPS mendadak.</string>
+    <string name="beast_bn_ram_title">Memori Tersedia Rendah</string>
+    <string name="beast_bn_ram_desc">Tutup aplikasi latar belakang yang tidak dipakai sebelum bermain agar game punya ruang memori cukup.</string>
+    <string name="beast_bn_storage_title">Penyimpanan Kosong Rendah</string>
+    <string name="beast_bn_storage_desc" formatted="false">Menyisakan minimal 15% ruang kosong membantu cache dan pembaruan berjalan lebih lancar.</string>
+    <string name="beast_bn_freezer_title">Pembeku Aplikasi Cache Nonaktif</string>
+    <string name="beast_bn_freezer_desc">Fitur pembeku bawaan Android menjeda aplikasi latar belakang yang diam untuk menghemat CPU dan baterai.</string>
+    <string name="beast_bn_anim_title">Animasi Sistem Standar 1.0x</string>
+    <string name="beast_bn_anim_desc">Mengatur skala animasi ke 0.5x membuat perpindahan antara FpsPal dan game terasa lebih responsif.</string>
+    <string name="beast_bn_thermal_title">Suhu Perangkat Meningkat</string>
+    <string name="beast_bn_thermal_desc">Biarkan ponsel dingin beberapa menit atau beralih ke mode Adem &amp; Hemat Baterai sebelum bermain.</string>
+    <string name="beast_oem_path_samsung">Pengaturan &gt; Perawatan perangkat &gt; Memori &gt; RAM Plus</string>
+    <string name="beast_oem_path_xiaomi">Setelan &gt; Setelan tambahan &gt; Penambahan memori</string>
+    <string name="beast_oem_path_oplus">Pengaturan &gt; Tentang perangkat &gt; RAM &gt; Penambahan RAM</string>
+    <string name="beast_oem_path_vivo">Pengaturan &gt; RAM &amp; ruang penyimpanan &gt; RAM</string>
 </resources>

@@ -1,6 +1,8 @@
 package com.huseyindev.framesafe
 
 import android.app.Application
+import com.huseyindev.framesafe.data.beast.BeastDiagnosticScanner
+import com.huseyindev.framesafe.data.beast.BeastDiagnosticsProvider
 import com.huseyindev.framesafe.data.catalog.CatalogRepository
 import com.huseyindev.framesafe.data.catalog.FileCatalogLocalStore
 import com.huseyindev.framesafe.data.catalog.HttpUrlConnectionCatalogClient
@@ -51,6 +53,12 @@ class AppContainer(app: Application) {
     }
     val sessionHistoryStore: SessionHistoryStore by lazy {
         SharedPrefsSessionHistoryStore(app)
+    }
+    val beastDiagnosticScanner: BeastDiagnosticsProvider by lazy {
+        BeastDiagnosticScanner(
+            context = app,
+            hardwareScanner = hardwareScanner
+        )
     }
 }
 

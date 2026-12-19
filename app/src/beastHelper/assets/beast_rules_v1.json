@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "2026.12.19.2",
+  "safetyRedLines": {
+    "neverTouchGameDataOrObb": true,
+    "neverUseSystemAlertWindow": true,
+    "neverRunPmClearOnUserApps": true,
+    "neverEnableDeepSleepingUserApps": true,
+    "alwaysScopeUserZero": true,
+    "blockAutoRebootWhenHotspotActive": true,
+    "minPhysicalRamMbForVirtualRamDisable": 5200
+  },
+  "universalCore": {
+    "artSpeedCompile": {
+      "enabled": true,
+      "minSdk": 26,
+      "mustInvokePerPackageWithoutStdinPipe": true,
+      "skipDeprecatedCompileLayoutsFromSdk": 31,
+      "alwaysIncludeSystemPackages": [
+        "com.android.vending",
+        "com.google.android.packageinstaller",
+        "com.android.providers.downloads",
+        "com.android.systemui",
+        "com.android.settings"
+      ]
+    },
+    "storageMaintenance": {
+      "trimCachesCmd": "pm trim-caches 999G",
+      "fstrimCmd": "sm fstrim"
+    },
+    "cachedAppsFreezer": {
+      "minSdk": 31,
+      "deviceConfigCmd": "cmd device_config put activity_manager_native_boot use_freezer true",
+      "globalSettingKey": "cached_apps_freezer",
+      "globalSettingValue": "enabled",
+      "rollbackValue": "device_default"
+    },
+    "uiSnappiness": {
+      "animationScale": "0.5",
+      "rollbackAnimationScale": "1.0"
+    },
+    "hardwareGameDriver": {
+      "minSdk": 29,
+      "globalSettingKey": "updatable_driver_production_opt_in_apps",
+      "legacySettingKey": "game_driver_opt_in_apps",
+      "legacyMaxSdk": 31
+    }
+  },
+  "oemProfiles": {
+    "samsung": {
+      "manufacturerMatches": ["samsung"],
+      "virtualRamSetting": {
+        "namespace": "global",
+        "key": "ram_expand_size",
+        "disableValueWhenHighRam": "0",
+        "safeValueWhenLowRam": "2048",
+        "requiresRebootForKernelTeardown": true,
+        "isSystemPropertyOnlyHint": false,
+        "isBooleanFlag": false,
+        "nativeSettingsHint": "Settings > Device care > Memory > RAM Plus"
+      },
+      "performanceSettings": [
+        { "namespace": "global", "key": "sem_enhanced_cpu_responsiveness", "value": "1" },
+        { "namespace": "secure", "key": "game_auto_temperature_control", "value": "0", "requiresExplicitUserOptIn": true, "cautionCode": "thermal_guard" },
+        { "namespace": "secure", "key": "game_bixby_block", "value": "1" }
+      ],
+      "throttlerPackages": [
+        "com.samsung.android.game.gos",
+        "com.sec.android.smartfpsadjuster"
+      ],
+      "throttlerMaxAutoDisableSdk": 33,
+      "throttlerSdhmWarningFromSdk": 34,
+      "installScannerPackages": [
+        "com.samsung.android.sm.devicesecurity"
+      ],
+      "safeTelemetryBloat": [
+        "com.facebook.services",
+        "com.facebook.system",
+        "com.facebook.appmanager",
+        "com.samsung.android.rubin.app",
+        "com.sec.android.diagmonagent",
+        "com.samsung.android.dqagent",
+        "com.samsung.android.knox.analytics.uploader",
+        "com.samsung.android.hmt.vrsvc",
+        "com.dsi.ant.service.socket",
+        "com.dsi.ant.sample.acquirechannels",
+        "com.dsi.ant.plugins.antplus",
+        "com.dsi.ant.server",
+        "com.samsung.android.aremoji",
+        "com.sec.android.mimage.avatarstickers",
+        "com.samsung.android.service.livedrawing",
+        "com.samsung.android.ardrawing",
+        "com.samsung.android.kidsinstaller"
+      ],
+      "protectedPackages": [
+        "com.samsung.knox.securefolder",
+        "com.samsung.android.knox.containercore",
+        "com.samsung.android.app.watchmanager",
+        "com.samsung.android.oneconnect",
+        "com.samsung.android.samsungpass",
+        "com.samsung.android.game.gamehome",
+        "com.samsung.systemui.bixby2",
+        "com.samsung.android.app.settings.bixby",
+        "com.samsung.android.forest",
+        "com.samsung.android.bixby.wakeup",
+        "com.samsung.android.app.spage"
+      ]
+    },
+    "xiaomi": {
+      "manufacturerMatches": ["xiaomi", "redmi", "poco"],
+      "virtualRamSetting": {
+        "namespace": "global",
+        "key": "miui_extm_enable",
+        "disableValueWhenHighRam": "0",
+        "safeValueWhenLowRam": "1",
+        "requiresRebootForKernelTeardown": true,
+        "isSystemPropertyOnlyHint": true,
+        "isBooleanFlag": true,
+        "nativeSettingsHint": "Settings > Additional settings > Memory extension"
+      },
+      "safeTelemetryBloat": [
+        "com.miui.analytics",
+        "com.miui.msa.global",
+        "com.miui.daemon"
+      ],
+      "protectedPackages": [
+        "com.xiaomi.joyose",
+        "com.miui.securitycenter",
+        "com.xiaomi.finddevice"
+      ]
+    },
+    "oppo_realme_oneplus": {
+      "manufacturerMatches": ["oppo", "realme", "oneplus"],
+      "virtualRamSetting": {
+        "namespace": "global",
+        "key": "oplus_customize_ram_expand_size",
+        "disableValueWhenHighRam": "0",
+        "safeValueWhenLowRam": "2048",
+        "requiresRebootForKernelTeardown": true,
+        "isSystemPropertyOnlyHint": false,
+        "isBooleanFlag": false,
+        "nativeSettingsHint": "Settings > About device > RAM > RAM Expansion"
+      },
+      "safeTelemetryBloat": [
+        "com.oplus.statistics.rom"
+      ],
+      "protectedPackages": [
+        "com.oplus.games",
+        "com.coloros.gamespace",
+        "com.heytap.mcs"
+      ]
+    },
+    "vivo": {
+      "manufacturerMatches": ["vivo", "iqoo"],
+      "virtualRamSetting": {
+        "namespace": "global",
+        "key": "ram_expand_size",
+        "disableValueWhenHighRam": "0",
+        "safeValueWhenLowRam": "2048",
+        "requiresRebootForKernelTeardown": true,
+        "isSystemPropertyOnlyHint": true,
+        "isBooleanFlag": false,
+        "nativeSettingsHint": "Settings > RAM & storage space > RAM"
+      },
+      "safeTelemetryBloat": [
+        "com.bbk.iqoo.logsystem"
+      ],
+      "protectedPackages": [
+        "com.vivo.gamecube",
+        "com.vivo.abe"
+      ]
+    },
+    "aosp_generic": {
+      "manufacturerMatches": ["google", "motorola", "asus", "sony", "nothing", "honor", "huawei", "*"],
+      "safeTelemetryBloat": [],
+      "protectedPackages": []
+    }
+  }
+}

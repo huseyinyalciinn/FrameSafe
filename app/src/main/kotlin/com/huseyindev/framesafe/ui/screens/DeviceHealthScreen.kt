@@ -34,6 +34,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.huseyindev.framesafe.R
+import com.huseyindev.framesafe.data.beast.BeastBottleneck
+import com.huseyindev.framesafe.data.beast.BeastBottleneckKind
+import com.huseyindev.framesafe.data.beast.BeastBottleneckSeverity
+import com.huseyindev.framesafe.data.beast.BeastDiagnosticSnapshot
 import com.huseyindev.framesafe.data.hardware.HardwareScanResult
 import com.huseyindev.framesafe.domain.resolver.DeviceClassification
 import androidx.compose.foundation.background
@@ -56,10 +60,15 @@ fun DeviceHealthScreen(
     hardware: HardwareScanResult,
     classification: DeviceClassification?,
     sessionHistory: SessionHistoryUiState = SessionHistoryUiState(),
+    beastDiagnostics: BeastDiagnosticSnapshot? = null,
     onClearSessionHistory: () -> Unit = {},
     onRefresh: () -> Unit,
     onOpenDisplaySettings: () -> Unit,
     onOpenBatterySettings: () -> Unit,
+    onOpenStorageSettings: () -> Unit = {},
+    onOpenDeveloperSettings: () -> Unit = {},
+    onOpenGeneralSettings: () -> Unit = {},
+    onOpenBeastCompanionGuide: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val unknown = stringResource(R.string.hw_unknown)
@@ -177,6 +186,18 @@ fun DeviceHealthScreen(
                         )
                     }
                 }
+            }
+        }
+
+        beastDiagnostics?.let { diag ->
+            item(key = "beast_xray_card") {
+                BeastDiagnosticCard(
+                    diagnostics = diag,
+                    onOpenStorageSettings = onOpenStorageSettings,
+                    onOpenDeveloperSettings = onOpenDeveloperSettings,
+                    onOpenGeneralSettings = onOpenGeneralSettings,
+                    onOpenBeastCompanionGuide = onOpenBeastCompanionGuide
+                )
             }
         }
 
@@ -434,6 +455,287 @@ fun DeviceHealthScreen(
                             )
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BeastDiagnosticCard(
+    diagnostics: BeastDiagnosticSnapshot,
+    onOpenStorageSettings: () -> Unit,
+    onOpenDeveloperSettings: () -> Unit,
+    onOpenGeneralSettings: () -> Unit,
+    onOpenBeastCompanionGuide: () -> Unit
+) {
+    val hasIssues = diagnostics.hasActionableBottlenecks
+    val accentColor = when {
+        diagnostics.highSeverityCount > 0 -> FrameSafeColors.Danger
+        hasIssues -> FrameSafeColors.Warning
+        else -> FrameSafeColors.Success
+    }
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.55f)),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_ui_tune),
+                        contentDescription = null,
+                        tint = accentColor
+                    )
+                    Text(
+                        text = stringResource(R.string.beast_xray_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Surface(
+                    color = accentColor.copy(alpha = 0.16f),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text(
+                        text = if (hasIssues) {
+                            stringResource(R.string.beast_xray_badge_issues, diagnostics.bottlenecks.size)
+                        } else {
+                            stringResource(R.string.beast_xray_badge_clean)
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = accentColor,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                    )
+                }
+            }
+
+            Text(
+                text = stringResource(R.string.beast_xray_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            HorizontalDivider(color = FrameSafeColors.OutlineSubtle)
+
+            val ramAvailGb = diagnostics.memInfo.memAvailableMb / 1024f
+            val ramTotalGb = diagnostics.memInfo.memTotalMb / 1024f
+            HealthSpecRow(
+                label = stringResource(R.string.beast_xray_metric_ram),
+                value = String.format(Locale.US, "%.1f / %.1f GiB", ramAvailGb, ramTotalGb)
+            )
+
+            val swapText = if (diagnostics.memInfo.swapTotalKb > 0L) {
+                String.format(
+                    Locale.US,
+                    "%.1f / %.1f GiB (%d%%)",
+                    diagnostics.memInfo.swapUsedMb / 1024f,
+                    diagnostics.memInfo.swapTotalMb / 1024f,
+                    (diagnostics.memInfo.swapUsedRatio * 100f).toInt()
+                )
+            } else {
+                stringResource(R.string.beast_xray_swap_off)
+            }
+            HealthSpecRow(
+                label = stringResource(R.string.beast_xray_metric_swap),
+                value = swapText
+            )
+
+            val storageFreePct = (diagnostics.storage.freeRatio * 100f).toInt()
+            HealthSpecRow(
+                label = stringResource(R.string.beast_xray_metric_storage),
+                value = String.format(Locale.US, "%.1f GiB (%d%%)", diagnostics.storage.availableGb, storageFreePct)
+            )
+
+            if (!hasIssues) {
+                Surface(
+                    color = FrameSafeColors.Success.copy(alpha = 0.12f),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = stringResource(R.string.beast_xray_all_clear_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = FrameSafeColors.Success,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    diagnostics.bottlenecks.forEach { item ->
+                        BeastBottleneckRow(
+                            bottleneck = item,
+                            oemKey = diagnostics.matchedOemKey,
+                            onOpenStorageSettings = onOpenStorageSettings,
+                            onOpenDeveloperSettings = onOpenDeveloperSettings,
+                            onOpenGeneralSettings = onOpenGeneralSettings
+                        )
+                    }
+                }
+            }
+
+            OutlinedButton(
+                onClick = onOpenBeastCompanionGuide,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_ui_security),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(text = stringResource(R.string.beast_xray_pc_companion_cta))
+            }
+
+            Text(
+                text = stringResource(R.string.beast_xray_pro_teaser),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+    }
+}
+
+@Composable
+private fun BeastBottleneckRow(
+    bottleneck: BeastBottleneck,
+    oemKey: String,
+    onOpenStorageSettings: () -> Unit,
+    onOpenDeveloperSettings: () -> Unit,
+    onOpenGeneralSettings: () -> Unit
+) {
+    val dotColor = when (bottleneck.severity) {
+        BeastBottleneckSeverity.HIGH -> FrameSafeColors.Danger
+        BeastBottleneckSeverity.MEDIUM -> FrameSafeColors.Warning
+        BeastBottleneckSeverity.LOW -> MaterialTheme.colorScheme.primary
+    }
+
+    val titleRes = when (bottleneck.kind) {
+        BeastBottleneckKind.VIRTUAL_RAM_HIGH_RAM_DEVICE -> R.string.beast_bn_vram_title
+        BeastBottleneckKind.HIGH_SWAP_PRESSURE -> R.string.beast_bn_swap_title
+        BeastBottleneckKind.LOW_AVAILABLE_MEMORY -> R.string.beast_bn_ram_title
+        BeastBottleneckKind.LOW_FREE_STORAGE -> R.string.beast_bn_storage_title
+        BeastBottleneckKind.FREEZER_NOT_ENABLED -> R.string.beast_bn_freezer_title
+        BeastBottleneckKind.DEFAULT_ANIMATION_SCALES -> R.string.beast_bn_anim_title
+        BeastBottleneckKind.HIGH_THERMAL_PRESSURE -> R.string.beast_bn_thermal_title
+    }
+
+    val descRes = when (bottleneck.kind) {
+        BeastBottleneckKind.VIRTUAL_RAM_HIGH_RAM_DEVICE -> R.string.beast_bn_vram_desc
+        BeastBottleneckKind.HIGH_SWAP_PRESSURE -> R.string.beast_bn_swap_desc
+        BeastBottleneckKind.LOW_AVAILABLE_MEMORY -> R.string.beast_bn_ram_desc
+        BeastBottleneckKind.LOW_FREE_STORAGE -> R.string.beast_bn_storage_desc
+        BeastBottleneckKind.FREEZER_NOT_ENABLED -> R.string.beast_bn_freezer_desc
+        BeastBottleneckKind.DEFAULT_ANIMATION_SCALES -> R.string.beast_bn_anim_desc
+        BeastBottleneckKind.HIGH_THERMAL_PRESSURE -> R.string.beast_bn_thermal_desc
+    }
+
+    val localizedOemPath = when {
+        bottleneck.nativeSettingsHint.isNullOrBlank() -> null
+        oemKey == "samsung" -> stringResource(R.string.beast_oem_path_samsung)
+        oemKey == "xiaomi" -> stringResource(R.string.beast_oem_path_xiaomi)
+        oemKey == "oppo_realme_oneplus" -> stringResource(R.string.beast_oem_path_oplus)
+        oemKey == "vivo" -> stringResource(R.string.beast_oem_path_vivo)
+        else -> bottleneck.nativeSettingsHint
+    }
+
+    val settingsAction: (() -> Unit)? = when (bottleneck.kind) {
+        BeastBottleneckKind.LOW_FREE_STORAGE -> onOpenStorageSettings
+        BeastBottleneckKind.DEFAULT_ANIMATION_SCALES,
+        BeastBottleneckKind.FREEZER_NOT_ENABLED -> onOpenDeveloperSettings
+        BeastBottleneckKind.VIRTUAL_RAM_HIGH_RAM_DEVICE,
+        BeastBottleneckKind.HIGH_SWAP_PRESSURE -> if (localizedOemPath != null) onOpenGeneralSettings else null
+        else -> null
+    }
+
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(9.dp)
+                            .background(dotColor, CircleShape)
+                    )
+                    Text(
+                        text = stringResource(titleRes),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                Text(
+                    text = bottleneck.metricValue,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = dotColor
+                )
+            }
+
+            Text(
+                text = stringResource(descRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            if (localizedOemPath != null) {
+                Text(
+                    text = stringResource(R.string.beast_xray_settings_path, localizedOemPath),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            if (bottleneck.requiresReboot) {
+                Text(
+                    text = stringResource(R.string.beast_xray_reboot_note),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = FrameSafeColors.Warning
+                )
+            }
+
+            if (settingsAction != null) {
+                OutlinedButton(
+                    onClick = settingsAction,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                ) {
+                    Text(text = stringResource(R.string.beast_xray_open_settings))
                 }
             }
         }
