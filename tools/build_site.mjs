@@ -18,7 +18,10 @@ const BRAND = "FpsPal";
 const PACKAGE_ID = "com.huseyindev.framesafe";
 const VERSION = "0.5.0";
 const LAST_MOD = "2026-12-19";
-const PLAY_LIVE = false; // flip to true once the production listing is public
+const PLAY_LIVE = false; // flip to true once the public production listing is open to everyone
+const PLAY_CLOSED_TEST = true; // Google Play Closed Test (Alpha) is live
+const TEST_GROUP_URL = "https://groups.google.com/g/framesafe-testers";
+const TEST_OPTIN_URL = `https://play.google.com/apps/testing/${PACKAGE_ID}`;
 const PLAY_URL = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}&utm_source=web&utm_medium=landing&utm_campaign=seo`;
 const GITHUB_URL = "https://github.com/huseyinyalciinn/FrameSafe";
 const CONTACT = "huseyinyalciinn@gmail.com";
@@ -34,6 +37,8 @@ export const LOCALES = [
     h1: "In-game settings matched to your phone",
     lead: "FpsPal reads your real hardware and tells you which options to pick in your game's own settings menu, so long matches stay smoother, cooler and steadier. It never touches game files.",
     ctaSoon: "Coming soon to Google Play", ctaPlay: "Get it on Google Play", ctaSource: "View on GitHub",
+    ctaTestGroup: "1) Join Google Test Group", ctaTestPlay: "2) Join Closed Test on Google Play",
+    testHint: "Google Play closed test is live: join the Google Group in step 1 first so Play unlocks step 2.",
     howTitle: "How it works",
     how: [
       "Detects brand, model, chipset (SoC), GPU, RAM, refresh rate and Android version. No special permission.",
@@ -43,7 +48,7 @@ export const LOCALES = [
     safeTitle: "Safe and transparent",
     safe: [
       "Never modifies game files, OBB data or game memory. No root, no mods.",
-      "No ads, no trackers, no advertising ID, no account.",
+      "No ads, no trackers, no advertising ID; start right away with no sign-up required.",
       "Checks only whether supported games are installed. It does not scan your app list.",
       "Works offline. The settings database refreshes at most once a day.",
     ],
@@ -63,6 +68,8 @@ export const LOCALES = [
     h1: "Telefonuna özel oyun içi ayarlar",
     lead: "FpsPal gerçek donanımını okur ve oyunun kendi ayar menüsünde hangi seçenekleri seçmen gerektiğini gösterir; uzun maçlar daha akıcı, daha serin ve daha stabil geçer. Oyun dosyalarına asla dokunmaz.",
     ctaSoon: "Yakında Google Play'de", ctaPlay: "Google Play'den edinin", ctaSource: "GitHub'da incele",
+    ctaTestGroup: "1) Google Test Grubuna Katıl", ctaTestPlay: "2) Google Play Kapalı Testine Katıl",
+    testHint: "Google Play kapalı testi açık: Play indirme sayfasının açılması için önce 1. adımdan Google Grubuna katılın.",
     howTitle: "Nasıl çalışır?",
     how: [
       "Marka, model, işlemci (SoC), GPU, RAM, yenileme hızı ve Android sürümünü tanır. Özel izin gerekmez.",
@@ -72,7 +79,7 @@ export const LOCALES = [
     safeTitle: "Güvenli ve şeffaf",
     safe: [
       "Oyun dosyalarını, OBB verisini veya oyun belleğini asla değiştirmez. Root yok, mod yok.",
-      "Reklam yok, takip aracı yok, reklam kimliği yok, hesap yok.",
+      "Reklam yok, takip aracı yok, reklam kimliği yok; üyelik zorunlu olmadan hemen başlar.",
       "Yalnızca desteklenen oyunların yüklü olup olmadığına bakar; uygulama listeni taramaz.",
       "Çevrimdışı çalışır. Ayar veritabanı günde en fazla bir kez yenilenir.",
     ],
@@ -92,6 +99,8 @@ export const LOCALES = [
     h1: "Setting game yang pas untuk HP kamu",
     lead: "FpsPal membaca spesifikasi asli HP kamu dan menunjukkan opsi yang sebaiknya dipilih di menu setting game itu sendiri, supaya match panjang lebih lancar, lebih adem dan FPS lebih stabil. FpsPal tidak pernah menyentuh file game.",
     ctaSoon: "Segera hadir di Google Play", ctaPlay: "Dapatkan di Google Play", ctaSource: "Lihat di GitHub",
+    ctaTestGroup: "1) Gabung Grup Tes Google", ctaTestPlay: "2) Ikut Tes Tertutup Google Play",
+    testHint: "Tes tertutup Google Play sudah aktif: gabung Grup Google di langkah 1 dulu agar tautan langkah 2 terbuka.",
     howTitle: "Cara kerjanya",
     how: [
       "Mengenali merek, model, chipset (SoC), GPU, RAM, refresh rate dan versi Android. Tanpa izin khusus.",
@@ -101,7 +110,7 @@ export const LOCALES = [
     safeTitle: "Aman dan transparan",
     safe: [
       "Tidak pernah mengubah file game, data OBB atau memori game. Tanpa root, tanpa mod.",
-      "Tanpa iklan, tanpa pelacak, tanpa ID iklan, tanpa akun.",
+      "Tanpa iklan, tanpa pelacak, tanpa ID iklan; langsung pakai tanpa wajib daftar akun.",
       "Hanya mengecek apakah game yang didukung terpasang. Tidak memindai daftar aplikasi kamu.",
       "Bisa offline. Database setting diperbarui paling banyak sekali sehari.",
     ],
@@ -121,6 +130,8 @@ export const LOCALES = [
     h1: "Ajustes do jogo certos para o seu celular",
     lead: "O FpsPal lê o hardware real do seu celular e mostra quais opções escolher no próprio menu de configurações do jogo, para partidas longas mais fluidas, mais frias e estáveis. Ele nunca mexe nos arquivos do jogo.",
     ctaSoon: "Em breve no Google Play", ctaPlay: "Disponível no Google Play", ctaSource: "Ver no GitHub",
+    ctaTestGroup: "1) Entrar no Grupo de Teste", ctaTestPlay: "2) Participar do Teste no Google Play",
+    testHint: "O teste fechado no Google Play está ativo: entre primeiro no Grupo do Google no passo 1 para liberar o passo 2.",
     howTitle: "Como funciona",
     how: [
       "Identifica marca, modelo, chipset (SoC), GPU, RAM, taxa de atualização e versão do Android. Sem permissões especiais.",
@@ -130,7 +141,7 @@ export const LOCALES = [
     safeTitle: "Seguro e transparente",
     safe: [
       "Nunca altera arquivos do jogo, dados OBB ou a memória do jogo. Sem root, sem mods.",
-      "Sem anúncios, sem rastreadores, sem ID de publicidade, sem conta.",
+      "Sem anúncios, sem rastreadores, sem ID de publicidade; comece na hora sem cadastro obrigatório.",
       "Só verifica se os jogos suportados estão instalados. Não vasculha sua lista de apps.",
       "Funciona offline. O banco de ajustes é atualizado no máximo uma vez por dia.",
     ],
@@ -150,6 +161,8 @@ export const LOCALES = [
     h1: "Ajustes del juego pensados para tu celular",
     lead: "FpsPal lee el hardware real de tu celular y te muestra qué opciones elegir en el propio menú de ajustes del juego, para que las partidas largas sean más fluidas, más frescas y estables. Nunca toca los archivos del juego.",
     ctaSoon: "Muy pronto en Google Play", ctaPlay: "Disponible en Google Play", ctaSource: "Ver en GitHub",
+    ctaTestGroup: "1) Unirse al Grupo de Prueba", ctaTestPlay: "2) Unirse a la Prueba en Google Play",
+    testHint: "La prueba cerrada en Google Play está activa: únete primero al Grupo de Google en el paso 1 para desbloquear el paso 2.",
     howTitle: "Cómo funciona",
     how: [
       "Detecta marca, modelo, chipset (SoC), GPU, RAM, tasa de refresco y versión de Android. Sin permisos especiales.",
@@ -159,7 +172,7 @@ export const LOCALES = [
     safeTitle: "Seguro y transparente",
     safe: [
       "Nunca modifica archivos del juego, datos OBB ni la memoria del juego. Sin root, sin mods.",
-      "Sin anuncios, sin rastreadores, sin ID de publicidad, sin cuenta.",
+      "Sin anuncios, sin rastreadores, sin ID de publicidad; empieza al instante sin registro obligatorio.",
       "Solo verifica si los juegos compatibles están instalados. No revisa tu lista de apps.",
       "Funciona sin conexión. La base de ajustes se actualiza como máximo una vez al día.",
     ],
@@ -179,6 +192,8 @@ export const LOCALES = [
     h1: "आपके फ़ोन के हिसाब से गेम सेटिंग्स",
     lead: "FpsPal आपके फ़ोन का असली हार्डवेयर पढ़ता है और बताता है कि गेम के अपने सेटिंग्स मेनू में कौन-से विकल्प चुनें, ताकि लंबे मैच ज़्यादा स्मूथ, कम गर्म और स्थिर रहें। यह गेम फ़ाइलों को कभी नहीं छूता।",
     ctaSoon: "जल्द ही Google Play पर", ctaPlay: "Google Play पर पाएँ", ctaSource: "GitHub पर देखें",
+    ctaTestGroup: "1) Google टेस्ट ग्रुप से जुड़ें", ctaTestPlay: "2) Google Play क्लोज़्ड टेस्ट में शामिल हों",
+    testHint: "Google Play क्लोज़्ड टेस्ट चालू है: चरण 2 का डाउनलोड लिंक खोलने के लिए पहले चरण 1 में Google ग्रुप से जुड़ें।",
     howTitle: "यह कैसे काम करता है",
     how: [
       "ब्रांड, मॉडल, चिपसेट (SoC), GPU, RAM, रिफ़्रेश रेट और Android वर्ज़न पहचानता है। किसी ख़ास अनुमति की ज़रूरत नहीं।",
@@ -188,7 +203,7 @@ export const LOCALES = [
     safeTitle: "सुरक्षित और पारदर्शी",
     safe: [
       "गेम फ़ाइलें, OBB डेटा या गेम मेमोरी कभी नहीं बदलता। न रूट, न मॉड।",
-      "कोई विज्ञापन नहीं, कोई ट्रैकर नहीं, कोई विज्ञापन ID नहीं, कोई अकाउंट नहीं।",
+      "कोई विज्ञापन नहीं, कोई ट्रैकर नहीं, कोई विज्ञापन ID नहीं; बिना साइन-अप के तुरंत शुरू करें।",
       "सिर्फ़ यह देखता है कि सपोर्टेड गेम इंस्टॉल हैं या नहीं। आपकी ऐप लिस्ट स्कैन नहीं करता।",
       "ऑफ़लाइन काम करता है। सेटिंग्स डेटाबेस दिन में ज़्यादा से ज़्यादा एक बार अपडेट होता है।",
     ],
@@ -278,7 +293,12 @@ function footer(l, path) {
 function landing(l) {
   const cta = PLAY_LIVE
     ? `<a class="btn primary" href="${esc(PLAY_URL)}" rel="noopener">${esc(l.ctaPlay)}</a>`
-    : `<span class="btn primary disabled" aria-disabled="true">${esc(l.ctaSoon)}</span>`;
+    : PLAY_CLOSED_TEST
+      ? `<a class="btn primary" href="${esc(TEST_GROUP_URL)}" rel="noopener">${esc(l.ctaTestGroup)}</a> <a class="btn primary" href="${esc(TEST_OPTIN_URL)}" rel="noopener">${esc(l.ctaTestPlay)}</a>`
+      : `<span class="btn primary disabled" aria-disabled="true">${esc(l.ctaSoon)}</span>`;
+  const hint = !PLAY_LIVE && PLAY_CLOSED_TEST && l.testHint
+    ? `\n      <p class="small">${esc(l.testHint)}</p>`
+    : "";
   return `${head({
     lang: l.hreflang, title: l.title, description: l.description, canonical: abs(l.path), path: l.path, ogLocale: l.ogLocale,
     extra: hreflangLinks() + `\n  <script type="application/ld+json">\n${jsonLd(l)}\n  </script>`,
@@ -292,7 +312,7 @@ function landing(l) {
     <section class="hero">
       <h1>${esc(l.h1)}</h1>
       <p class="lead">${esc(l.lead)}</p>
-      <p class="ctas">${cta} <a class="btn" href="${GITHUB_URL}" rel="noopener">${esc(l.ctaSource)}</a></p>
+      <p class="ctas">${cta} <a class="btn" href="${GITHUB_URL}" rel="noopener">${esc(l.ctaSource)}</a></p>${hint}
     </section>
     <section>
       <h2>${esc(l.howTitle)}</h2>

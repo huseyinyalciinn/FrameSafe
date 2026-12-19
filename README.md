@@ -1,0 +1,76 @@
+# FpsPal — Hardware-Aware In-Game Settings & Thermal Guide for Android (`v0.5.0`)
+
+[Live Website (6 Languages)](https://huseyinyalciinn.github.io/FrameSafe/) · [Privacy Policy](https://huseyinyalciinn.github.io/FrameSafe/privacy/) · [PC Companion (`/beast/`)](https://huseyinyalciinn.github.io/FrameSafe/beast/) · [License (MIT Core)](LICENSE) · [Trademark](TRADEMARK.md)
+
+**FpsPal** reads your Android phone's real hardware (chipset / SoC, GPU, RAM, display refresh rate, and live battery temperature) and gives you a step-by-step checklist of which options to pick inside your game's own settings menu — so long matches stay cooler, smoother, and steadier without touching game files.
+
+---
+
+## Join the Google Play Closed Test (`v0.5.0` Live)
+
+1. **Step 1 — Join the Google Group (unlocks the Google Play link):**  
+   https://groups.google.com/g/framesafe-testers
+2. **Step 2 — Opt-in on the Web:**  
+   https://play.google.com/apps/testing/com.huseyindev.framesafe
+3. **Step 3 — Download on Google Play (`~1.54 MB`):**  
+   https://play.google.com/store/apps/details?id=com.huseyindev.framesafe
+
+---
+
+![FpsPal Feature Graphic](fastlane/metadata/android/en-US/images/featureGraphic.png)
+
+| Game Dock & Profiles | 3 Comfort Modes & Checklist | Device Health & Thermal View |
+| :---: | :---: | :---: |
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01_games.png" alt="FpsPal Games Screen" width="240" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02_recipe_modes.png" alt="FpsPal Comfort Modes" width="240" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06_device_health.png" alt="FpsPal Device Health" width="240" /> |
+
+---
+
+## What FpsPal Does
+
+- **Hardware & Thermal Detection:** Reads brand, model, chipset (SoC), GPU (`EGL14`), RAM, refresh rate, Android version, and battery temperature with zero invasive permissions.
+- **62+ Chipsets & 3 Comfort Modes:** Maps Snapdragon, Dimensity, Helio, Exynos, Tensor, Kirin, and Unisoc chipsets (`S`–`D` tiers) to **Cool & Battery**, **Balanced Smooth**, or **Max Stable FPS** recipes using each game's own menu names.
+- **10 Popular Games + Custom Game Picker:** Covers PUBG Mobile (`BGMI`, `VNG`), Call of Duty: Mobile (`Garena`, `VNG`), Mobile Legends: Bang Bang, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Free Fire, Roblox, and EA SPORTS FC Mobile — plus any installed game via Android's `ACTION_PICK_ACTIVITY`.
+- **Daily Match Cockpit:** Includes a pre-game heat & charging check, a `4×2` home-screen live temperature & quick-launch widget, a top-drawer mode-switching notification (zero screen overlays), and post-match thermal report cards with shareable OLED summaries.
+- **Community Votes & 5-Second Feedback:** Anonymous per-chipset `"Runs Smooth / Ran Hot"` votes and in-app feedback without leaving the app.
+- **5 UI Languages:** English, Türkçe, Bahasa Indonesia, Português (Brasil), and Español. Starts instantly without mandatory sign-up (optional Google sync available).
+
+## What FpsPal Does NOT Do (Honest by Design)
+
+- Never modifies game files, OBB data, or game memory.
+- No root, no screen overlays, no ads, no trackers, and no advertising ID.
+- Cannot raise physical hardware limits — it helps you pick settings that reduce overheating, sudden frame drops, and rapid battery drain.
+
+---
+
+## Build & Verify From Source
+
+```bash
+# Site, localization, store metadata & Worker tests (Node.js 22+)
+node tools/check_strings_xml.mjs
+node tools/check_store_metadata.mjs
+node tools/build_site.mjs --check
+node tools/check_site.mjs
+node --test backend/framesafe-worker/test/worker.test.mjs
+
+# Android unit tests & release lint (JDK 17 + Android SDK 36)
+./gradlew testPlayDebugUnitTest lintPlayRelease
+```
+
+---
+
+## 🇹🇷 Türkçe Özet & Google Play Kapalı Test Katılımı
+
+**FpsPal**, telefonunuzun işlemcisini (SoC), GPU'sunu, RAM'ini, ekran yenileme hızını ve anlık pil sıcaklığını okuyarak popüler mobil oyunlarda oyunun **kendi ayar menüsünde** hangi grafik ve FPS seçeneklerini seçmeniz gerektiğini adım adım gösteren, reklamsız ve açık kaynaklı bir Android rehberidir. Oyun dosyalarına, OBB'ye veya belleğe asla dokunmaz; root ve ekran üstü overlay gerektirmez.
+
+**Google Play Kapalı Testine 3 Adımda Katılın (`~1.54 MB`):**
+1. **Google Grubuna Katılın (Play bağlantısını açar):** https://groups.google.com/g/framesafe-testers
+2. **Web'den Test Kullanıcısı Olun:** https://play.google.com/apps/testing/com.huseyindev.framesafe
+3. **Google Play'den İndirin:** https://play.google.com/store/apps/details?id=com.huseyindev.framesafe
+
+---
+
+## Author & License
+
+Developed by **Hüseyin Yalçın** — [Website](https://yalcinailesi.org.tr/huseyinyalcin/) · [GitHub](https://github.com/huseyinyalciinn) · [X (@Huseyinyallcin)](https://x.com/Huseyinyallcin)
+
+Core source code is licensed under the [MIT License](LICENSE). The **FpsPal** brand name and visual assets are governed by [TRADEMARK.md](TRADEMARK.md). *(Internal repository and package identifier retain the original working slug `FrameSafe` / `com.huseyindev.framesafe`.)*
