@@ -1,6 +1,7 @@
 package com.huseyindev.framesafe.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -241,10 +242,6 @@ fun DeviceHealthScreen(
                         value = socName
                     )
                     HealthSpecRow(
-                        label = stringResource(R.string.hw_soc_source),
-                        value = hardware.soc.source.name
-                    )
-                    HealthSpecRow(
                         label = stringResource(R.string.hw_gpu),
                         value = hardware.gpu.renderer.ifBlank { unknown }
                     )
@@ -453,6 +450,8 @@ fun DeviceHealthScreen(
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
+                        } else if (sessionHistory.visible.isNotEmpty()) {
+                            ProHeatTrendBarChart(entries = sessionHistory.visible.take(12).reversed())
                         }
                     }
                 }
@@ -737,6 +736,49 @@ private fun BeastBottleneckRow(
                 ) {
                     Text(text = stringResource(R.string.beast_xray_open_settings))
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProHeatTrendBarChart(
+    entries: List<com.huseyindev.framesafe.data.session.SessionThermalSummary>
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = stringResource(R.string.history_pro_chart_title),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(68.dp)
+                .padding(vertical = 4.dp)
+        ) {
+            val count = entries.size.coerceAtLeast(1)
+            val gap = 8f
+            val barWidth = ((size.width - gap * (count - 1)) / count).coerceAtLeast(10f)
+            entries.forEachIndexed { idx, entry ->
+                val verdict = SessionReportLogic.verdict(entry)
+                val barColor = when (verdict) {
+                    ThermalVerdict.COOL -> FrameSafeColors.Success
+                    ThermalVerdict.WARM -> FrameSafeColors.Warning
+                    ThermalVerdict.HOT -> FrameSafeColors.Danger
+                    ThermalVerdict.UNKNOWN -> FrameSafeColors.Info
+                }
+                val delta = (entry.deltaTempCelsius ?: 1.0f).coerceIn(0.4f, 8.0f)
+                val heightFrac = (delta / 8.0f).coerceIn(0.22f, 1.0f)
+                val barHeight = size.height * heightFrac
+                val left = idx * (barWidth + gap)
+                drawRoundRect(
+                    color = barColor,
+                    topLeft = androidx.compose.ui.geometry.Offset(left, size.height - barHeight),
+                    size = androidx.compose.ui.geometry.Size(barWidth, barHeight),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(6f, 6f)
+                )
             }
         }
     }

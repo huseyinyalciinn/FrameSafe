@@ -190,7 +190,7 @@
     <string name="games_feedback_banner_action">Send in 5 Seconds</string>
 
     <!-- Post-Session Thermal Summary (EXP-05) & Bayesian Blend -->
-    <string name="community_vote_bayesian_estimate">Estimated stability: ~%1$d%% (blended with %2$s baseline while chip reports &lt; 5)</string>
+    <string name="community_vote_bayesian_estimate">Estimated smoothness: ~%1$d%% (based on similar %2$s phones)</string>
     <string name="session_summary_title">Match Report: %1$s</string>
     <string name="session_summary_meta_temp">%1$dm · %2$s · %3$s → %4$s (%5$s)</string>
     <string name="session_summary_meta_plain">%1$dm · %2$s</string>
@@ -223,30 +223,30 @@
     <string name="history_clear">Clear history</string>
 
     <!-- v0.5.0 Katman 1 Device Bottleneck X-Ray (Play-Safe Read-Only) -->
-    <string name="beast_xray_title">Device Bottleneck X-Ray</string>
-    <string name="beast_xray_subtitle">Real kernel measurements · Stays on your device · No fake junk scores</string>
-    <string name="beast_xray_badge_clean">Ready</string>
-    <string name="beast_xray_badge_issues">%1$d found</string>
+    <string name="beast_xray_title">Beast Mode Checkup</string>
+    <string name="beast_xray_subtitle">Real phone power check · Zero fake cleaner numbers</string>
+    <string name="beast_xray_badge_clean">Beast Ready!</string>
+    <string name="beast_xray_badge_issues">%1$d speed tips</string>
     <string name="beast_xray_metric_ram">Available RAM</string>
-    <string name="beast_xray_metric_swap">Swap / Virtual RAM</string>
-    <string name="beast_xray_metric_storage">Free Storage (/data)</string>
+    <string name="beast_xray_metric_swap">Virtual RAM</string>
+    <string name="beast_xray_metric_storage">Free Space</string>
     <string name="beast_xray_swap_off">Off</string>
-    <string name="beast_xray_all_clear_body">No memory, swap, storage or thermal bottlenecks detected right now. Your phone is in good shape for long matches.</string>
+    <string name="beast_xray_all_clear_body">Looking great! Memory, storage, and temperature are all ready for smooth long matches.</string>
     <string name="beast_xray_pc_companion_cta">Deep Maintenance Guide (PC Companion)</string>
     <string name="beast_xray_pro_teaser">Device-tailored Beast Mode maintenance tools coming soon</string>
     <string name="beast_xray_settings_path">Path: %1$s</string>
-    <string name="beast_xray_reboot_note">Restart your phone after changing this setting so the kernel releases swap space.</string>
+    <string name="beast_xray_reboot_note">Restart your phone once after changing this setting so the extra memory is freed up.</string>
     <string name="beast_xray_open_settings">Open Device Settings</string>
-    <string name="beast_bn_vram_title">Flash Virtual RAM Enabled</string>
-    <string name="beast_bn_vram_desc">On phones with 6 GB+ RAM, disk-backed virtual RAM can add background swap I/O and frame stutters.</string>
-    <string name="beast_bn_swap_title">High Swap Pressure</string>
-    <string name="beast_bn_swap_desc">Heavy swap usage slows app switching and can cause sudden mid-match frame drops.</string>
+    <string name="beast_bn_vram_title">Slowing Virtual RAM Is On</string>
+    <string name="beast_bn_vram_desc">On phones with 6 GB+ RAM, storage-based Virtual RAM can cause sudden micro-stutters in games.</string>
+    <string name="beast_bn_swap_title">Background Memory Is Crowded</string>
+    <string name="beast_bn_swap_desc">Heavy virtual memory usage slows app switching and can cause sudden mid-match frame drops.</string>
     <string name="beast_bn_ram_title">Low Available Memory</string>
     <string name="beast_bn_ram_desc">Close unused background apps before starting a match to leave headroom for your game.</string>
     <string name="beast_bn_storage_title">Low Free Storage</string>
-    <string name="beast_bn_storage_desc" formatted="false">Keeping at least 15% free space helps flash storage write caches and updates smoothly.</string>
-    <string name="beast_bn_freezer_title">Cached Apps Freezer Disabled</string>
-    <string name="beast_bn_freezer_desc">Android\'s built-in app freezer pauses idle background apps to save CPU and battery.</string>
+    <string name="beast_bn_storage_desc" formatted="false">Keeping at least 15% free space helps games and updates install smoothly without stutter.</string>
+    <string name="beast_bn_freezer_title">Background App Sleeper Off</string>
+    <string name="beast_bn_freezer_desc">Android\'s background sleeper pauses idle apps to save CPU and battery.</string>
     <string name="beast_bn_anim_title">Standard 1.0x System Animations</string>
     <string name="beast_bn_anim_desc">Setting window and transition scales to 0.5x makes switching between FpsPal and games feel snappier.</string>
     <string name="beast_bn_thermal_title">Elevated Device Temperature</string>
@@ -255,4 +255,63 @@
     <string name="beast_oem_path_xiaomi">Settings &gt; Additional settings &gt; Memory extension</string>
     <string name="beast_oem_path_oplus">Settings &gt; About device &gt; RAM &gt; RAM Expansion</string>
     <string name="beast_oem_path_vivo">Settings &gt; RAM &amp; storage space &gt; RAM</string>
+
+    <!-- v0.5.0 Google Account, Elite Club, Play Billing & Custom Games -->
+    <string name="header_welcome_user">Welcome, %1$s</string>
+    <string name="account_banner_title">Connect your Google account</string>
+    <string name="account_banner_body">Keep your settings, custom games and Elite membership backed up automatically.</string>
+    <string name="account_connect_short">Connect</string>
+    <string name="account_connect_full">Connect with Google Mail</string>
+    <string name="account_card_title">Google Account &amp; Elite Club</string>
+    <string name="account_card_disconnected_body">Link your Gmail in 1 tap so your Elite themes and game settings stay synced across devices.</string>
+    <string name="account_sync_now">Sync Now</string>
+    <string name="account_switch_action">Switch Account</string>
+    <string name="account_receipt_label">VIP Membership Active · Receipt %1$s</string>
+    <string name="account_delete_action">Delete Account &amp; Cloud Data</string>
+    <string name="account_delete_dialog_title">Delete cloud account?</string>
+    <string name="account_delete_dialog_body">This removes your synced Google account record from our cloud server and disconnects this phone.</string>
+    <string name="account_delete_confirm">Delete Now</string>
+    <string name="custom_game_add_action">+ Add Game</string>
+    <string name="custom_game_badge">Added by you · Quick Launch &amp; Match Report</string>
+    <string name="history_pro_chart_title">90-Day Heat Trend Chart (Pro)</string>
+    <string name="elite_banner_free_title">🔥 Unlock Beast Mode &amp; Elite Club</string>
+    <string name="elite_banner_free_subtitle">Luxury dark themes, 90-day heat chart, Gold share cards &amp; unlimited custom games.</string>
+    <string name="elite_banner_active_beast">🔥 Beast Mode Pro Active</string>
+    <string name="elite_banner_active_pro">👑 FpsPal Elite Pro Active</string>
+    <string name="elite_banner_active_subtitle">Tap a theme below to change the whole app look instantly:</string>
+    <string name="elite_banner_cta">Upgrade</string>
+    <string name="elite_manage_plans">View Elite &amp; Beast Plans</string>
+    <string name="elite_sheet_title">👑 FpsPal Elite &amp; Beast Club</string>
+    <string name="elite_sheet_subtitle">Pay directly via Google Play. Instant visual upgrade &amp; zero ads.</string>
+    <string name="elite_connect_google_hint">Connect Google Mail so your Elite membership stays safe if you switch phones.</string>
+    <string name="elite_linked_account_note">Linked to Google account: %1$s</string>
+    <string name="elite_badge_most_popular">MOST POPULAR · FULL BEAST</string>
+    <string name="elite_badge_pro">ELITE PRO</string>
+    <string name="elite_plan_beast_title">🔥 Beast Mode Pro (All-In)</string>
+    <string name="elite_plan_pro_title">👑 FpsPal Elite Pro</string>
+    <string name="elite_perk_themes">Exclusive Beast Crimson, 24K Gold &amp; Cyber Emerald app + widget skins</string>
+    <string name="elite_perk_90d_chart">90-day match history &amp; visual heat trend chart</string>
+    <string name="elite_perk_unlimited_games">Add unlimited custom games from your phone</string>
+    <string name="elite_perk_gold_card">Championship Gold frame on shared match report cards</string>
+    <string name="elite_buy_lifetime_format">Unlock Lifetime · %1$s</string>
+    <string name="elite_buy_season_format">3-Month Season · %1$s</string>
+    <string name="elite_buy_monthly_format">Monthly · %1$s</string>
+    <string name="elite_plan_active_badge">✓ Active on Your Account</string>
+    <string name="elite_play_billing_note">Processed securely through Google Play Store.</string>
+    <string name="elite_restore_action">Restore</string>
+    <string name="elite_early_access_title">🎁 Closed Test Elite Early Access</string>
+    <string name="elite_early_access_body">Google Play store billing products are still being finalized for Closed Test. You can unlock the full Elite &amp; Beast Mode experience right now at no cost!</string>
+    <string name="elite_early_access_confirm">Unlock Elite Experience Now</string>
+    <string name="elite_default_member_name">Champion</string>
+    <string name="elite_welcome_title">Thank you, %1$s! Welcome to the Elite Club</string>
+    <string name="elite_welcome_body_beast">Beast Mode Pro is now active! Your app theme, Gold match cards, 90-day chart and unlimited games are unlocked.</string>
+    <string name="elite_welcome_body_pro">FpsPal Elite Pro is now active! Enjoy your new luxury theme, 90-day chart and Gold match cards.</string>
+    <string name="elite_theme_picker_title">Choose Your Elite Look</string>
+    <string name="elite_welcome_receipt_note">✔ Membership &amp; thank-you receipt saved to %1$s</string>
+    <string name="elite_welcome_cta">Enter My Elite Cockpit</string>
+    <string name="elite_reset_free_preview">Switch back to Free look (Preview)</string>
+    <string name="theme_beast_crimson">🔥 Beast Fire</string>
+    <string name="theme_elite_gold">👑 24K Gold</string>
+    <string name="theme_cyber_emerald">⚡ Cyber Neon</string>
+    <string name="theme_classic">Classic</string>
 </resources>

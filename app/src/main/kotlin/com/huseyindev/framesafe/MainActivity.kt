@@ -36,10 +36,11 @@ class MainActivity : ComponentActivity() {
         val container = (application as FrameSafeApp).container
 
         setContent {
-            FrameSafeTheme {
-                val mainViewModel: MainViewModel = viewModel(
-                    factory = MainViewModel.factory(container)
-                )
+            val mainViewModel: MainViewModel = viewModel(
+                factory = MainViewModel.factory(container)
+            )
+            val uiState by mainViewModel.uiState.collectAsState()
+            FrameSafeTheme(eliteTheme = uiState.preferences.eliteTheme) {
                 val externalCommand by pendingCommandFlow.collectAsState()
                 FrameSafeRoot(
                     viewModel = mainViewModel,

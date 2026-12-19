@@ -223,10 +223,10 @@
     <string name="history_clear">Borrar historial</string>
 
     <!-- v0.5.0 Capa 1 Radiografía de Cuellos de Botella -->
-    <string name="beast_xray_title">Radiografía de Cuellos de Botella</string>
+    <string name="beast_xray_title">Chequeo Modo Bestia</string>
     <string name="beast_xray_subtitle">Mediciones reales del kernel · Se queda en tu teléfono · Sin porcentajes falsos</string>
-    <string name="beast_xray_badge_clean">Listo</string>
-    <string name="beast_xray_badge_issues">%1$d detectado(s)</string>
+    <string name="beast_xray_badge_clean">¡Modo Bestia OK!</string>
+    <string name="beast_xray_badge_issues">%1$d consejos</string>
     <string name="beast_xray_metric_ram">RAM Disponible</string>
     <string name="beast_xray_metric_swap">Swap / RAM Virtual</string>
     <string name="beast_xray_metric_storage">Almacenamiento Libre (/data)</string>
@@ -255,4 +255,63 @@
     <string name="beast_oem_path_xiaomi">Ajustes &gt; Ajustes adicionales &gt; Extensión de memoria</string>
     <string name="beast_oem_path_oplus">Ajustes &gt; Acerca del dispositivo &gt; RAM &gt; Expansión de RAM</string>
     <string name="beast_oem_path_vivo">Ajustes &gt; RAM y espacio de almacenamiento &gt; RAM</string>
+
+    <!-- v0.5.0 Cuenta Google, Club Elite, Play Billing y Juegos Personalizados -->
+    <string name="header_welcome_user">Hola, %1$s</string>
+    <string name="account_banner_title">Conecta tu cuenta de Google</string>
+    <string name="account_banner_body">Guarda tus ajustes, juegos añadidos y tu membresía Elite automáticamente.</string>
+    <string name="account_connect_short">Conectar</string>
+    <string name="account_connect_full">Conectar con Google Mail</string>
+    <string name="account_card_title">Cuenta Google &amp; Club Elite</string>
+    <string name="account_card_disconnected_body">Vincula tu Gmail en 1 toque para mantener tus temas Elite y ajustes sincronizados.</string>
+    <string name="account_sync_now">Sincronizar</string>
+    <string name="account_switch_action">Cambiar Cuenta</string>
+    <string name="account_receipt_label">VIP Activo · Recibo %1$s</string>
+    <string name="account_delete_action">Eliminar Cuenta y Datos en la Nube</string>
+    <string name="account_delete_dialog_title">¿Eliminar cuenta en la nube?</string>
+    <string name="account_delete_dialog_body">Esto borra tu registro sincronizado del servidor y desconecta este teléfono.</string>
+    <string name="account_delete_confirm">Eliminar Ahora</string>
+    <string name="custom_game_add_action">+ Añadir Juego</string>
+    <string name="custom_game_badge">Añadido por ti · Inicio Rápido &amp; Reporte</string>
+    <string name="history_pro_chart_title">Gráfico de Calor de 90 Días (Pro)</string>
+    <string name="elite_banner_free_title">🔥 Desbloquea Modo Bestia &amp; Club Elite</string>
+    <string name="elite_banner_free_subtitle">Temas de lujo, gráfico de 90 días, tarjeta Dorada y juegos ilimitados.</string>
+    <string name="elite_banner_active_beast">🔥 Modo Bestia Pro Activo</string>
+    <string name="elite_banner_active_pro">👑 FpsPal Elite Pro Activo</string>
+    <string name="elite_banner_active_subtitle">Toca un tema abajo para cambiar el aspecto de toda la app al instante:</string>
+    <string name="elite_banner_cta">Mejorar</string>
+    <string name="elite_manage_plans">Ver Planes Elite &amp; Bestia</string>
+    <string name="elite_sheet_title">👑 Club Elite &amp; Modo Bestia</string>
+    <string name="elite_sheet_subtitle">Paga directo con Google Play. Cambio visual al instante y cero anuncios.</string>
+    <string name="elite_connect_google_hint">Conecta tu Google Mail para proteger tu membresía si cambias de teléfono.</string>
+    <string name="elite_linked_account_note">Vinculado a Google: %1$s</string>
+    <string name="elite_badge_most_popular">MÁS POPULAR · BESTIA COMPLETO</string>
+    <string name="elite_badge_pro">ELITE PRO</string>
+    <string name="elite_plan_beast_title">🔥 Modo Bestia Pro (Todo Incluido)</string>
+    <string name="elite_plan_pro_title">👑 FpsPal Elite Pro</string>
+    <string name="elite_perk_themes">Temas exclusivos Fuego Bestia, Oro 24K y Neón para app + widget</string>
+    <string name="elite_perk_90d_chart">Historial de 90 días y gráfico visual de calor</string>
+    <string name="elite_perk_unlimited_games">Añade juegos ilimitados desde tu teléfono</string>
+    <string name="elite_perk_gold_card">Marco Dorado Campeón en tarjetas compartidas</string>
+    <string name="elite_buy_lifetime_format">De por Vida · %1$s</string>
+    <string name="elite_buy_season_format">Temporada 3 Meses · %1$s</string>
+    <string name="elite_buy_monthly_format">Mensual · %1$s</string>
+    <string name="elite_plan_active_badge">✓ Activo en Tu Cuenta</string>
+    <string name="elite_play_billing_note">Procesado de forma segura mediante Google Play Store.</string>
+    <string name="elite_restore_action">Restaurar</string>
+    <string name="elite_early_access_title">🎁 Acceso Anticipado Elite (Prueba Cerrada)</string>
+    <string name="elite_early_access_body">Los productos de Google Play siguen activándose para la Prueba Cerrada. ¡Puedes activar toda la experiencia Elite y Modo Bestia ahora mismo sin costo!</string>
+    <string name="elite_early_access_confirm">Activar Elite Ahora</string>
+    <string name="elite_default_member_name">Campeón</string>
+    <string name="elite_welcome_title">¡Gracias, %1$s! Bienvenido al Club Elite</string>
+    <string name="elite_welcome_body_beast">¡Modo Bestia Pro activo! Tu nuevo tema, tarjetas Doradas, gráfico de 90 días y juegos ilimitados están listos.</string>
+    <string name="elite_welcome_body_pro">¡FpsPal Elite Pro activo! Disfruta tu tema de lujo, gráfico de 90 días y tarjetas Doradas.</string>
+    <string name="elite_theme_picker_title">Elige Tu Estilo Elite</string>
+    <string name="elite_welcome_receipt_note">✔ Membresía y recibo guardados en %1$s</string>
+    <string name="elite_welcome_cta">Entrar a Mi Cockpit Elite</string>
+    <string name="elite_reset_free_preview">Volver al estilo Gratis (Vista previa)</string>
+    <string name="theme_beast_crimson">🔥 Fuego Bestia</string>
+    <string name="theme_elite_gold">👑 Oro 24K</string>
+    <string name="theme_cyber_emerald">⚡ Neón Ciber</string>
+    <string name="theme_classic">Clásico</string>
 </resources>

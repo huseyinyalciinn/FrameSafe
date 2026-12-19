@@ -159,6 +159,7 @@ dependencies {
 
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.play.billing.ktx)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
@@ -195,9 +196,10 @@ tasks.register("verifyPlayReleaseC1Isolation") {
         val aabFile = layout.buildDirectory.file("outputs/bundle/playRelease/app-play-release.aab").get().asFile
         require(aabFile.exists()) { "Expected Play release AAB not found: ${aabFile.absolutePath}" }
 
-        val maxBytes = (3.5 * 1024 * 1024).toLong()
+        // v0.5.0 includes official Google Play Billing v7 SDK (+0.57 MiB); 4.0 MiB hard ceiling.
+        val maxBytes = (4.0 * 1024 * 1024).toLong()
         require(aabFile.length() <= maxBytes) {
-            "Play release AAB exceeds 3.5 MiB gate: ${aabFile.length()} bytes"
+            "Play release AAB exceeds 4.0 MiB gate: ${aabFile.length()} bytes"
         }
 
         val forbiddenTokens = listOf(

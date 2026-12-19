@@ -1,6 +1,9 @@
 package com.huseyindev.framesafe.ui
 
 import android.Manifest
+import android.accounts.AccountManager
+import android.app.Activity
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.widget.Toast
@@ -46,6 +49,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.huseyindev.framesafe.AppContainer
 import com.huseyindev.framesafe.R
+import com.huseyindev.framesafe.data.billing.BillingLaunchOutcome
 import com.huseyindev.framesafe.data.feedback.FeedbackCategory
 import com.huseyindev.framesafe.data.model.ComfortMode
 import com.huseyindev.framesafe.data.session.ActiveGameSession
@@ -54,6 +58,8 @@ import com.huseyindev.framesafe.data.system.SystemShortcuts
 import com.huseyindev.framesafe.ui.common.readableSocName
 import com.huseyindev.framesafe.ui.common.resolveLanguageCode
 import com.huseyindev.framesafe.ui.common.withAppLanguage
+import com.huseyindev.framesafe.ui.components.EliteCelebrationDialog
+import com.huseyindev.framesafe.ui.components.EliteClubUpgradeSheet
 import com.huseyindev.framesafe.ui.components.FeedbackBottomSheet
 import com.huseyindev.framesafe.ui.screens.DeviceHealthScreen
 import com.huseyindev.framesafe.ui.screens.GameProfileScreen
@@ -71,8 +77,73 @@ fun FrameSafeRoot(
     onConsumeExternalCommand: (Long) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
+    val livePricesBySku by container.playBillingManager.livePricesBySku.collectAsState()
     val baseContext = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+
+    LaunchedEffect(container.playBillingManager) {
+        container.playBillingManager.setOnPlanUnlockedListener { plan, fromPlay ->
+            viewModel.activatePlan(plan, showCelebration = fromPlay)
+            if (fromPlay) {
+                GameSessionNotificationController.showEliteWelcomeNotification(
+                    context = baseContext,
+                    tier = plan.targetTier,
+                    displayName = viewModel.uiState.value.preferences.connectedAccount?.displayName
+                )
+            }
+        }
+        container.playBillingManager.connectAndRefresh()
+    }
+
+    val googleAccountPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val email = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
+            if (!email.isNullOrBlank()) {
+                viewModel.onGoogleAccountSelected(email)
+            }
+        }
+    }
+
+    val customGamePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val chosenIntent = result.data
+            val component = chosenIntent?.component
+            val pkg = component?.packageName
+            if (!pkg.isNullOrBlank() && pkg != baseContext.packageName) {
+                val pm = baseContext.packageManager
+                val label = runCatching {
+                    val info = pm.getApplicationInfo(pkg, 0)
+                    pm.getApplicationLabel(info).toString()
+                }.getOrDefault(pkg)
+                viewModel.addCustomDockGame(pkg, label)
+            }
+        }
+    }
+
+    fun launchGoogleAccountPicker() {
+        val intent = AccountManager.newChooseAccountIntent(
+            null,
+            null,
+            arrayOf("com.google"),
+            null,
+            null,
+            null,
+            null
+        )
+        runCatching { googleAccountPickerLauncher.launch(intent) }
+    }
+
+    fun launchCustomGamePicker() {
+        val mainIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val pickIntent = Intent(Intent.ACTION_PICK_ACTIVITY).apply {
+            putExtra(Intent.EXTRA_INTENT, mainIntent)
+        }
+        runCatching { customGamePickerLauncher.launch(pickIntent) }
+    }
 
     var askedNotificationPermissionOnce by rememberSaveable { mutableStateOf(false) }
     var pendingSessionAfterPerm by remember { mutableStateOf<ActiveGameSession?>(null) }
@@ -240,6 +311,53 @@ fun FrameSafeRoot(
         val hardware = state.hardwareScan
         val catalog = state.catalog
 
+        // Elite & Beast Mode Upgrade Sheet (Google Play Billing v7 + Zero-Error Early Access)
+        if (state.isUpgradeSheetOpen) {
+            EliteClubUpgradeSheet(
+                languageCode = languageCode,
+                currentTier = state.preferences.membershipTier,
+                connectedAccount = state.preferences.connectedAccount,
+                livePricesBySku = livePricesBySku,
+                pendingEarlyAccessPlan = state.pendingEarlyAccessPlan,
+                onSelectPlan = { plan ->
+                    val activity = baseContext as? Activity
+                    if (activity != null) {
+                        when (val outcome = container.playBillingManager.launchPurchase(activity, plan)) {
+                            BillingLaunchOutcome.LaunchedGooglePlaySheet -> Unit
+                            is BillingLaunchOutcome.EarlyAccessPreviewReady -> {
+                                viewModel.showEarlyAccessConfirmation(outcome.plan)
+                            }
+                        }
+                    } else {
+                        viewModel.showEarlyAccessConfirmation(plan)
+                    }
+                },
+                onConfirmEarlyAccess = { plan ->
+                    viewModel.activatePlan(plan, showCelebration = true)
+                    GameSessionNotificationController.showEliteWelcomeNotification(
+                        context = baseContext,
+                        tier = plan.targetTier,
+                        displayName = state.preferences.connectedAccount?.displayName
+                    )
+                },
+                onCancelEarlyAccess = { viewModel.clearEarlyAccessConfirmation() },
+                onConnectGoogle = { launchGoogleAccountPicker() },
+                onRestorePurchases = { container.playBillingManager.restorePurchases() },
+                onDismiss = { viewModel.dismissUpgradeSheet() }
+            )
+        }
+
+        // Full-Screen Animated Elite Thank-You & Welcome Celebration
+        if (state.showEliteCelebration && state.preferences.membershipTier.isPaidTier) {
+            EliteCelebrationDialog(
+                tier = state.preferences.membershipTier,
+                selectedTheme = state.preferences.eliteTheme,
+                connectedAccount = state.preferences.connectedAccount,
+                onSelectTheme = { theme -> viewModel.selectEliteTheme(theme) },
+                onDismiss = { viewModel.dismissEliteCelebration() }
+            )
+        }
+
         // Feedback Bottom Sheet (accessible from GamesScreen, GameProfileScreen, and SettingsScreen)
         if (state.feedbackSheet.isOpen) {
             val deviceSummary = if (hardware != null) {
@@ -406,6 +524,30 @@ fun FrameSafeRoot(
                             lastThermalSummary = state.preferences.lastThermalSummary,
                             showWidgetPinCard = !hasHomeWidgetInstalled &&
                                 !state.preferences.widgetPromoDismissed,
+                            connectedAccount = state.preferences.connectedAccount,
+                            showGoogleConnectBanner = state.preferences.connectedAccount == null &&
+                                !state.preferences.googlePromptDismissed,
+                            membershipTier = state.preferences.membershipTier,
+                            selectedEliteTheme = state.preferences.eliteTheme,
+                            customDockGames = state.preferences.customDockGames,
+                            onConnectGoogle = { launchGoogleAccountPicker() },
+                            onDismissGoogleBanner = { viewModel.dismissGoogleConnectPrompt() },
+                            onOpenUpgradeSheet = { viewModel.openUpgradeSheet() },
+                            onSelectEliteTheme = { theme -> viewModel.selectEliteTheme(theme) },
+                            onAddCustomGame = { launchCustomGamePicker() },
+                            onRemoveCustomGame = { pkg -> viewModel.removeCustomDockGame(pkg) },
+                            onLaunchCustomGame = { customGame ->
+                                val session = viewModel.prepareCustomGameLaunchSession(customGame)
+                                GameSessionNotificationController.showOrUpdate(baseContext, session)
+                                val ok = SystemShortcuts.launchInstalledGame(
+                                    context = baseContext,
+                                    checker = container.installedGamesChecker,
+                                    packageName = customGame.packageName
+                                )
+                                if (!ok) {
+                                    Toast.makeText(localizedContext, launchErrorMsg, Toast.LENGTH_SHORT).show()
+                                }
+                            },
                             onGameClick = { gameId -> viewModel.openGame(gameId) },
                             onQuickLaunchGame = { gameId ->
                                 executeGameLaunchWithCockpit(
@@ -450,7 +592,8 @@ fun FrameSafeRoot(
                                         context = baseContext,
                                         localizedContext = localizedContext,
                                         summary = summary,
-                                        deviceLabel = deviceLabel
+                                        deviceLabel = deviceLabel,
+                                        membershipTier = state.preferences.membershipTier
                                     )
                                 }
                             },
@@ -514,6 +657,16 @@ fun FrameSafeRoot(
                             catalogSource = state.catalogSource,
                             lastCheckEpochMs = state.preferences.lastCatalogCheckEpochMs,
                             updateState = state.updateState,
+                            connectedAccount = state.preferences.connectedAccount,
+                            membershipTier = state.preferences.membershipTier,
+                            selectedEliteTheme = state.preferences.eliteTheme,
+                            isAccountSyncing = state.isAccountSyncing,
+                            onConnectGoogle = { launchGoogleAccountPicker() },
+                            onSyncAccountNow = { viewModel.syncConnectedAccountNow() },
+                            onDeleteAccount = { viewModel.deleteConnectedAccount() },
+                            onOpenUpgradeSheet = { viewModel.openUpgradeSheet() },
+                            onSelectEliteTheme = { theme -> viewModel.selectEliteTheme(theme) },
+                            onResetToFreePreview = { viewModel.resetToFreePreview() },
                             onSelectLanguage = { lang -> viewModel.setLanguage(lang) },
                             onCheckUpdates = { viewModel.checkForCatalogUpdates(force = true) },
                             onOpenFeedback = {

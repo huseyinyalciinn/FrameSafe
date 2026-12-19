@@ -9,6 +9,7 @@ class MockD1Database {
       vote_tallies: new Map(), // key: `${profile_id}::${bucket_key}`
       rate_limits: new Map(), // key: `${ip_bucket}::${window_hour}`
       user_feedback: new Map(), // key: feedback_id
+      user_accounts: new Map(), // key: account_key
     };
     this.ddlCount = 0;
     this.tallyQueryCount = 0;
@@ -48,7 +49,10 @@ class MockD1Database {
   _exec(sql, args, mode) {
     const normalized = sql.replace(/\s+/g, " ").trim();
 
-    if (normalized.startsWith("CREATE TABLE IF NOT EXISTS user_feedback")) {
+    if (
+      normalized.startsWith("CREATE TABLE IF NOT EXISTS user_feedback") ||
+      normalized.startsWith("CREATE TABLE IF NOT EXISTS user_accounts")
+    ) {
       this.ddlCount += 1;
       return { success: true };
     }
@@ -196,6 +200,45 @@ class MockD1Database {
       return { success: true };
     }
 
+    if (normalized.startsWith("SELECT display_name, tier, active_sku")) {
+      const [accountKey] = args;
+      return this.tables.user_accounts.get(accountKey) || null;
+    }
+
+    if (normalized.startsWith("INSERT INTO user_accounts")) {
+      const [
+        accountKey,
+        emailMasked,
+        displayName,
+        tier,
+        activeSku,
+        eliteTheme,
+        savedModesJson,
+        customGamesJson,
+        welcomeSentAt,
+        updatedAt,
+      ] = args;
+      this.tables.user_accounts.set(accountKey, {
+        account_key: accountKey,
+        email_masked: emailMasked,
+        display_name: displayName,
+        tier,
+        active_sku: activeSku,
+        elite_theme: eliteTheme,
+        saved_modes_json: savedModesJson,
+        custom_games_json: customGamesJson,
+        welcome_sent_at: welcomeSentAt,
+        updated_at: updatedAt,
+      });
+      return { success: true };
+    }
+
+    if (normalized.startsWith("DELETE FROM user_accounts WHERE account_key =")) {
+      const [accountKey] = args;
+      this.tables.user_accounts.delete(accountKey);
+      return { success: true };
+    }
+
     throw new Error(`Unhandled SQL in MockD1Database: ${normalized}`);
   }
 }
@@ -260,7 +303,7 @@ test("GET /health and GET /v1/catalog/manifest.json return expected metadata", a
   assert.deepEqual(healthJson, {
     status: "ok",
     service: "framesafe-api",
-    version: "0.3.0",
+    version: "0.5.0",
   });
 
   const manifestRes = await worker.fetch(
@@ -569,4 +612,47 @@ test("POST /v1/feedback validates fields, stores feedback, and enforces rate lim
   );
   assert.equal(limited.status, 429);
   assert.equal(limited.headers.get("Retry-After"), "3600");
+});
+
+test("POST /v1/account/sync persists tier + welcome receipt and DELETE /v1/account deletes it", async () => {
+  installGlobalCaches();
+  const db = new MockD1Database();
+  const ctx = createExecContext();
+  const tokenHash = validVoterHash("c");
+
+  const syncRes = await worker.fetch(
+    new Request("https://api.example.test/v1/account/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "7.7.7.7" },
+      body: JSON.stringify({
+        email: "gamer@gmail.com",
+        tokenHash,
+        displayName: "Huseyin",
+        tier: "BEAST_PRO",
+        activeSku: "fpspal_beast_pro_lifetime",
+        eliteTheme: "BEAST_CRIMSON",
+      }),
+    }),
+    { DB: db },
+    ctx
+  );
+  assert.equal(syncRes.status, 200);
+  const body = await syncRes.json();
+  assert.equal(body.status, "synced");
+  assert.equal(body.tier, "BEAST_PRO");
+  assert.equal(body.eliteTheme, "BEAST_CRIMSON");
+  assert.match(body.welcomeReceiptId, /^ELITE-[0-9A-F]{8}$/);
+  assert.equal(db.tables.user_accounts.size, 1);
+
+  const delRes = await worker.fetch(
+    new Request("https://api.example.test/v1/account", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "7.7.7.7" },
+      body: JSON.stringify({ email: "gamer@gmail.com", tokenHash }),
+    }),
+    { DB: db },
+    ctx
+  );
+  assert.equal(delRes.status, 200);
+  assert.equal(db.tables.user_accounts.size, 0);
 });

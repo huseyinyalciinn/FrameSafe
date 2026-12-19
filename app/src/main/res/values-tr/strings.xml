@@ -28,7 +28,7 @@
     <string name="hw_tier">Performans Sınıfı</string>
     <string name="hw_battery">Pil</string>
     <string name="hw_battery_temp">Pil Sıcaklığı</string>
-    <string name="hw_thermal_headroom">Termal Pay (Headroom)</string>
+    <string name="hw_thermal_headroom">Isınma Payı</string>
     <string name="hw_ram_format">%1$.1f GB boş / %2$.1f GB toplam</string>
     <string name="hw_ram_compact_format">%1$.1f GB RAM</string>
     <string name="hw_display_format">%1$d Hz (%2$dx%3$d)</string>
@@ -60,16 +60,16 @@
     <string name="target_fps_format">%1$d FPS</string>
     <string name="catalog_footer_format">Katalog v%1$s · %2$s</string>
     <string name="catalog_source_bundled">Çevrimdışı Yerel</string>
-    <string name="catalog_source_cdn">CDN Önbellek</string>
+    <string name="catalog_source_cdn">Güncel İnternet Listesi</string>
 
     <!-- Oyun Detay Ekranı -->
     <string name="profile_back">Geri</string>
-    <string name="profile_recipe_title">Oyun İçi Ayar Reçetesi</string>
+    <string name="profile_recipe_title">Önerilen Oyun Ayarları</string>
     <string name="profile_checklist_progress">%1$d / %2$d uygulandı</string>
     <string name="profile_checklist_reset">Sıfırla</string>
     <string name="profile_tips_title">Konfor İpuçları</string>
-    <string name="profile_adjustments_title">Cihaz Kalibrasyon Notları</string>
-    <string name="preflight_title">Oyun Öncesi Ön Kontrol</string>
+    <string name="profile_adjustments_title">Telefonuna Özel Notlar</string>
+    <string name="preflight_title">Maç Öncesi Hızlı Kontrol</string>
     <string name="preflight_all_clear">Sıcaklık, pil ve bellek durumu akıcı bir maç için uygun görünüyor.</string>
     <string name="preflight_charging_warning">Şarjda oynamak ısıyı artırır ve FPS düşüşüne yol açabilir.</string>
     <string name="preflight_heat_warning">Cihaz şu an sıcak (%1$.1f°C). Serin &amp; Uzun Pil modu veya 5 dk dinlendirme önerilir.</string>
@@ -101,9 +101,9 @@
     <string name="community_vote_privacy_note">Anonim · Üyeliksiz · Kimlik ve konum yok</string>
 
     <!-- Cihaz Sağlığı Ekranı -->
-    <string name="health_identity_title">Tam Donanım Kimliği</string>
-    <string name="health_monitor_title">Canlı Termal &amp; Pil Monitörü</string>
-    <string name="health_guide_title">Dürüst Termal &amp; Konfor Rehberi</string>
+    <string name="health_identity_title">Telefonun Özellikleri</string>
+    <string name="health_monitor_title">Telefon Isısı &amp; Pil Durumu</string>
+    <string name="health_guide_title">Isınmadan Oynama Tüyoları</string>
     <string name="health_guide_tip_1">Şarjda oynamaktan kaçının — pil ısısı işlemci/GPU kısılmasını hızlandırır.</string>
     <string name="health_guide_tip_2">Uzun seanslarda kasa ısınıyorsa kalın kılıfı çıkarmak 2–3°C ferahlık sağlar.</string>
     <string name="health_guide_tip_3" formatted="false">Ekran parlaklığını %100 yerine %65–75 aralığında tutmak pil ve ısıyı korur.</string>
@@ -124,13 +124,13 @@
     <string name="settings_language_id">Bahasa Indonesia</string>
     <string name="settings_language_pt_br">Português (Brasil)</string>
     <string name="settings_language_es">Español</string>
-    <string name="settings_catalog_title">Profil Kataloğu Veritabanı</string>
+    <string name="settings_catalog_title">Oyun Ayar Listesi</string>
     <string name="settings_catalog_version">Katalog Sürümü</string>
     <string name="settings_catalog_source">Aktif Kaynak</string>
     <string name="settings_catalog_last_check">Son Denetim</string>
     <string name="settings_catalog_never_checked">Henüz denetlenmedi (çevrimdışı hazır)</string>
     <string name="settings_check_updates">Profil Güncellemelerini Denetle</string>
-    <string name="settings_checking_updates">CDN denetleniyor…</string>
+    <string name="settings_checking_updates">Güncellemeler kontrol ediliyor…</string>
     <string name="settings_update_up_to_date">Katalog v%1$s zaten güncel.</string>
     <string name="settings_update_updated">Katalog v%1$s sürümüne güncellendi.</string>
     <string name="settings_update_failed">Güncelleme denetimi başarısız: %1$s</string>
@@ -148,7 +148,7 @@
     <string name="quick_launch_headline">Şimdi hangi oyunu oynayacaksın?</string>
     <string name="quick_launch_subtitle">Tek dokunuşla başlat · Üst bildirimden mod değiştir</string>
     <string name="action_quick_play">Oyna</string>
-    <string name="action_open_recipe">Ayar Reçetesi</string>
+    <string name="action_open_recipe">Oyun Ayarları</string>
     <string name="mode_short_cool">Serin</string>
     <string name="mode_short_balanced">Dengeli</string>
     <string name="mode_short_max">Maks FPS</string>
@@ -190,7 +190,7 @@
     <string name="games_feedback_banner_action">5 Saniyede Yaz &amp; Gönder</string>
 
     <!-- Oturum Sonu Termal Özet (EXP-05) & Bayesçi Harman -->
-    <string name="community_vote_bayesian_estimate">Tahmini stabilite: ~%%%1$d (işlemci raporu &lt; 5 iken %2$s temeliyle harmanlandı)</string>
+    <string name="community_vote_bayesian_estimate">Tahmini akıcılık: ~%%%1$d (%2$s sınıfındaki benzer telefonlara göre)</string>
     <string name="session_summary_title">Maç Karnesi: %1$s</string>
     <string name="session_summary_meta_temp">%1$d dk · %2$s · %3$s → %4$s (%5$s)</string>
     <string name="session_summary_meta_plain">%1$d dk · %2$s</string>
@@ -211,7 +211,7 @@
     <string name="session_report_notif_title">Maç karnen hazır: %1$s</string>
     <string name="session_report_notif_text_temp">%1$d dk · %2$s → %3$s</string>
     <string name="session_report_notif_text_plain">%1$d dk</string>
-    <string name="share_card_header">Maç Sonu Termal Karnesi</string>
+    <string name="share_card_header">Maç Sonu Oyun Karnesi</string>
     <string name="share_card_footer">Oyun konforunu FpsPal ile takip et</string>
     <string name="share_card_text">%1$s maç karnem: %2$s. FpsPal ile ölçtüm: %3$s</string>
     <string name="share_chooser_title">Maç karneni paylaş</string>
@@ -223,36 +223,95 @@
     <string name="history_clear">Geçmişi temizle</string>
 
     <!-- v0.5.0 Katman 1 Cihaz Darboğaz Röntgeni (Play-Safe Salt Okunur) -->
-    <string name="beast_xray_title">Cihaz Darboğaz Röntgeni</string>
-    <string name="beast_xray_subtitle">Gerçek çekirdek ölçümü · Veriler cihazında kalır · Sahte çöp yüzdesi yok</string>
-    <string name="beast_xray_badge_clean">Temiz</string>
-    <string name="beast_xray_badge_issues">%1$d darboğaz</string>
+    <string name="beast_xray_title">Canavar Modu Kontrolü</string>
+    <string name="beast_xray_subtitle">Telefonunun gerçek oyun gücü · Sahte temizlik şovu yok</string>
+    <string name="beast_xray_badge_clean">Canavar Gibi!</string>
+    <string name="beast_xray_badge_issues">%1$d hız tüyosu</string>
     <string name="beast_xray_metric_ram">Kullanılabilir RAM</string>
-    <string name="beast_xray_metric_swap">Takas / Sanal RAM</string>
-    <string name="beast_xray_metric_storage">Boş Depolama (/data)</string>
+    <string name="beast_xray_metric_swap">Sanal RAM</string>
+    <string name="beast_xray_metric_storage">Boş Alan</string>
     <string name="beast_xray_swap_off">Kapalı</string>
-    <string name="beast_xray_all_clear_body">Şu an bellek, takas, depolama veya sıcaklık darboğazı görünmüyor. Telefonun uzun maçlar için hazır.</string>
-    <string name="beast_xray_pc_companion_cta">PC İle Derin Bakım Rehberi (PC Companion)</string>
+    <string name="beast_xray_all_clear_body">Harika! RAM, boş alan ve sıcaklık oyuna tamamen hazır. Uzun maçlara gönül rahatlığıyla girebilirsin.</string>
+    <string name="beast_xray_pc_companion_cta">Bilgisayardan Derin Bakım Rehberi</string>
     <string name="beast_xray_pro_teaser">Cihaza özel Canavar Modu derin bakım araçları yakında</string>
     <string name="beast_xray_settings_path">Yol: %1$s</string>
-    <string name="beast_xray_reboot_note">Bu ayarı değiştirdikten sonra çekirdeğin takas alanını boşaltması için telefonu yeniden başlat.</string>
+    <string name="beast_xray_reboot_note">Ayarı değiştirdikten sonra telefonunu bir kez kapatıp açman yeterli.</string>
     <string name="beast_xray_open_settings">Cihaz Ayarlarını Aç</string>
-    <string name="beast_bn_vram_title">Disk Destekli Sanal RAM Açık</string>
-    <string name="beast_bn_vram_desc">6 GB+ RAM\'li telefonlarda disk tabanlı sanal RAM arka planda I/O yükü ve anlık takılma oluşturabilir.</string>
-    <string name="beast_bn_swap_title">Yüksek Takas (Swap) Baskısı</string>
-    <string name="beast_bn_swap_desc">Yoğun takas kullanımı uygulama geçişlerini yavaşlatır ve maç ortasında ani kare düşüşü yapabilir.</string>
+    <string name="beast_bn_vram_title">Telefonu Yavaşlatan Sanal RAM Açık</string>
+    <string name="beast_bn_vram_desc">6 GB üstü telefonlarda Sanal RAM (RAM Plus) bazen oyunda anlık takılma yapabilir. Kapatınca daha akıcı olur.</string>
+    <string name="beast_bn_swap_title">Sanal Bellek Çok Dolmuş</string>
+    <string name="beast_bn_swap_desc">Arka plan çok dolduğunda oyun geçişleri ağırlaşır ve maç ortasında ani FPS düşüşü olabilir.</string>
     <string name="beast_bn_ram_title">Düşük Kullanılabilir Bellek</string>
     <string name="beast_bn_ram_desc">Maça girmeden önce kullanmadığın arka plan uygulamalarını kapatarak oyuna nefes alanı aç.</string>
     <string name="beast_bn_storage_title">Düşük Boş Depolama</string>
     <string name="beast_bn_storage_desc" formatted="false">En az 15% boş depolama alanı bırakmak önbellek ve güncellemelerin takılmasını önler.</string>
-    <string name="beast_bn_freezer_title">Önbellekli Uygulama Dondurucu Kapalı</string>
-    <string name="beast_bn_freezer_desc">Android\'in yerleşik dondurucusu boştaki uygulamaları duraklatarak işlemci ve pil yükünü azaltır.</string>
-    <string name="beast_bn_anim_title">Standart 1.0x Sistem Animasyonları</string>
-    <string name="beast_bn_anim_desc">Pencere ve geçiş ölçeğini 0.5x yapmak FpsPal ile oyunlar arasındaki geçişleri belirgin biçimde seri hale getirir.</string>
+    <string name="beast_bn_freezer_title">Arka Plan Uyutucu Kapalı</string>
+    <string name="beast_bn_freezer_desc">Arkada boş duran uygulamaları uyutup pil ve hız kazandırır.</string>
+    <string name="beast_bn_anim_title">Menü Geçiş Hızı Normal (1.0x)</string>
+    <string name="beast_bn_anim_desc">Menü hızını 0.5x yaparsan oyunlara ve uygulamalara geçiş çok daha seri hissettirir.</string>
     <string name="beast_bn_thermal_title">Yüksek Cihaz Sıcaklığı</string>
     <string name="beast_bn_thermal_desc">Oyuna girmeden önce telefonu birkaç dakika dinlendir veya Serin &amp; Uzun Pil moduna geç.</string>
     <string name="beast_oem_path_samsung">Ayarlar &gt; Cihaz bakımı &gt; Bellek &gt; RAM Plus</string>
     <string name="beast_oem_path_xiaomi">Ayarlar &gt; Ek ayarlar &gt; Bellek uzantısı</string>
     <string name="beast_oem_path_oplus">Ayarlar &gt; Cihaz hakkında &gt; RAM &gt; RAM Genişletme</string>
     <string name="beast_oem_path_vivo">Ayarlar &gt; RAM ve depolama alanı &gt; RAM</string>
+
+    <!-- v0.5.0 Google Hesabı, Elit & Canavar Kulübü, Play Ödeme & Özel Oyunlar -->
+    <string name="header_welcome_user">Hoş geldin, %1$s</string>
+    <string name="account_banner_title">Google hesabını bağla</string>
+    <string name="account_banner_body">Oyun ayarların, eklediğin oyunlar ve Elit üyeliğin hep güvende kalsın.</string>
+    <string name="account_connect_short">Bağlan</string>
+    <string name="account_connect_full">Google Mail ile Otomatik Bağlan</string>
+    <string name="account_card_title">Google Hesabım &amp; Elit Kulüp</string>
+    <string name="account_card_disconnected_body">Tek dokunuşla Gmail hesabını bağla; Elit temaların ve ayarların telefon değiştirsen bile kaybolmasın.</string>
+    <string name="account_sync_now">Şimdi Eşitle</string>
+    <string name="account_switch_action">Hesap Değiştir</string>
+    <string name="account_receipt_label">VIP Üyelik Aktif · Makbuz %1$s</string>
+    <string name="account_delete_action">Hesabımı ve Bulut Verilerimi Sil</string>
+    <string name="account_delete_dialog_title">Bulut hesabı silinsin mi?</string>
+    <string name="account_delete_dialog_body">Buluttaki Google hesap kaydın kalıcı olarak silinir ve bu telefondaki bağlantı kaldırılır.</string>
+    <string name="account_delete_confirm">Şimdi Sil</string>
+    <string name="custom_game_add_action">+ Oyun Ekle</string>
+    <string name="custom_game_badge">Senin eklediğin oyun · Hızlı Başlat &amp; Maç Karnesi</string>
+    <string name="history_pro_chart_title">90 Günlük Isınma Grafiği (Pro)</string>
+    <string name="elite_banner_free_title">🔥 Canavar Modu &amp; Elit Kulüp\'e Geç</string>
+    <string name="elite_banner_free_subtitle">Özel Elit temalar, 90 günlük grafik, Altın maç kartı ve sınırsız oyun ekleme.</string>
+    <string name="elite_banner_active_beast">🔥 Canavar Modu Pro Aktif</string>
+    <string name="elite_banner_active_pro">👑 FpsPal Elit Pro Aktif</string>
+    <string name="elite_banner_active_subtitle">Aşağıdan tek dokunuşla tüm uygulamanın görünümünü değiştir:</string>
+    <string name="elite_banner_cta">Yükselt</string>
+    <string name="elite_manage_plans">Elit &amp; Canavar Paketlerini Gör</string>
+    <string name="elite_sheet_title">👑 FpsPal Elit &amp; Canavar Kulübü</string>
+    <string name="elite_sheet_subtitle">Google Play üzerinden tek dokunuşla geç. Anında Elit görünüm, sıfır reklam.</string>
+    <string name="elite_connect_google_hint">Üyeliğinin telefon değiştirsen de kaybolmaması için Google Mail\'ini bağla.</string>
+    <string name="elite_linked_account_note">Bağlı Google hesabı: %1$s</string>
+    <string name="elite_badge_most_popular">EN POPÜLER · TAM CANAVAR</string>
+    <string name="elite_badge_pro">ELİT PRO</string>
+    <string name="elite_plan_beast_title">🔥 Canavar Modu Pro (Her Şey Dahil)</string>
+    <string name="elite_plan_pro_title">👑 FpsPal Elit Pro</string>
+    <string name="elite_perk_themes">Özel Canavar Ateşi, Şampiyon Altını ve Siber Zümrüt uygulama + widget temaları</string>
+    <string name="elite_perk_90d_chart">90 günlük maç geçmişi ve renkli ısınma grafiği</string>
+    <string name="elite_perk_unlimited_games">Telefonundaki tüm oyunları sınırsız ekleme</string>
+    <string name="elite_perk_gold_card">Paylaştığın maç karnelerinde Altın Şampiyon çerçevesi</string>
+    <string name="elite_buy_lifetime_format">Ömür Boyu Aç · %1$s</string>
+    <string name="elite_buy_season_format">3 Aylık Sezon · %1$s</string>
+    <string name="elite_buy_monthly_format">Aylık · %1$s</string>
+    <string name="elite_plan_active_badge">✓ Hesabında Aktif</string>
+    <string name="elite_play_billing_note">Ödemeler Google Play Store güvencesiyle yapılır.</string>
+    <string name="elite_restore_action">Geri Yükle</string>
+    <string name="elite_early_access_title">🎁 Kapalı Test Elit Erken Erişim</string>
+    <string name="elite_early_access_body">Google Play mağaza ödeme ürünleri kapalı test sürecinde henüz yayına açılmadığı için seçtiğin Elit &amp; Canavar Modu deneyimini şimdi ücretsiz olarak anında açabilirsin!</string>
+    <string name="elite_early_access_confirm">Elit Sürümü Şimdi Aç</string>
+    <string name="elite_default_member_name">Şampiyon</string>
+    <string name="elite_welcome_title">Teşekkürler %1$s! Elit Kulübe Hoş Geldin</string>
+    <string name="elite_welcome_body_beast">Canavar Modu Pro artık aktif! Yeni Elit görünümün, Altın maç kartların, 90 günlük grafiğin ve sınırsız oyun ekleme açıldı.</string>
+    <string name="elite_welcome_body_pro">FpsPal Elit Pro artık aktif! Yeni lüks temanın, 90 günlük grafiğinin ve Altın maç kartlarının tadını çıkar.</string>
+    <string name="elite_theme_picker_title">Elit Görünümünü Seç</string>
+    <string name="elite_welcome_receipt_note">✔ Üyelik onayın ve teşekkür makbuzun %1$s hesabına işlendi</string>
+    <string name="elite_welcome_cta">Elit Kokpitime Geç</string>
+    <string name="elite_reset_free_preview">Ücretsiz görünüme dön (Önizleme)</string>
+    <string name="theme_beast_crimson">🔥 Canavar Ateşi</string>
+    <string name="theme_elite_gold">👑 Şampiyon Altını</string>
+    <string name="theme_cyber_emerald">⚡ Siber Zümrüt</string>
+    <string name="theme_classic">Klasik</string>
 </resources>

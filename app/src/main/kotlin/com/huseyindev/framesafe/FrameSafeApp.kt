@@ -1,8 +1,11 @@
 package com.huseyindev.framesafe
 
 import android.app.Application
+import com.huseyindev.framesafe.data.account.AccountRepository
+import com.huseyindev.framesafe.data.account.HttpUrlConnectionAccountSyncClient
 import com.huseyindev.framesafe.data.beast.BeastDiagnosticScanner
 import com.huseyindev.framesafe.data.beast.BeastDiagnosticsProvider
+import com.huseyindev.framesafe.data.billing.PlayBillingManager
 import com.huseyindev.framesafe.data.catalog.CatalogRepository
 import com.huseyindev.framesafe.data.catalog.FileCatalogLocalStore
 import com.huseyindev.framesafe.data.catalog.HttpUrlConnectionCatalogClient
@@ -59,6 +62,12 @@ class AppContainer(app: Application) {
             context = app,
             hardwareScanner = hardwareScanner
         )
+    }
+    val accountRepository: AccountRepository by lazy {
+        AccountRepository(apiClient = HttpUrlConnectionAccountSyncClient())
+    }
+    val playBillingManager: PlayBillingManager by lazy {
+        PlayBillingManager(app)
     }
 }
 

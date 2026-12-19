@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.huseyindev.framesafe.R
 import com.huseyindev.framesafe.data.session.SessionThermalSummary
+import com.huseyindev.framesafe.domain.pro.MembershipTier
 import com.huseyindev.framesafe.ui.common.formatTempDeltaCelsius
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -26,14 +27,16 @@ object SessionShareLauncher {
         context: Context,
         localizedContext: Context,
         summary: SessionThermalSummary,
-        deviceLabel: String
+        deviceLabel: String,
+        membershipTier: MembershipTier = MembershipTier.FREE
     ) {
         val shareFile = withContext(Dispatchers.IO) {
             runCatching {
                 val bitmap = SessionShareCardRenderer.render(
                     localizedContext = localizedContext,
                     summary = summary,
-                    deviceLabel = deviceLabel
+                    deviceLabel = deviceLabel,
+                    membershipTier = membershipTier
                 )
                 try {
                     val dir = File(context.cacheDir, "shared").apply { mkdirs() }

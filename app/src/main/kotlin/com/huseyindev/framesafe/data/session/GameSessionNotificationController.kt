@@ -244,6 +244,55 @@ object GameSessionNotificationController {
         NotificationManagerCompat.from(context.applicationContext).cancel(REPORT_NOTIFICATION_ID)
     }
 
+    fun showEliteWelcomeNotification(
+        context: Context,
+        tier: com.huseyindev.framesafe.domain.pro.MembershipTier,
+        displayName: String?
+    ) {
+        val appContext = context.applicationContext
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                appContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        val localized = appContext.withAppLanguage(
+            com.huseyindev.framesafe.data.prefs.CockpitSyncStore(appContext).readLanguage()
+        )
+        ensureChannel(localized)
+        val openIntent = Intent(appContext, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val pending = PendingIntent.getActivity(
+            appContext,
+            5199,
+            openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val name = displayName?.takeIf { it.isNotBlank() }
+            ?: localized.getString(R.string.elite_default_member_name)
+        val title = localized.getString(R.string.elite_welcome_title, name)
+        val body = localized.getString(
+            if (tier.isBeast) R.string.elite_welcome_body_beast else R.string.elite_welcome_body_pro
+        )
+        val notification = NotificationCompat.Builder(localized, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_fpspal)
+            .setColor(0xFFF5B82E.toInt())
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setAutoCancel(true)
+            .setContentIntent(pending)
+            .build()
+        runCatching {
+            NotificationManagerCompat.from(appContext).notify(ELITE_WELCOME_NOTIFICATION_ID, notification)
+        }
+    }
+
+    private const val ELITE_WELCOME_NOTIFICATION_ID = 4109
+
     fun shortModeLabel(localizedContext: Context, mode: ComfortMode): String = when (mode) {
         ComfortMode.COOL_BATTERY -> localizedContext.getString(R.string.mode_short_cool)
         ComfortMode.BALANCED -> localizedContext.getString(R.string.mode_short_balanced)

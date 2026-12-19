@@ -5,8 +5,11 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.huseyindev.framesafe.AppContainer
 import com.huseyindev.framesafe.BuildConfig
+import com.huseyindev.framesafe.data.account.AccountRepository
+import com.huseyindev.framesafe.data.account.ConnectedGoogleAccount
 import com.huseyindev.framesafe.data.beast.BeastDiagnosticSnapshot
 import com.huseyindev.framesafe.data.beast.BeastDiagnosticsProvider
+import com.huseyindev.framesafe.data.custom.CustomDockGame
 import com.huseyindev.framesafe.data.catalog.CatalogRepository
 import com.huseyindev.framesafe.data.catalog.CatalogSource
 import com.huseyindev.framesafe.data.catalog.CatalogUpdateResult
@@ -30,9 +33,13 @@ import com.huseyindev.framesafe.data.session.SessionHistoryLogic
 import com.huseyindev.framesafe.data.session.SessionHistoryStore
 import com.huseyindev.framesafe.data.session.SessionReportLogic
 import com.huseyindev.framesafe.data.session.SessionThermalSummary
+import com.huseyindev.framesafe.domain.pro.EliteTheme
 import com.huseyindev.framesafe.domain.pro.EntitlementProvider
 import com.huseyindev.framesafe.domain.pro.FreeTierEntitlementProvider
+import com.huseyindev.framesafe.domain.pro.MembershipTier
+import com.huseyindev.framesafe.domain.pro.ProPlanCatalog
 import com.huseyindev.framesafe.domain.pro.ProPolicy
+import com.huseyindev.framesafe.domain.pro.TierEntitlementProvider
 import com.huseyindev.framesafe.data.system.DndGateway
 import com.huseyindev.framesafe.data.system.DndStatus
 import com.huseyindev.framesafe.data.voting.CommunityVoteRepository
@@ -140,6 +147,10 @@ data class FrameSafeUiState(
     val showSessionEndPrompt: Boolean = false,
     val sessionHistory: SessionHistoryUiState = SessionHistoryUiState(),
     val beastDiagnostics: BeastDiagnosticSnapshot? = null,
+    val isUpgradeSheetOpen: Boolean = false,
+    val pendingEarlyAccessPlan: ProPlanCatalog? = null,
+    val showEliteCelebration: Boolean = false,
+    val isAccountSyncing: Boolean = false,
     val errorMessage: String? = null
 )
 
@@ -157,7 +168,8 @@ class MainViewModel(
     private val nowProvider: () -> Long = { System.currentTimeMillis() },
     private val sessionHistoryStore: SessionHistoryStore = InMemorySessionHistoryStore(),
     private val entitlementProvider: EntitlementProvider = FreeTierEntitlementProvider,
-    private val beastDiagnosticScanner: BeastDiagnosticsProvider? = null
+    private val beastDiagnosticScanner: BeastDiagnosticsProvider? = null,
+    private val accountRepository: AccountRepository? = null
 ) : ViewModel() {
 
     private var backgroundedAtMs: Long? = null
@@ -292,7 +304,13 @@ class MainViewModel(
     private fun refreshSessionHistory() {
         viewModelScope.launch {
             val all = withContext(ioDispatcher) { sessionHistoryStore.readAll() }
-            val windowDays = ProPolicy.historyWindowDays(entitlementProvider)
+            val currentTier = _uiState.value.preferences.membershipTier
+            val effectiveEntitlement = if (currentTier.isPaidTier) {
+                TierEntitlementProvider { currentTier }
+            } else {
+                entitlementProvider
+            }
+            val windowDays = ProPolicy.historyWindowDays(effectiveEntitlement)
             val visible = SessionHistoryLogic.visible(all, nowProvider(), windowDays)
             val stats = SessionHistoryLogic.statsByGame(visible)
             updateUiState {
@@ -301,10 +319,257 @@ class MainViewModel(
                         visible = visible,
                         stats = stats,
                         windowDays = windowDays,
-                        isPro = entitlementProvider.hasPro()
+                        isPro = effectiveEntitlement.hasPro()
                     )
                 )
             }
+        }
+    }
+
+    fun openUpgradeSheet() {
+        updateUiState { it.copy(isUpgradeSheetOpen = true, pendingEarlyAccessPlan = null) }
+    }
+
+    fun dismissUpgradeSheet() {
+        updateUiState { it.copy(isUpgradeSheetOpen = false, pendingEarlyAccessPlan = null) }
+    }
+
+    fun showEarlyAccessConfirmation(plan: ProPlanCatalog) {
+        updateUiState { it.copy(pendingEarlyAccessPlan = plan) }
+    }
+
+    fun clearEarlyAccessConfirmation() {
+        updateUiState { it.copy(pendingEarlyAccessPlan = null) }
+    }
+
+    fun dismissEliteCelebration() {
+        updateUiState { it.copy(showEliteCelebration = false) }
+    }
+
+    fun activatePlan(plan: ProPlanCatalog, showCelebration: Boolean = true) {
+        val newTier = plan.targetTier
+        val newTheme = plan.defaultTheme
+        updateUiState { current ->
+            current.copy(
+                isUpgradeSheetOpen = false,
+                pendingEarlyAccessPlan = null,
+                showEliteCelebration = showCelebration,
+                preferences = current.preferences.copy(
+                    membershipTier = newTier,
+                    activeSkuId = plan.skuId,
+                    eliteTheme = newTheme
+                )
+            )
+        }
+        viewModelScope.launch {
+            userPreferences.saveMembership(newTier, plan.skuId, newTheme)
+            refreshSessionHistory()
+            onWidgetRefresh(false)
+            syncConnectedAccountInternal(explicitDowngrade = false)
+        }
+    }
+
+    fun resetToFreePreview() {
+        updateUiState { current ->
+            current.copy(
+                showEliteCelebration = false,
+                preferences = current.preferences.copy(
+                    membershipTier = MembershipTier.FREE,
+                    activeSkuId = "",
+                    eliteTheme = EliteTheme.CLASSIC
+                )
+            )
+        }
+        viewModelScope.launch {
+            userPreferences.saveMembership(MembershipTier.FREE, "", EliteTheme.CLASSIC)
+            refreshSessionHistory()
+            onWidgetRefresh(false)
+            syncConnectedAccountInternal(explicitDowngrade = true)
+        }
+    }
+
+    fun selectEliteTheme(theme: EliteTheme) {
+        updateUiState { current ->
+            current.copy(preferences = current.preferences.copy(eliteTheme = theme))
+        }
+        viewModelScope.launch {
+            userPreferences.saveEliteTheme(theme)
+            onWidgetRefresh(false)
+            syncConnectedAccountInternal(explicitDowngrade = false)
+        }
+    }
+
+    fun onGoogleAccountSelected(rawEmail: String) {
+        val cleanEmail = rawEmail.trim()
+        if (cleanEmail.isBlank() || !cleanEmail.contains('@')) return
+        val account = ConnectedGoogleAccount(
+            email = cleanEmail,
+            displayName = ConnectedGoogleAccount.deriveDisplayName(cleanEmail),
+            connectedAtEpochMs = nowProvider()
+        )
+        updateUiState { current ->
+            current.copy(
+                preferences = current.preferences.copy(
+                    connectedAccount = account,
+                    googlePromptDismissed = true
+                )
+            )
+        }
+        viewModelScope.launch {
+            userPreferences.saveConnectedAccount(account)
+            userPreferences.setGooglePromptDismissed(true)
+            syncConnectedAccountInternal(explicitDowngrade = false)
+        }
+    }
+
+    fun dismissGoogleConnectPrompt() {
+        updateUiState { current ->
+            current.copy(preferences = current.preferences.copy(googlePromptDismissed = true))
+        }
+        viewModelScope.launch {
+            userPreferences.setGooglePromptDismissed(true)
+        }
+    }
+
+    fun syncConnectedAccountNow() {
+        viewModelScope.launch {
+            syncConnectedAccountInternal(explicitDowngrade = false)
+        }
+    }
+
+    fun deleteConnectedAccount() {
+        val currentAccount = _uiState.value.preferences.connectedAccount
+        updateUiState { current ->
+            current.copy(
+                preferences = current.preferences.copy(
+                    connectedAccount = null,
+                    membershipTier = MembershipTier.FREE,
+                    activeSkuId = "",
+                    eliteTheme = EliteTheme.CLASSIC
+                )
+            )
+        }
+        viewModelScope.launch {
+            if (currentAccount != null && accountRepository != null) {
+                val salt = runCatching { userPreferences.getOrCreateLocalAccountSalt() }.getOrDefault("local")
+                runCatching { accountRepository.deleteFromCloud(currentAccount, salt) }
+            }
+            userPreferences.saveConnectedAccount(null)
+            userPreferences.saveMembership(MembershipTier.FREE, "", EliteTheme.CLASSIC)
+            refreshSessionHistory()
+            onWidgetRefresh(false)
+        }
+    }
+
+    fun addCustomDockGame(packageName: String, label: String): Boolean {
+        val cleanPkg = packageName.trim()
+        val cleanLabel = label.trim().ifBlank { cleanPkg }
+        if (cleanPkg.isBlank()) return false
+        val currentPrefs = _uiState.value.preferences
+        val existing = currentPrefs.customDockGames
+        if (existing.any { it.packageName == cleanPkg }) return true
+        val limit = ProPolicy.customGameLimit(currentPrefs.membershipTier)
+        if (existing.size >= limit) {
+            openUpgradeSheet()
+            return false
+        }
+        val updated = existing + CustomDockGame(
+            packageName = cleanPkg,
+            label = cleanLabel,
+            addedAtEpochMs = nowProvider()
+        )
+        updateUiState { current ->
+            current.copy(preferences = current.preferences.copy(customDockGames = updated))
+        }
+        viewModelScope.launch {
+            userPreferences.saveCustomDockGames(updated)
+            onWidgetRefresh(false)
+        }
+        return true
+    }
+
+    fun removeCustomDockGame(packageName: String) {
+        val updated = _uiState.value.preferences.customDockGames.filterNot { it.packageName == packageName }
+        updateUiState { current ->
+            current.copy(preferences = current.preferences.copy(customDockGames = updated))
+        }
+        viewModelScope.launch {
+            userPreferences.saveCustomDockGames(updated)
+            onWidgetRefresh(false)
+        }
+    }
+
+    fun prepareCustomGameLaunchSession(customGame: CustomDockGame): ActiveGameSession {
+        val hardware = _uiState.value.hardwareScan
+        val mode = resolvePreferredModeForGame(customGame.syntheticGameId)
+        val session = ActiveGameSession(
+            gameId = customGame.syntheticGameId,
+            gameTitle = customGame.label,
+            packageName = customGame.packageName,
+            mode = mode,
+            targetFps = null,
+            targetFpsByMode = emptyMap(),
+            startedAtEpochMs = nowProvider(),
+            startedTempCelsius = hardware?.battery?.temperatureCelsius
+        )
+        updateUiState { current ->
+            current.copy(
+                preferences = current.preferences.copy(
+                    activeSession = session,
+                    lastThermalSummary = null,
+                    savedModeByGameId = current.preferences.savedModeByGameId + (customGame.syntheticGameId to mode)
+                )
+            )
+        }
+        viewModelScope.launch {
+            userPreferences.startActiveGameSession(session)
+            onWidgetRefresh(false)
+        }
+        return session
+    }
+
+    private suspend fun syncConnectedAccountInternal(explicitDowngrade: Boolean) {
+        val repo = accountRepository ?: return
+        val prefs = _uiState.value.preferences
+        val account = prefs.connectedAccount ?: return
+        updateUiState { it.copy(isAccountSyncing = true) }
+        val salt = runCatching { userPreferences.getOrCreateLocalAccountSalt() }.getOrDefault("local")
+        val response = runCatching {
+            repo.syncWithCloud(
+                account = account,
+                localSalt = salt,
+                tier = prefs.membershipTier,
+                activeSku = prefs.activeSkuId,
+                eliteTheme = prefs.eliteTheme,
+                explicitDowngrade = explicitDowngrade
+            )
+        }.getOrNull()
+        if (response != null) {
+            val cloudTier = runCatching { MembershipTier.valueOf(response.tier) }.getOrDefault(prefs.membershipTier)
+            val cloudTheme = runCatching { EliteTheme.valueOf(response.eliteTheme) }.getOrDefault(prefs.eliteTheme)
+            val updatedAccount = account.copy(
+                displayName = response.displayName.ifBlank { account.displayName },
+                lastSyncedEpochMs = response.updatedAt.takeIf { it > 0L } ?: nowProvider(),
+                welcomeReceiptId = response.welcomeReceiptId ?: account.welcomeReceiptId
+            )
+            userPreferences.saveConnectedAccount(updatedAccount)
+            if (cloudTier != prefs.membershipTier || cloudTheme != prefs.eliteTheme) {
+                userPreferences.saveMembership(cloudTier, response.activeSku, cloudTheme)
+            }
+            updateUiState { current ->
+                current.copy(
+                    isAccountSyncing = false,
+                    preferences = current.preferences.copy(
+                        connectedAccount = updatedAccount,
+                        membershipTier = cloudTier,
+                        activeSkuId = response.activeSku,
+                        eliteTheme = cloudTheme
+                    )
+                )
+            }
+            refreshSessionHistory()
+        } else {
+            updateUiState { it.copy(isAccountSyncing = false) }
         }
     }
 
@@ -1049,7 +1314,8 @@ class MainViewModel(
                         feedbackRepository = container.feedbackRepository,
                         onWidgetRefresh = container.widgetRefresher,
                         sessionHistoryStore = container.sessionHistoryStore,
-                        beastDiagnosticScanner = container.beastDiagnosticScanner
+                        beastDiagnosticScanner = container.beastDiagnosticScanner,
+                        accountRepository = container.accountRepository
                     ) as T
                 }
             }

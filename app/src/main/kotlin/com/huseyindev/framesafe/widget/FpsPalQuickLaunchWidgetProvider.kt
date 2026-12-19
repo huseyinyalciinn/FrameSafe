@@ -173,9 +173,24 @@ class FpsPalQuickLaunchWidgetProvider : AppWidgetProvider() {
             val localized = appContext.withAppLanguage(syncStore.readLanguage())
             val views = RemoteViews(appContext.packageName, R.layout.widget_fpspal_quick_launch)
 
-            // 1. Header & Active Session / Quick-Launch Subtitle
+            // 1. Header & Active Session / Quick-Launch Subtitle (Elite skin aware)
             val activeSession = syncStore.readActiveSession()
-            views.setTextViewText(R.id.widget_title, localized.getString(R.string.app_name))
+            val tier = syncStore.readMembershipTier()
+            val eliteTheme = syncStore.readEliteTheme()
+            val headerTitle = when {
+                tier.isBeast -> "🔥 ${localized.getString(R.string.app_name)} ${localized.getString(R.string.elite_badge_pro)}"
+                tier.isPaidTier -> "👑 ${localized.getString(R.string.app_name)} PRO"
+                else -> localized.getString(R.string.app_name)
+            }
+            views.setTextViewText(R.id.widget_title, headerTitle)
+            if (tier.isPaidTier) {
+                val titleColor = when (eliteTheme) {
+                    com.huseyindev.framesafe.domain.pro.EliteTheme.BEAST_CRIMSON -> 0xFFFF5252.toInt()
+                    com.huseyindev.framesafe.domain.pro.EliteTheme.CYBER_EMERALD -> 0xFF00E5FF.toInt()
+                    else -> 0xFFFFD166.toInt()
+                }
+                views.setTextColor(R.id.widget_title, titleColor)
+            }
             val subtitleText = if (activeSession != null) {
                 val shortMode = GameSessionNotificationController.shortModeLabel(localized, activeSession.mode)
                 localized.getString(

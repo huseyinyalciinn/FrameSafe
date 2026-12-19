@@ -223,10 +223,10 @@
     <string name="history_clear">Limpar histórico</string>
 
     <!-- v0.5.0 Camada 1 Raio-X de Gargalos do Dispositivo -->
-    <string name="beast_xray_title">Raio-X de Gargalos do Dispositivo</string>
+    <string name="beast_xray_title">Check-up Modo Monstro</string>
     <string name="beast_xray_subtitle">Medições reais do kernel · Fica no aparelho · Sem porcentagens falsas</string>
-    <string name="beast_xray_badge_clean">Pronto</string>
-    <string name="beast_xray_badge_issues">%1$d encontrado(s)</string>
+    <string name="beast_xray_badge_clean">Modo Monstro OK!</string>
+    <string name="beast_xray_badge_issues">%1$d dicas</string>
     <string name="beast_xray_metric_ram">RAM Disponível</string>
     <string name="beast_xray_metric_swap">Swap / RAM Virtual</string>
     <string name="beast_xray_metric_storage">Armazenamento Livre (/data)</string>
@@ -255,4 +255,63 @@
     <string name="beast_oem_path_xiaomi">Configurações &gt; Configurações adicionais &gt; Extensão de memória</string>
     <string name="beast_oem_path_oplus">Configurações &gt; Sobre o dispositivo &gt; RAM &gt; Expansão de RAM</string>
     <string name="beast_oem_path_vivo">Configurações &gt; RAM e espaço de armazenamento &gt; RAM</string>
+
+    <!-- v0.5.0 Conta Google, Clube Elite, Play Billing e Jogos Personalizados -->
+    <string name="header_welcome_user">Olá, %1$s</string>
+    <string name="account_banner_title">Conecte sua conta Google</string>
+    <string name="account_banner_body">Salve seus ajustes, jogos extras e sua assinatura Elite automaticamente.</string>
+    <string name="account_connect_short">Conectar</string>
+    <string name="account_connect_full">Conectar com Google Mail</string>
+    <string name="account_card_title">Conta Google &amp; Clube Elite</string>
+    <string name="account_card_disconnected_body">Conecte seu Gmail em 1 toque para sincronizar seus temas Elite e ajustes.</string>
+    <string name="account_sync_now">Sincronizar</string>
+    <string name="account_switch_action">Trocar Conta</string>
+    <string name="account_receipt_label">VIP Ativo · Recibo %1$s</string>
+    <string name="account_delete_action">Excluir Conta e Dados na Nuvem</string>
+    <string name="account_delete_dialog_title">Excluir conta na nuvem?</string>
+    <string name="account_delete_dialog_body">Remove seu registro sincronizado do servidor e desconecta este aparelho.</string>
+    <string name="account_delete_confirm">Excluir Agora</string>
+    <string name="custom_game_add_action">+ Adicionar Jogo</string>
+    <string name="custom_game_badge">Adicionado por você · Início Rápido &amp; Relatório</string>
+    <string name="history_pro_chart_title">Gráfico de Calor de 90 Dias (Pro)</string>
+    <string name="elite_banner_free_title">🔥 Desbloqueie o Modo Monstro &amp; Elite</string>
+    <string name="elite_banner_free_subtitle">Temas de luxo, gráfico de 90 dias, card Dourado e jogos ilimitados.</string>
+    <string name="elite_banner_active_beast">🔥 Modo Monstro Pro Ativo</string>
+    <string name="elite_banner_active_pro">👑 FpsPal Elite Pro Ativo</string>
+    <string name="elite_banner_active_subtitle">Toque em um tema abaixo para mudar o visual do app agora:</string>
+    <string name="elite_banner_cta">Assinar</string>
+    <string name="elite_manage_plans">Ver Planos Elite &amp; Monstro</string>
+    <string name="elite_sheet_title">👑 Clube Elite &amp; Modo Monstro</string>
+    <string name="elite_sheet_subtitle">Pague direto na Google Play. Visual Elite na hora, zero anúncios.</string>
+    <string name="elite_connect_google_hint">Conecte seu Google Mail para manter sua assinatura segura ao trocar de celular.</string>
+    <string name="elite_linked_account_note">Conectado ao Google: %1$s</string>
+    <string name="elite_badge_most_popular">MAIS POPULAR · MONSTRO COMPLETO</string>
+    <string name="elite_badge_pro">ELITE PRO</string>
+    <string name="elite_plan_beast_title">🔥 Modo Monstro Pro (Completo)</string>
+    <string name="elite_plan_pro_title">👑 FpsPal Elite Pro</string>
+    <string name="elite_perk_themes">Temas exclusivos Fogo Monstro, Ouro 24K e Neon para app + widget</string>
+    <string name="elite_perk_90d_chart">Histórico de 90 dias com gráfico visual de calor</string>
+    <string name="elite_perk_unlimited_games">Adicione jogos ilimitados do seu celular</string>
+    <string name="elite_perk_gold_card">Moldura Dourada Campeão nos cards compartilhados</string>
+    <string name="elite_buy_lifetime_format">Vitalício · %1$s</string>
+    <string name="elite_buy_season_format">Temporada 3 Meses · %1$s</string>
+    <string name="elite_buy_monthly_format">Mensal · %1$s</string>
+    <string name="elite_plan_active_badge">✓ Ativo na Sua Conta</string>
+    <string name="elite_play_billing_note">Pagamento seguro via Google Play Store.</string>
+    <string name="elite_restore_action">Restaurar</string>
+    <string name="elite_early_access_title">🎁 Acesso Antecipado Elite (Teste Fechado)</string>
+    <string name="elite_early_access_body">Os produtos da Google Play ainda estão em ativação no Teste Fechado. Você pode desbloquear toda a experiência Elite &amp; Modo Monstro agora sem custo!</string>
+    <string name="elite_early_access_confirm">Desbloquear Elite Agora</string>
+    <string name="elite_default_member_name">Campeão</string>
+    <string name="elite_welcome_title">Obrigado, %1$s! Bem-vindo ao Clube Elite</string>
+    <string name="elite_welcome_body_beast">Modo Monstro Pro ativo! Seu novo visual, cards Dourados, gráfico de 90 dias e jogos ilimitados foram liberados.</string>
+    <string name="elite_welcome_body_pro">FpsPal Elite Pro ativo! Aproveite seu tema de luxo, gráfico de 90 dias e cards Dourados.</string>
+    <string name="elite_theme_picker_title">Escolha Seu Visual Elite</string>
+    <string name="elite_welcome_receipt_note">✔ Assinatura e recibo salvos em %1$s</string>
+    <string name="elite_welcome_cta">Entrar no Cockpit Elite</string>
+    <string name="elite_reset_free_preview">Voltar ao visual Grátis (Prévia)</string>
+    <string name="theme_beast_crimson">🔥 Fogo Monstro</string>
+    <string name="theme_elite_gold">👑 Ouro 24K</string>
+    <string name="theme_cyber_emerald">⚡ Neon Ciber</string>
+    <string name="theme_classic">Clássico</string>
 </resources>

@@ -9,7 +9,9 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.huseyindev.framesafe.data.account.ConnectedGoogleAccount
 import com.huseyindev.framesafe.data.beast.BeastRollbackLocalStore
+import com.huseyindev.framesafe.data.custom.CustomDockGame
 import com.huseyindev.framesafe.data.feedback.FeedbackLocalStore
 import com.huseyindev.framesafe.data.feedback.PendingFeedbackEntry
 import com.huseyindev.framesafe.data.model.ComfortMode
@@ -19,6 +21,8 @@ import com.huseyindev.framesafe.data.session.SessionThermalSummary
 import com.huseyindev.framesafe.data.voting.CommunityVoteLocalStore
 import com.huseyindev.framesafe.data.voting.PendingVoteEntry
 import com.huseyindev.framesafe.data.voting.VoteChoice
+import com.huseyindev.framesafe.domain.pro.EliteTheme
+import com.huseyindev.framesafe.domain.pro.MembershipTier
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -59,7 +63,13 @@ data class UserPreferencesSnapshot(
     val recentGameIds: List<String> = emptyList(),
     val activeSession: ActiveGameSession? = null,
     val lastThermalSummary: SessionThermalSummary? = null,
-    val widgetPromoDismissed: Boolean = false
+    val widgetPromoDismissed: Boolean = false,
+    val connectedAccount: ConnectedGoogleAccount? = null,
+    val membershipTier: MembershipTier = MembershipTier.FREE,
+    val activeSkuId: String = "",
+    val eliteTheme: EliteTheme = EliteTheme.CLASSIC,
+    val customDockGames: List<CustomDockGame> = emptyList(),
+    val googlePromptDismissed: Boolean = false
 )
 
 object RecipeChecklistCodec {
@@ -187,6 +197,38 @@ class CockpitSyncStore(context: Context) {
         }.apply()
     }
 
+    fun readMembershipTier(): MembershipTier {
+        val raw = prefs.getString(KEY_MEMBERSHIP_TIER, null) ?: return MembershipTier.FREE
+        return runCatching { MembershipTier.valueOf(raw) }.getOrDefault(MembershipTier.FREE)
+    }
+
+    fun writeMembershipTier(tier: MembershipTier) {
+        prefs.edit().putString(KEY_MEMBERSHIP_TIER, tier.name).apply()
+    }
+
+    fun readEliteTheme(): EliteTheme {
+        val raw = prefs.getString(KEY_ELITE_THEME, null) ?: return EliteTheme.CLASSIC
+        return runCatching { EliteTheme.valueOf(raw) }.getOrDefault(EliteTheme.CLASSIC)
+    }
+
+    fun writeEliteTheme(theme: EliteTheme) {
+        prefs.edit().putString(KEY_ELITE_THEME, theme.name).apply()
+    }
+
+    fun readCustomDockGames(): List<CustomDockGame> {
+        val raw = prefs.getString(KEY_CUSTOM_GAMES, null) ?: return emptyList()
+        return runCatching {
+            json.decodeFromString(ListSerializer(CustomDockGame.serializer()), raw)
+        }.getOrDefault(emptyList())
+    }
+
+    fun writeCustomDockGames(games: List<CustomDockGame>) {
+        prefs.edit().putString(
+            KEY_CUSTOM_GAMES,
+            json.encodeToString(ListSerializer(CustomDockGame.serializer()), games)
+        ).apply()
+    }
+
     companion object {
         private const val PREFS_NAME = "fpspal_cockpit_sync"
         private const val KEY_LANGUAGE = "language"
@@ -195,6 +237,9 @@ class CockpitSyncStore(context: Context) {
         private const val KEY_RECENT_GAMES = "recent_games_csv"
         private const val KEY_DND_BY_APP = "dnd_enabled_by_app"
         private const val KEY_LAST_THERMAL_SUMMARY = "last_thermal_summary_json"
+        private const val KEY_MEMBERSHIP_TIER = "membership_tier"
+        private const val KEY_ELITE_THEME = "elite_theme"
+        private const val KEY_CUSTOM_GAMES = "custom_games_json"
     }
 }
 
@@ -215,6 +260,12 @@ interface UserPreferencesStore {
     suspend fun clearActiveGameSession()
     suspend fun saveLastThermalSummary(summary: SessionThermalSummary?)
     suspend fun setWidgetPromoDismissed(dismissed: Boolean)
+    suspend fun saveConnectedAccount(account: ConnectedGoogleAccount?) {}
+    suspend fun saveMembership(tier: MembershipTier, skuId: String, theme: EliteTheme) {}
+    suspend fun saveEliteTheme(theme: EliteTheme) {}
+    suspend fun saveCustomDockGames(games: List<CustomDockGame>) {}
+    suspend fun setGooglePromptDismissed(dismissed: Boolean) {}
+    suspend fun getOrCreateLocalAccountSalt(): String = "test_salt"
 }
 
 class UserPreferencesRepository(
@@ -234,6 +285,7 @@ class UserPreferencesRepository(
         val CHECKED_RECIPE_ENTRIES = stringSetPreferencesKey("checked_recipe_entries")
         val DND_ENABLED_BY_APP = booleanPreferencesKey("dnd_enabled_by_app")
         val LOCAL_VOTE_SALT = stringPreferencesKey("local_vote_salt")
+        val LOCAL_ACCOUNT_SALT = stringPreferencesKey("local_account_salt")
         val RECORDED_VOTES_JSON = stringPreferencesKey("recorded_votes_json")
         val PENDING_VOTES_JSON = stringPreferencesKey("pending_votes_json")
         val PENDING_FEEDBACK_JSON = stringPreferencesKey("pending_feedback_json")
@@ -243,6 +295,12 @@ class UserPreferencesRepository(
         val LAST_THERMAL_SUMMARY_JSON = stringPreferencesKey("last_thermal_summary_json")
         val WIDGET_PROMO_DISMISSED = booleanPreferencesKey("widget_promo_dismissed")
         val BEAST_ROLLBACK_SNAPSHOT_JSON = stringPreferencesKey("beast_rollback_snapshot_json")
+        val CONNECTED_ACCOUNT_JSON = stringPreferencesKey("connected_account_json")
+        val MEMBERSHIP_TIER = stringPreferencesKey("membership_tier")
+        val ACTIVE_SKU_ID = stringPreferencesKey("active_sku_id")
+        val ELITE_THEME = stringPreferencesKey("elite_theme")
+        val CUSTOM_DOCK_GAMES_JSON = stringPreferencesKey("custom_dock_games_json")
+        val GOOGLE_PROMPT_DISMISSED = booleanPreferencesKey("google_prompt_dismissed")
     }
 
     override val preferencesFlow: Flow<UserPreferencesSnapshot> = context.frameSafeDataStore.data.map { prefs ->
@@ -252,6 +310,14 @@ class UserPreferencesRepository(
         val activeSession = decodeActiveSession(prefs[Keys.ACTIVE_SESSION_JSON])
         val lastThermalSummary = decodeLastThermalSummary(prefs[Keys.LAST_THERMAL_SUMMARY_JSON])
         val dndByApp = prefs[Keys.DND_ENABLED_BY_APP] ?: false
+        val connectedAccount = decodeConnectedAccount(prefs[Keys.CONNECTED_ACCOUNT_JSON])
+        val membershipTier = prefs[Keys.MEMBERSHIP_TIER]?.let {
+            runCatching { MembershipTier.valueOf(it) }.getOrNull()
+        } ?: MembershipTier.FREE
+        val eliteTheme = prefs[Keys.ELITE_THEME]?.let {
+            runCatching { EliteTheme.valueOf(it) }.getOrNull()
+        } ?: EliteTheme.CLASSIC
+        val customGames = decodeCustomGames(prefs[Keys.CUSTOM_DOCK_GAMES_JSON])
 
         UserPreferencesSnapshot(
             language = language,
@@ -263,7 +329,13 @@ class UserPreferencesRepository(
             recentGameIds = recentGames,
             activeSession = activeSession,
             lastThermalSummary = lastThermalSummary,
-            widgetPromoDismissed = prefs[Keys.WIDGET_PROMO_DISMISSED] ?: false
+            widgetPromoDismissed = prefs[Keys.WIDGET_PROMO_DISMISSED] ?: false,
+            connectedAccount = connectedAccount,
+            membershipTier = membershipTier,
+            activeSkuId = prefs[Keys.ACTIVE_SKU_ID].orEmpty(),
+            eliteTheme = eliteTheme,
+            customDockGames = customGames,
+            googlePromptDismissed = prefs[Keys.GOOGLE_PROMPT_DISMISSED] ?: false
         )
     }
 
@@ -429,6 +501,62 @@ class UserPreferencesRepository(
         }
     }
 
+    override suspend fun saveConnectedAccount(account: ConnectedGoogleAccount?) {
+        context.frameSafeDataStore.edit { prefs ->
+            if (account == null) {
+                prefs.remove(Keys.CONNECTED_ACCOUNT_JSON)
+            } else {
+                prefs[Keys.CONNECTED_ACCOUNT_JSON] =
+                    voteJson.encodeToString(ConnectedGoogleAccount.serializer(), account)
+            }
+        }
+    }
+
+    override suspend fun saveMembership(tier: MembershipTier, skuId: String, theme: EliteTheme) {
+        cockpitSyncStore.writeMembershipTier(tier)
+        cockpitSyncStore.writeEliteTheme(theme)
+        context.frameSafeDataStore.edit { prefs ->
+            prefs[Keys.MEMBERSHIP_TIER] = tier.name
+            prefs[Keys.ACTIVE_SKU_ID] = skuId
+            prefs[Keys.ELITE_THEME] = theme.name
+        }
+    }
+
+    override suspend fun saveEliteTheme(theme: EliteTheme) {
+        cockpitSyncStore.writeEliteTheme(theme)
+        context.frameSafeDataStore.edit { prefs ->
+            prefs[Keys.ELITE_THEME] = theme.name
+        }
+    }
+
+    override suspend fun saveCustomDockGames(games: List<CustomDockGame>) {
+        cockpitSyncStore.writeCustomDockGames(games)
+        context.frameSafeDataStore.edit { prefs ->
+            prefs[Keys.CUSTOM_DOCK_GAMES_JSON] = voteJson.encodeToString(
+                ListSerializer(CustomDockGame.serializer()),
+                games
+            )
+        }
+    }
+
+    override suspend fun setGooglePromptDismissed(dismissed: Boolean) {
+        context.frameSafeDataStore.edit { prefs ->
+            prefs[Keys.GOOGLE_PROMPT_DISMISSED] = dismissed
+        }
+    }
+
+    override suspend fun getOrCreateLocalAccountSalt(): String {
+        val existing = context.frameSafeDataStore.data.first()[Keys.LOCAL_ACCOUNT_SALT]
+        if (!existing.isNullOrBlank()) return existing
+        val generated = UUID.randomUUID().toString()
+        context.frameSafeDataStore.edit { prefs ->
+            if (prefs[Keys.LOCAL_ACCOUNT_SALT].isNullOrBlank()) {
+                prefs[Keys.LOCAL_ACCOUNT_SALT] = generated
+            }
+        }
+        return context.frameSafeDataStore.data.first()[Keys.LOCAL_ACCOUNT_SALT] ?: generated
+    }
+
     override suspend fun getOrCreateVoterSalt(): String {
         val existing = context.frameSafeDataStore.data.first()[Keys.LOCAL_VOTE_SALT]
         if (!existing.isNullOrBlank()) return existing
@@ -559,6 +687,20 @@ class UserPreferencesRepository(
         return runCatching {
             voteJson.decodeFromString(SessionThermalSummary.serializer(), raw)
         }.getOrNull()
+    }
+
+    private fun decodeConnectedAccount(raw: String?): ConnectedGoogleAccount? {
+        if (raw.isNullOrBlank()) return null
+        return runCatching {
+            voteJson.decodeFromString(ConnectedGoogleAccount.serializer(), raw)
+        }.getOrNull()
+    }
+
+    private fun decodeCustomGames(raw: String?): List<CustomDockGame> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return runCatching {
+            voteJson.decodeFromString(ListSerializer(CustomDockGame.serializer()), raw)
+        }.getOrDefault(emptyList())
     }
 
     private fun decodeCsvList(raw: String?): List<String> {

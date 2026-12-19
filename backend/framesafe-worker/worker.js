@@ -24,15 +24,55 @@ const VALID_FEEDBACK_CATEGORIES = new Set([
   "BUG",
   "IDEA",
 ]);
+const VALID_MEMBERSHIP_TIERS = new Set(["FREE", "PRO", "BEAST_PRO"]);
+const VALID_ELITE_THEMES = new Set([
+  "CLASSIC",
+  "ELITE_GOLD",
+  "BEAST_CRIMSON",
+  "CYBER_EMERALD",
+]);
+const VALID_EMAIL = /^[^\s@]{1,64}@[^\s@]{1,120}\.[^\s@]{2,24}$/;
+const TIER_RANK = { FREE: 0, PRO: 1, BEAST_PRO: 2 };
 
 const MAX_BODY_BYTES = 2048;
 const MAX_FEEDBACK_BODY_BYTES = 4096;
+const MAX_ACCOUNT_BODY_BYTES = 8192;
 const MAX_WRITES_PER_HOUR = 30;
 const MAX_FEEDBACK_PER_HOUR = 12;
+const MAX_ACCOUNT_SYNC_PER_HOUR = 60;
 const MIN_FEEDBACK_CHARS = 3;
 const MAX_FEEDBACK_CHARS = 1000;
 
 let feedbackTableEnsured = false;
+let accountsTableEnsured = false;
+
+async function ensureAccountsTable(db) {
+  if (accountsTableEnsured) return;
+  await db
+    .prepare(
+      "CREATE TABLE IF NOT EXISTS user_accounts (" +
+        "account_key TEXT PRIMARY KEY, " +
+        "email_masked TEXT NOT NULL, " +
+        "display_name TEXT NOT NULL DEFAULT '', " +
+        "tier TEXT NOT NULL DEFAULT 'FREE' CHECK (tier IN ('FREE', 'PRO', 'BEAST_PRO')), " +
+        "active_sku TEXT NOT NULL DEFAULT '', " +
+        "elite_theme TEXT NOT NULL DEFAULT 'CLASSIC', " +
+        "saved_modes_json TEXT NOT NULL DEFAULT '{}', " +
+        "custom_games_json TEXT NOT NULL DEFAULT '[]', " +
+        "welcome_sent_at INTEGER NOT NULL DEFAULT 0, " +
+        "updated_at INTEGER NOT NULL" +
+        ") WITHOUT ROWID"
+    )
+    .run();
+  accountsTableEnsured = true;
+}
+
+function maskEmail(email) {
+  const [local, domain] = email.split("@");
+  if (!local || !domain) return "***";
+  const prefix = local.slice(0, Math.min(2, local.length));
+  return `${prefix}***@${domain}`;
+}
 
 async function ensureFeedbackTable(db) {
   if (feedbackTableEnsured) return;
@@ -428,6 +468,154 @@ async function handlePostFeedback(request, env, ctx) {
   );
 }
 
+async function handleAccountSync(request, env, ctx) {
+  const parsed = await readBoundedJson(request, MAX_ACCOUNT_BODY_BYTES);
+  if (parsed.error) {
+    return jsonResponse({ error: parsed.error }, parsed.status);
+  }
+  const body = parsed.data;
+  if (!body || typeof body !== "object") {
+    return jsonResponse({ error: "Expected JSON object" }, 400);
+  }
+
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const tokenHash = typeof body.tokenHash === "string" ? body.tokenHash.trim().toLowerCase() : "";
+  const displayName =
+    typeof body.displayName === "string"
+      ? body.displayName.replace(/[^\p{L}\p{N}\s._-]/gu, "").trim().slice(0, 48)
+      : "";
+  const reqTier = typeof body.tier === "string" ? body.tier.trim().toUpperCase() : "FREE";
+  const reqSku = typeof body.activeSku === "string" ? body.activeSku.trim().slice(0, 64) : "";
+  const reqTheme = typeof body.eliteTheme === "string" ? body.eliteTheme.trim().toUpperCase() : "CLASSIC";
+  const explicitDowngrade = body.explicitDowngrade === true;
+  const savedModesJson =
+    typeof body.savedModesJson === "string" && body.savedModesJson.length <= 2048
+      ? body.savedModesJson
+      : "{}";
+  const customGamesJson =
+    typeof body.customGamesJson === "string" && body.customGamesJson.length <= 2048
+      ? body.customGamesJson
+      : "[]";
+
+  if (
+    !VALID_EMAIL.test(email) ||
+    !VALID_VOTER_HASH.test(tokenHash) ||
+    !VALID_MEMBERSHIP_TIERS.has(reqTier) ||
+    !VALID_ELITE_THEMES.has(reqTheme)
+  ) {
+    return jsonResponse({ error: "Invalid account sync payload" }, 400);
+  }
+
+  const allowed = await checkHourlyRateLimit(
+    env,
+    ctx,
+    request,
+    "framesafe-acct-v1",
+    MAX_ACCOUNT_SYNC_PER_HOUR
+  );
+  if (!allowed) {
+    return jsonResponse(
+      { error: "Rate limit exceeded. Please try again later." },
+      429,
+      { "Retry-After": "3600" }
+    );
+  }
+
+  await ensureAccountsTable(env.DB);
+  const accountKey = await sha256Hex(`${email}:${tokenHash}`);
+  const existing = await env.DB.prepare(
+    "SELECT display_name, tier, active_sku, elite_theme, saved_modes_json, custom_games_json, welcome_sent_at FROM user_accounts WHERE account_key = ?1"
+  )
+    .bind(accountKey)
+    .first();
+
+  const nowMs = Date.now();
+  const prevTier = existing?.tier && VALID_MEMBERSHIP_TIERS.has(existing.tier) ? existing.tier : "FREE";
+  const finalTier =
+    !explicitDowngrade && TIER_RANK[prevTier] > TIER_RANK[reqTier] ? prevTier : reqTier;
+  const finalSku =
+    finalTier === "FREE" ? "" : reqSku || existing?.active_sku || "";
+  const finalTheme =
+    finalTier === "FREE"
+      ? "CLASSIC"
+      : reqTheme !== "CLASSIC"
+        ? reqTheme
+        : existing?.elite_theme && existing.elite_theme !== "CLASSIC"
+          ? existing.elite_theme
+          : finalTier === "BEAST_PRO"
+            ? "BEAST_CRIMSON"
+            : "ELITE_GOLD";
+  const finalDisplayName = displayName || existing?.display_name || email.split("@")[0].slice(0, 32);
+  const finalSavedModes = savedModesJson !== "{}" ? savedModesJson : existing?.saved_modes_json || "{}";
+  const finalCustomGames = customGamesJson !== "[]" ? customGamesJson : existing?.custom_games_json || "[]";
+  const prevWelcome = Number(existing?.welcome_sent_at) || 0;
+  const welcomeSentAt =
+    finalTier !== "FREE" ? (prevWelcome > 0 ? prevWelcome : nowMs) : prevWelcome;
+
+  await env.DB.prepare(
+    "INSERT INTO user_accounts (account_key, email_masked, display_name, tier, active_sku, elite_theme, saved_modes_json, custom_games_json, welcome_sent_at, updated_at) " +
+      "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) " +
+      "ON CONFLICT(account_key) DO UPDATE SET " +
+      "display_name = excluded.display_name, tier = excluded.tier, active_sku = excluded.active_sku, " +
+      "elite_theme = excluded.elite_theme, saved_modes_json = excluded.saved_modes_json, " +
+      "custom_games_json = excluded.custom_games_json, welcome_sent_at = excluded.welcome_sent_at, updated_at = excluded.updated_at"
+  )
+    .bind(
+      accountKey,
+      maskEmail(email),
+      finalDisplayName,
+      finalTier,
+      finalSku,
+      finalTheme,
+      finalSavedModes,
+      finalCustomGames,
+      welcomeSentAt,
+      nowMs
+    )
+    .run();
+
+  const welcomeReceiptId =
+    welcomeSentAt > 0 ? `ELITE-${accountKey.slice(0, 8).toUpperCase()}` : null;
+
+  return jsonResponse(
+    {
+      status: "synced",
+      tier: finalTier,
+      activeSku: finalSku,
+      eliteTheme: finalTheme,
+      displayName: finalDisplayName,
+      savedModesJson: finalSavedModes,
+      customGamesJson: finalCustomGames,
+      welcomeReceiptId,
+      welcomeSentAt,
+      updatedAt: nowMs,
+    },
+    200,
+    { "Cache-Control": "no-store" }
+  );
+}
+
+async function handleDeleteAccount(request, env, ctx) {
+  const parsed = await readBoundedJson(request, MAX_BODY_BYTES);
+  if (parsed.error) {
+    return jsonResponse({ error: parsed.error }, parsed.status);
+  }
+  const body = parsed.data;
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const tokenHash = typeof body?.tokenHash === "string" ? body.tokenHash.trim().toLowerCase() : "";
+  if (!VALID_EMAIL.test(email) || !VALID_VOTER_HASH.test(tokenHash)) {
+    return jsonResponse({ error: "Invalid account deletion payload" }, 400);
+  }
+
+  await ensureAccountsTable(env.DB);
+  const accountKey = await sha256Hex(`${email}:${tokenHash}`);
+  await env.DB.prepare("DELETE FROM user_accounts WHERE account_key = ?1")
+    .bind(accountKey)
+    .run();
+
+  return jsonResponse({ status: "deleted" }, 200, { "Cache-Control": "no-store" });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const start = Date.now();
@@ -439,7 +627,7 @@ export default {
         response = jsonResponse({
           status: "ok",
           service: "framesafe-api",
-          version: "0.3.0",
+          version: "0.5.0",
         });
       } else if (
         request.method === "GET" &&
@@ -454,6 +642,10 @@ export default {
         response = await handlePostVotes(request, url, env, ctx);
       } else if (request.method === "POST" && url.pathname === "/v1/feedback") {
         response = await handlePostFeedback(request, env, ctx);
+      } else if (request.method === "POST" && url.pathname === "/v1/account/sync") {
+        response = await handleAccountSync(request, env, ctx);
+      } else if (request.method === "DELETE" && url.pathname === "/v1/account") {
+        response = await handleDeleteAccount(request, env, ctx);
       } else {
         response = jsonResponse({ error: "Not found" }, 404);
       }

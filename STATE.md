@@ -1,9 +1,11 @@
 # Durum Defteri — MobileGameOptimizer (STATE)
 
-> Son güncelleme: 2026-12-18 (Europe/Istanbul — `world-no1/p0-2026-12-18`)
+> Son güncelleme: 2026-12-19 (Europe/Istanbul — `v0.5.0` Tam Entegre Canavar Modu & Elit Kulüp)
 
 ## Mevcut Aşama
-- **Durum:** **P3 (`v0.3.0`, `versionCode 5`) — 🚀 10x Günlük Oyun Giriş Kokpiti (`4×2` Ana Ekran Hızlı Oyun Widget'ı + Üst Bildirim Çekmecesi Canlı Mod Geçiş Kokpiti + GitHub'sız 5-Saniye Uygulama İçi `POST /v1/feedback` Sistemi + `v3.5` Kurumsal Şirket Anayasası & Canlı Rakip `.mp4` Saha Raporu) TAMAMLANDI ve Galaxy S10+ (`SM-G975F`) üzerinde canlı `.mp4` videolarla doğrulandı!** *(Google Play `Kapalı test - Alpha` kanalında `v0.2.2 (4)` yayındadır; `v0.3.0 (5)` AAB kapalı teste yükseltilmeden önce Play Console Veri Güvenliği formunda `docs/DATA_SAFETY.md` içindeki 2 isteğe bağlı geri bildirim kutucuğu işaretlenecektir.)*
+- **Durum:** **P4 (`v0.5.0`, `versionCode 7`) — 🔥 Tam Entegre Canavar Modu, Otomatik Google Mail Hesap Eşitlemesi, Google Play Billing v7 (0 Hata Sayfası + Kapalı Test Elit Erken Erişim), Anında Görsel Dönüşüm & Kutlama Ekranı (`Canavar Ateşi` / `Şampiyon Altını` / `Siber Zümrüt`), `+ Oyun Ekle` (`ACTION_PICK_ACTIVITY`), 90 Günlük Pro Isınma Grafiği, `C1` Play Store İzolasyonu (`3,649 MiB` AAB, 0 yasaklı dizgi) ve `/beast/` PC Companion CLI TAMAMLANDI ve Galaxy S10+ (`SM-G975F`) üzerinde canlı olarak her tuşuyla 0 çökmeyle doğrulandı!**
+  - **İmzalı AAB Hazır:** `release_upload/FpsPal-0.5.0-vc7.aab` (`3,649 MiB`, `jar verified.`, `C1` temiz) Play Console `Kapalı test - Alpha` sürükle-bırak adımına hazır.
+  - **Canlı Backend (`v0.5.0`):** `https://framesafe-api.huseyinyalciinn.workers.dev` (`POST /v1/account/sync`, `DELETE /v1/account`, 6/6 Worker testi yeşil, Galaxy S10+ üzerinde canlı `ELITE-1F272039` VIP makbuzuyla doğrulandı).
 - **Marka Adı:** **FpsPal** *(2026-12-16 Hüseyin Bey onayı; eski çalışma adı `FrameSafe` yalnızca iç tanımlayıcılarda kalır: paket kimliği, GitHub repo adı, Worker alt alanı, Kotlin sınıf/tema adları, `framesafe_prefs`)*
 - **Paket Kimliği:** `com.huseyindev.framesafe`
 - **GitHub Deposu:** `https://github.com/huseyinyalciinn/FrameSafe`

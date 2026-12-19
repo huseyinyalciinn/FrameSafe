@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -24,7 +25,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -34,8 +40,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.huseyindev.framesafe.BuildConfig
 import com.huseyindev.framesafe.R
+import com.huseyindev.framesafe.data.account.ConnectedGoogleAccount
 import com.huseyindev.framesafe.data.catalog.CatalogSource
 import com.huseyindev.framesafe.data.prefs.AppLanguage
+import com.huseyindev.framesafe.domain.pro.EliteTheme
+import com.huseyindev.framesafe.domain.pro.MembershipTier
 import com.huseyindev.framesafe.ui.CatalogUpdateUiState
 import com.huseyindev.framesafe.ui.common.formatEpochTimestamp
 import com.huseyindev.framesafe.ui.components.FpsPalChoiceChip
@@ -51,12 +60,51 @@ fun SettingsScreen(
     catalogSource: CatalogSource,
     lastCheckEpochMs: Long,
     updateState: CatalogUpdateUiState,
+    connectedAccount: ConnectedGoogleAccount? = null,
+    membershipTier: MembershipTier = MembershipTier.FREE,
+    selectedEliteTheme: EliteTheme = EliteTheme.CLASSIC,
+    isAccountSyncing: Boolean = false,
+    onConnectGoogle: () -> Unit = {},
+    onSyncAccountNow: () -> Unit = {},
+    onDeleteAccount: () -> Unit = {},
+    onOpenUpgradeSheet: () -> Unit = {},
+    onSelectEliteTheme: (EliteTheme) -> Unit = {},
+    onResetToFreePreview: () -> Unit = {},
     onSelectLanguage: (AppLanguage) -> Unit,
     onCheckUpdates: () -> Unit,
     onOpenFeedback: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var showDeleteAccountDialog by remember { mutableStateOf(false) }
+
+    if (showDeleteAccountDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteAccountDialog = false },
+            title = { Text(text = stringResource(R.string.account_delete_dialog_title)) },
+            text = { Text(text = stringResource(R.string.account_delete_dialog_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteAccountDialog = false
+                        onDeleteAccount()
+                    }
+                ) {
+                    Text(
+                        text = stringResource(R.string.account_delete_confirm),
+                        color = FrameSafeColors.Danger,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteAccountDialog = false }) {
+                    Text(text = stringResource(R.string.profile_back))
+                }
+            }
+        )
+    }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -68,6 +116,139 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
+        }
+
+        // Google Account & Elite Membership Card
+        item(key = "account_elite_card") {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(
+                    1.dp,
+                    if (membershipTier.isPaidTier) MaterialTheme.colorScheme.primary else FrameSafeColors.OutlineSubtle
+                ),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.account_card_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    if (connectedAccount != null) {
+                        Text(
+                            text = "${connectedAccount.displayName} · ${connectedAccount.email}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        if (connectedAccount.welcomeReceiptId != null) {
+                            Text(
+                                text = stringResource(R.string.account_receipt_label, connectedAccount.welcomeReceiptId),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = FrameSafeColors.Success
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = onSyncAccountNow,
+                                enabled = !isAccountSyncing,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                            ) {
+                                Text(text = stringResource(R.string.account_sync_now))
+                            }
+                            OutlinedButton(
+                                onClick = onConnectGoogle,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                            ) {
+                                Text(text = stringResource(R.string.account_switch_action))
+                            }
+                        }
+                    } else {
+                        Text(
+                            text = stringResource(R.string.account_card_disconnected_body),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Button(
+                            onClick = onConnectGoogle,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                        ) {
+                            Text(text = stringResource(R.string.account_connect_full), fontWeight = FontWeight.Bold)
+                        }
+                    }
+
+                    Button(
+                        onClick = onOpenUpgradeSheet,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                    ) {
+                        Text(
+                            text = if (membershipTier.isPaidTier) {
+                                stringResource(R.string.elite_manage_plans)
+                            } else {
+                                stringResource(R.string.elite_banner_cta)
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    if (membershipTier.isPaidTier) {
+                        val themes = listOf(
+                            EliteTheme.BEAST_CRIMSON to stringResource(R.string.theme_beast_crimson),
+                            EliteTheme.ELITE_GOLD to stringResource(R.string.theme_elite_gold),
+                            EliteTheme.CYBER_EMERALD to stringResource(R.string.theme_cyber_emerald),
+                            EliteTheme.CLASSIC to stringResource(R.string.theme_classic)
+                        )
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            themes.forEach { (theme, label) ->
+                                FpsPalChoiceChip(
+                                    selected = selectedEliteTheme == theme,
+                                    onClick = { onSelectEliteTheme(theme) },
+                                    label = { Text(text = label, style = MaterialTheme.typography.labelMedium) }
+                                )
+                            }
+                        }
+                        TextButton(onClick = onResetToFreePreview) {
+                            Text(
+                                text = stringResource(R.string.elite_reset_free_preview),
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    }
+
+                    if (connectedAccount != null) {
+                        TextButton(onClick = { showDeleteAccountDialog = true }) {
+                            Text(
+                                text = stringResource(R.string.account_delete_action),
+                                color = FrameSafeColors.Danger,
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         // Language selector

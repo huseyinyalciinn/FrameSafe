@@ -25,13 +25,13 @@
   </header>
   <main class="doc">
 <h1>FpsPal Privacy Policy / Gizlilik Politikası</h1>
-<p><strong>Effective date / Yürürlük tarihi:</strong> 18 December 2026 / 18 Aralık 2026 (<code>v0.3.0</code> update)</p>
+<p><strong>Effective date / Yürürlük tarihi:</strong> 19 December 2026 / 19 Aralık 2026 (<code>v0.5.0</code> update)</p>
 <p><strong>App / Uygulama:</strong> FpsPal (formerly &quot;FrameSafe&quot; / eski adıyla &quot;FrameSafe&quot;; <code>com.huseyindev.framesafe</code>), version 0.2.0 and later</p>
 <p><strong>Developer / Geliştirici:</strong> Hüseyin Yalçın — <a href="mailto:huseyinyalciinn@gmail.com">huseyinyalciinn@gmail.com</a></p>
 <p><a href="#english">English</a> · <a href="#türkçe">Türkçe</a></p>
 <hr>
 <h2 id="english">English</h2>
-<p>FpsPal is an independent Android app and quick-launch game cockpit that suggests hardware-matched in-game graphics and frame-rate settings for your phone. This policy explains what data the app uses, what leaves your device and why. In short: <strong>no account, no ads, no advertising ID, no tracking, no selling of data.</strong></p>
+<p>FpsPal is an independent Android app and quick-launch game cockpit that suggests hardware-matched in-game graphics and frame-rate settings for your phone. This policy explains what data the app uses, what leaves your device and why. In short: <strong>no mandatory account, no ads, no advertising ID, no tracking, no selling of data.</strong></p>
 <h3>1. Data that stays on your device</h3>
 <p>The following is read or stored only on your phone and is never sent to us automatically:</p>
 <ul>
@@ -59,15 +59,18 @@
 <p>No account, name or email address is requested. Please avoid typing personal contact details inside the message box unless you specifically want us to see them.</p>
 <p><strong>c) Abuse protection.</strong> To limit spam on votes and feedback, our server converts your IP address into an hourly salted hash and counts write requests. The raw IP address is not stored. These counters are deleted automatically after about three hours.</p>
 <p><strong>d) Settings database updates.</strong> At most once a day the app downloads a small catalog file over HTTPS. No personal data is included in these requests. As with any internet request, the hosting providers receive your IP address to deliver the file.</p>
+<p><strong>e) Optional Google Account cloud sync &amp; Google Play purchases (<code>v0.5.0</code>).</strong> If you choose to connect your Google Mail account inside FpsPal, we store a masked email reference, your chosen display name, membership tier, Elite theme choice, and synced preferences on Cloudflare D1 so your settings stay safe across devices. Optional Pro / Beast Mode upgrades are processed exclusively by Google Play Billing; FpsPal never sees your payment card details. You can permanently delete your cloud account record at any time inside <strong>Settings → Delete Account &amp; Cloud Data</strong> or by emailing <a href="mailto:huseyinyalciinn@gmail.com.">huseyinyalciinn@gmail.com.</a></p>
 <h3>3. Service providers</h3>
 <ul>
-<li><strong>Cloudflare, Inc.</strong> (Workers and D1) hosts the voting and feedback API and processes data on our behalf.</li>
+<li><strong>Cloudflare, Inc.</strong> (Workers and D1) hosts the voting, feedback, and optional Google account sync API and processes data on our behalf.</li>
+<li><strong>Google LLC (Google Play Billing)</strong> processes optional Pro / Beast Mode purchases securely through Google Play Store; FpsPal never sees your payment card details.</li>
 <li><strong>GitHub, Inc.</strong> hosts the public settings catalog file and static website.</li>
 </ul>
 <p>These providers may keep standard technical logs under their own privacy policies. We do not share or sell data to any other third party, and we do not use data for advertising or profiling.</p>
 <h3>4. Permissions</h3>
 <ul>
-<li><code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>: catalog updates, optional community voting and optional in-app feedback.</li>
+<li><code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>: catalog updates, optional community voting, optional in-app feedback, and optional Google account sync.</li>
+<li><code>com.android.vending.BILLING</code>: optional Pro / Beast Mode upgrades via Google Play Store.</li>
 <li><code>POST_NOTIFICATIONS</code> (Android 13+): optional status-bar notification while playing a game launched via FpsPal so you can switch between comfort modes from the notification shade.</li>
 <li><code>ACCESS_NOTIFICATION_POLICY</code>: only if you choose to use the Do Not Disturb switch; you grant it in Android settings and can revoke it any time.</li>
 <li>Targeted package visibility for the supported games only (no <code>QUERY_ALL_PACKAGES</code>). No location, camera, microphone, contacts, storage or screen-overlay (<code>SYSTEM_ALERT_WINDOW</code>) permissions.</li>
@@ -79,7 +82,7 @@
 <ul>
 <li>Voting and sending feedback are completely optional. If you never vote or send feedback, nothing except catalog update requests leaves your device.</li>
 <li>Clearing FpsPal's app data or uninstalling the app deletes the local salt and all local data.</li>
-<li>Because there are no accounts, we cannot match past anonymous votes or feedback entries to an individual person. You can contact us with any privacy question at <a href="mailto:huseyinyalciinn@gmail.com.">huseyinyalciinn@gmail.com.</a></li>
+<li>If you connected an optional Google account, you can permanently delete your cloud account record at any time inside <strong>Settings → Delete Account &amp; Cloud Data</strong> (<code>DELETE /v1/account</code>) or by emailing <a href="mailto:huseyinyalciinn@gmail.com.">huseyinyalciinn@gmail.com.</a> Anonymous votes and feedback entries are not linked to your account.</li>
 </ul>
 <h3>7. Children</h3>
 <p>FpsPal is not directed to children under 13 and does not knowingly collect personal information from them.</p>
@@ -90,7 +93,7 @@
 <hr>
 <div lang="tr">
 <h2 id="türkçe" lang="tr">Türkçe</h2>
-<p>FpsPal, telefonunun donanımına uygun oyun içi grafik ve kare hızı ayarlarını öneren ve oyunlara tek dokunuşla girmene yardımcı olan bağımsız bir Android uygulamasıdır. Bu politika, uygulamanın hangi verileri kullandığını, hangilerinin cihazından çıktığını ve nedenini açıklar. Kısaca: <strong>hesap yok, reklam yok, reklam kimliği yok, takip yok, veri satışı yok.</strong></p>
+<p>FpsPal, telefonunun donanımına uygun oyun içi grafik ve kare hızı ayarlarını öneren ve oyunlara tek dokunuşla girmene yardımcı olan bağımsız bir Android uygulamasıdır. Bu politika, uygulamanın hangi verileri kullandığını, hangilerinin cihazından çıktığını ve nedenini açıklar. Kısaca: <strong>zorunlu hesap yok, reklam yok, reklam kimliği yok, takip yok, veri satışı yok.</strong></p>
 <h3>1. Cihazında kalan veriler</h3>
 <p>Aşağıdakiler yalnızca telefonunda okunur veya saklanır, kendiliğinden bize gönderilmez:</p>
 <ul>
@@ -118,15 +121,18 @@
 <p>Üyelik, ad veya e-posta adresi istenmez. Lütfen özellikle paylaşmak istemediğin sürece mesaj kutusuna kişisel iletişim bilgisi yazma.</p>
 <p><strong>c) Kötüye kullanım koruması.</strong> Oylama ve geri bildirimde spam'i sınırlamak için sunucumuz IP adresini saatlik, tuzlu bir hash'e dönüştürür ve yazma isteklerini sayar. Ham IP adresi saklanmaz. Bu sayaçlar yaklaşık üç saat sonra otomatik silinir.</p>
 <p><strong>d) Ayar veritabanı güncellemeleri.</strong> Uygulama günde en fazla bir kez HTTPS üzerinden küçük bir katalog dosyası indirir. Bu isteklerde kişisel veri bulunmaz. Her internet isteğinde olduğu gibi, dosyayı iletmek için barındırma sağlayıcıları IP adresini görür.</p>
+<p><strong>e) İsteğe bağlı Google Hesabı bulut eşitlemesi &amp; Google Play satın alımları (<code>v0.5.0</code>).</strong> FpsPal içinde Google Mail hesabını bağlamayı seçersen; maskelenmiş e-posta kaydın, görünen oyuncu adın, Elit/Canavar üyelik durumun ve tema tercihlerin Cloudflare D1 üzerinde saklanır. İsteğe bağlı Pro / Canavar Modu ödemeleri yalnızca Google Play Store tarafından işlenir; kart bilgilerin asla FpsPal'e iletilmez. İstediğin zaman <strong>Ayarlar → Hesabımı ve Bulut Verilerimi Sil</strong> butonundan veya <a href="mailto:huseyinyalciinn@gmail.com">huseyinyalciinn@gmail.com</a> adresinden bulut hesap kaydını kalıcı olarak silebilirsin.</p>
 <h3>3. Hizmet sağlayıcılar</h3>
 <ul>
-<li><strong>Cloudflare, Inc.</strong> (Workers ve D1) oylama ve geri bildirim API'sini barındırır ve veriyi bizim adımıza işler.</li>
+<li><strong>Cloudflare, Inc.</strong> (Workers ve D1) oylama, geri bildirim ve isteğe bağlı Google hesabı eşitleme API'sini barındırır ve veriyi bizim adımıza işler.</li>
+<li><strong>Google LLC (Google Play Faturalandırma)</strong> isteğe bağlı Pro / Canavar Modu satın alımlarını güvenli şekilde işler; FpsPal ödeme kartı bilgilerini asla görmez.</li>
 <li><strong>GitHub, Inc.</strong> herkese açık ayar katalog dosyasını ve statik bilgilendirme sitesini barındırır.</li>
 </ul>
 <p>Bu sağlayıcılar kendi gizlilik politikaları kapsamında standart teknik loglar tutabilir. Verileri başka hiçbir üçüncü tarafla paylaşmayız veya satmayız; reklam ya da profilleme için kullanmayız.</p>
 <h3>4. İzinler</h3>
 <ul>
-<li><code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>: katalog güncellemeleri, isteğe bağlı oylama ve isteğe bağlı uygulama içi geri bildirim.</li>
+<li><code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>: katalog güncellemeleri, isteğe bağlı oylama, isteğe bağlı uygulama içi geri bildirim ve isteğe bağlı Google hesabı eşitlemesi.</li>
+<li><code>com.android.vending.BILLING</code>: Google Play Store üzerinden isteğe bağlı Pro / Canavar Modu yükseltmeleri.</li>
 <li><code>POST_NOTIFICATIONS</code> (Android 13+): FpsPal üzerinden oyun açtığında üst bildirim çubuğunda aktif modu görmek ve oyundan çıkmadan mod değiştirebilmek için isteğe bağlı bildirim izni.</li>
 <li><code>ACCESS_NOTIFICATION_POLICY</code>: yalnızca Rahatsız Etme anahtarını kullanmayı seçersen; izni Android ayarlarından sen verirsin ve istediğin zaman geri alabilirsin.</li>
 <li>Yalnızca desteklenen oyunlar için hedefli paket görünürlüğü (<code>QUERY_ALL_PACKAGES</code> yok). Konum, kamera, mikrofon, kişiler, depolama veya ekran üstü çizim (<code>SYSTEM_ALERT_WINDOW</code>) izni yok.</li>
@@ -138,7 +144,7 @@
 <ul>
 <li>Oy vermek ve geri bildirim göndermek tamamen isteğe bağlıdır. Bunları kullanmazsan katalog güncelleme istekleri dışında cihazından hiçbir şey çıkmaz.</li>
 <li>FpsPal'in uygulama verilerini temizlemek veya uygulamayı kaldırmak yerel tuzu ve tüm yerel verileri siler.</li>
-<li>Hesap olmadığı için geçmiş anonim oyları veya geri bildirimleri bir kişiyle eşleştiremeyiz. Her türlü gizlilik sorusu için <a href="mailto:huseyinyalciinn@gmail.com">huseyinyalciinn@gmail.com</a> adresinden bize ulaşabilirsin.</li>
+<li>İsteğe bağlı Google hesabını bağladıysan <strong>Ayarlar → Hesabımı ve Bulut Verilerimi Sil</strong> (<code>DELETE /v1/account</code>) butonundan veya <a href="mailto:huseyinyalciinn@gmail.com">huseyinyalciinn@gmail.com</a> adresinden bulut hesap kaydını istediğin zaman kalıcı olarak silebilirsin. Anonim oylar ve geri bildirimler hesabınla ilişkilendirilmez.</li>
 </ul>
 <h3>7. Çocuklar</h3>
 <p>FpsPal 13 yaş altındaki çocuklara yönelik değildir ve onlardan bilerek kişisel bilgi toplamaz.</p>

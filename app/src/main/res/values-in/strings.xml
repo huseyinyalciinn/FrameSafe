@@ -223,10 +223,10 @@
     <string name="history_clear">Hapus riwayat</string>
 
     <!-- v0.5.0 Katman 1 X-Ray Hambatan Perangkat -->
-    <string name="beast_xray_title">X-Ray Hambatan Perangkat</string>
+    <string name="beast_xray_title">Cek Mode Monster</string>
     <string name="beast_xray_subtitle">Pengukuran kernel asli · Tetap di perangkatmu · Tanpa skor sampah palsu</string>
-    <string name="beast_xray_badge_clean">Siap</string>
-    <string name="beast_xray_badge_issues">%1$d temuan</string>
+    <string name="beast_xray_badge_clean">Siap Tempur!</string>
+    <string name="beast_xray_badge_issues">%1$d tips cepat</string>
     <string name="beast_xray_metric_ram">RAM Tersedia</string>
     <string name="beast_xray_metric_swap">Swap / RAM Virtual</string>
     <string name="beast_xray_metric_storage">Penyimpanan Kosong (/data)</string>
@@ -255,4 +255,63 @@
     <string name="beast_oem_path_xiaomi">Setelan &gt; Setelan tambahan &gt; Penambahan memori</string>
     <string name="beast_oem_path_oplus">Pengaturan &gt; Tentang perangkat &gt; RAM &gt; Penambahan RAM</string>
     <string name="beast_oem_path_vivo">Pengaturan &gt; RAM &amp; ruang penyimpanan &gt; RAM</string>
+
+    <!-- v0.5.0 Akun Google, Klub Elite, Play Billing & Game Kustom -->
+    <string name="header_welcome_user">Halo, %1$s</string>
+    <string name="account_banner_title">Hubungkan akun Google</string>
+    <string name="account_banner_body">Simpan pengaturan, game tambahan, dan status Elite secara otomatis.</string>
+    <string name="account_connect_short">Hubungkan</string>
+    <string name="account_connect_full">Hubungkan dengan Google Mail</string>
+    <string name="account_card_title">Akun Google &amp; Klub Elite</string>
+    <string name="account_card_disconnected_body">Tautkan Gmail dalam 1 ketukan agar tema Elite dan pengaturanmu tetap aman.</string>
+    <string name="account_sync_now">Sinkronkan</string>
+    <string name="account_switch_action">Ganti Akun</string>
+    <string name="account_receipt_label">Keanggotaan VIP Aktif · Bukti %1$s</string>
+    <string name="account_delete_action">Hapus Akun &amp; Data Cloud</string>
+    <string name="account_delete_dialog_title">Hapus akun cloud?</string>
+    <string name="account_delete_dialog_body">Data akun Google di server cloud akan dihapus permanen dari perangkat ini.</string>
+    <string name="account_delete_confirm">Hapus Sekarang</string>
+    <string name="custom_game_add_action">+ Tambah Game</string>
+    <string name="custom_game_badge">Game tambahanmu · Buka Cepat &amp; Rapor Match</string>
+    <string name="history_pro_chart_title">Grafik Suhu 90 Hari (Pro)</string>
+    <string name="elite_banner_free_title">🔥 Buka Mode Monster &amp; Klub Elite</string>
+    <string name="elite_banner_free_subtitle">Tema gelap eksklusif, grafik 90 hari, kartu Emas &amp; game kustom tanpa batas.</string>
+    <string name="elite_banner_active_beast">🔥 Mode Monster Pro Aktif</string>
+    <string name="elite_banner_active_pro">👑 FpsPal Elite Pro Aktif</string>
+    <string name="elite_banner_active_subtitle">Ketuk tema di bawah untuk ubah tampilan aplikasi seketika:</string>
+    <string name="elite_banner_cta">Upgrade</string>
+    <string name="elite_manage_plans">Lihat Paket Elite &amp; Monster</string>
+    <string name="elite_sheet_title">👑 Klub Elite &amp; Mode Monster</string>
+    <string name="elite_sheet_subtitle">Bayar langsung lewat Google Play. Tampilan langsung berubah, tanpa iklan.</string>
+    <string name="elite_connect_google_hint">Hubungkan Google Mail agar keanggotaan Elitemu aman saat ganti HP.</string>
+    <string name="elite_linked_account_note">Terhubung ke Google: %1$s</string>
+    <string name="elite_badge_most_popular">PALING POPULER · MONSTER PENUH</string>
+    <string name="elite_badge_pro">ELITE PRO</string>
+    <string name="elite_plan_beast_title">🔥 Mode Monster Pro (Lengkap)</string>
+    <string name="elite_plan_pro_title">👑 FpsPal Elite Pro</string>
+    <string name="elite_perk_themes">Tema eksklusif Api Monster, Emas 24K &amp; Neon untuk aplikasi + widget</string>
+    <string name="elite_perk_90d_chart">Riwayat match 90 hari &amp; grafik suhu visual</string>
+    <string name="elite_perk_unlimited_games">Tambah game kustom tanpa batas dari HP-mu</string>
+    <string name="elite_perk_gold_card">Bingkai Emas Juara di kartu rapor match</string>
+    <string name="elite_buy_lifetime_format">Buka Selamanya · %1$s</string>
+    <string name="elite_buy_season_format">Musim 3 Bulan · %1$s</string>
+    <string name="elite_buy_monthly_format">Bulanan · %1$s</string>
+    <string name="elite_plan_active_badge">✓ Aktif di Akunmu</string>
+    <string name="elite_play_billing_note">Pembayaran aman melalui Google Play Store.</string>
+    <string name="elite_restore_action">Pulihkan</string>
+    <string name="elite_early_access_title">🎁 Akses Awal Elite Tes Tertutup</string>
+    <string name="elite_early_access_body">Produk Google Play sedang disiapkan untuk Tes Tertutup. Kamu bisa mengaktifkan tampilan Elite &amp; Mode Monster sekarang tanpa biaya!</string>
+    <string name="elite_early_access_confirm">Aktifkan Elite Sekarang</string>
+    <string name="elite_default_member_name">Juara</string>
+    <string name="elite_welcome_title">Terima kasih, %1$s! Selamat Datang di Klub Elite</string>
+    <string name="elite_welcome_body_beast">Mode Monster Pro aktif! Tema mewah, kartu Emas, grafik 90 hari, dan game tanpa batas sudah terbuka.</string>
+    <string name="elite_welcome_body_pro">FpsPal Elite Pro aktif! Nikmati tema mewah, grafik 90 hari, dan kartu rapor Emas.</string>
+    <string name="elite_theme_picker_title">Pilih Tampilan Elitemu</string>
+    <string name="elite_welcome_receipt_note">✔ Status VIP &amp; bukti terima kasih tersimpan di %1$s</string>
+    <string name="elite_welcome_cta">Masuk ke Kokpit Elite</string>
+    <string name="elite_reset_free_preview">Kembali ke tampilan Gratis (Pratinjau)</string>
+    <string name="theme_beast_crimson">🔥 Api Monster</string>
+    <string name="theme_elite_gold">👑 Emas 24K</string>
+    <string name="theme_cyber_emerald">⚡ Neon Siber</string>
+    <string name="theme_classic">Klasik</string>
 </resources>

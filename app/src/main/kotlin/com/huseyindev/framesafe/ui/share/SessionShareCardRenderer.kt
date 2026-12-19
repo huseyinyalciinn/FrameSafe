@@ -14,6 +14,7 @@ import com.huseyindev.framesafe.data.session.GameSessionNotificationController
 import com.huseyindev.framesafe.data.session.SessionReportLogic
 import com.huseyindev.framesafe.data.session.SessionThermalSummary
 import com.huseyindev.framesafe.data.session.ThermalVerdict
+import com.huseyindev.framesafe.domain.pro.MembershipTier
 import com.huseyindev.framesafe.ui.common.formatTempDeltaCelsius
 
 /**
@@ -29,17 +30,20 @@ object SessionShareCardRenderer {
     fun render(
         localizedContext: Context,
         summary: SessionThermalSummary,
-        deviceLabel: String
+        deviceLabel: String,
+        membershipTier: MembershipTier = MembershipTier.FREE
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
         val verdict = SessionReportLogic.verdict(summary)
-        val accentColor = when (verdict) {
-            ThermalVerdict.COOL -> 0xFF3FB950.toInt()
-            ThermalVerdict.WARM -> 0xFFF59E0B.toInt()
-            ThermalVerdict.HOT -> 0xFFEF4444.toInt()
-            ThermalVerdict.UNKNOWN -> 0xFF38BDF8.toInt()
+        val accentColor = when {
+            membershipTier.isBeast -> 0xFFFF8A2B.toInt()
+            membershipTier.isPaidTier -> 0xFFF5B82E.toInt()
+            verdict == ThermalVerdict.COOL -> 0xFF3FB950.toInt()
+            verdict == ThermalVerdict.WARM -> 0xFFF59E0B.toInt()
+            verdict == ThermalVerdict.HOT -> 0xFFEF4444.toInt()
+            else -> 0xFF38BDF8.toInt()
         }
         val verdictText = when (verdict) {
             ThermalVerdict.COOL -> localizedContext.getString(R.string.session_verdict_cool)
@@ -80,6 +84,24 @@ object SessionShareCardRenderer {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
         canvas.drawText("FpsPal", 112f, 196f, brandPaint)
+
+        if (membershipTier.isPaidTier) {
+            val crestText = if (membershipTier.isBeast) "CANAVAR PRO" else "ELITE PRO"
+            val crestPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = accentColor
+                textSize = 30f
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            }
+            val cw = crestPaint.measureText(crestText)
+            val crestRect = RectF(WIDTH - 112f - cw - 48f, 144f, WIDTH - 112f, 206f)
+            val crestBg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = accentColor
+                alpha = 40
+                style = Paint.Style.FILL
+            }
+            canvas.drawRoundRect(crestRect, 30f, 30f, crestBg)
+            canvas.drawText(crestText, crestRect.left + 24f, 186f, crestPaint)
+        }
 
         // Header subtitle
         val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

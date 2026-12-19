@@ -54,8 +54,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.huseyindev.framesafe.R
+import com.huseyindev.framesafe.data.account.ConnectedGoogleAccount
 import com.huseyindev.framesafe.data.catalog.CatalogSource
+import com.huseyindev.framesafe.data.custom.CustomDockGame
 import com.huseyindev.framesafe.data.feedback.FeedbackCategory
+import com.huseyindev.framesafe.domain.pro.EliteTheme
+import com.huseyindev.framesafe.domain.pro.MembershipTier
 import com.huseyindev.framesafe.data.hardware.HardwareScanResult
 import com.huseyindev.framesafe.data.hardware.InstalledGamesChecker
 import com.huseyindev.framesafe.data.model.ComfortMode
@@ -91,6 +95,18 @@ fun GamesScreen(
     showSessionEndPrompt: Boolean,
     lastThermalSummary: SessionThermalSummary?,
     showWidgetPinCard: Boolean,
+    connectedAccount: ConnectedGoogleAccount? = null,
+    showGoogleConnectBanner: Boolean = false,
+    membershipTier: MembershipTier = MembershipTier.FREE,
+    selectedEliteTheme: EliteTheme = EliteTheme.CLASSIC,
+    customDockGames: List<CustomDockGame> = emptyList(),
+    onConnectGoogle: () -> Unit = {},
+    onDismissGoogleBanner: () -> Unit = {},
+    onOpenUpgradeSheet: () -> Unit = {},
+    onSelectEliteTheme: (EliteTheme) -> Unit = {},
+    onAddCustomGame: () -> Unit = {},
+    onRemoveCustomGame: (String) -> Unit = {},
+    onLaunchCustomGame: (CustomDockGame) -> Unit = {},
     onGameClick: (String) -> Unit,
     onQuickLaunchGame: (String) -> Unit,
     onCycleGameMode: (String) -> Unit,
@@ -140,15 +156,42 @@ fun GamesScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (membershipTier.isPaidTier) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.clickable(onClick = onOpenUpgradeSheet)
+                            ) {
+                                Text(
+                                    text = if (membershipTier.isBeast) "🔥 CANAVAR" else "👑 ELİT",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
+                    }
                     Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = stringResource(R.string.app_tagline),
+                        text = if (connectedAccount != null) {
+                            stringResource(R.string.header_welcome_user, connectedAccount.displayName)
+                        } else {
+                            stringResource(R.string.app_tagline)
+                        },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -198,6 +241,63 @@ fun GamesScreen(
             }
         }
 
+        item(key = "elite_club_banner") {
+            EliteHomeBannerCard(
+                membershipTier = membershipTier,
+                selectedEliteTheme = selectedEliteTheme,
+                onOpenUpgradeSheet = onOpenUpgradeSheet,
+                onSelectEliteTheme = onSelectEliteTheme
+            )
+        }
+
+        if (showGoogleConnectBanner) {
+            item(key = "google_connect_banner") {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.account_banner_title),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = stringResource(R.string.account_banner_body),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Button(
+                            onClick = onConnectGoogle,
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) {
+                            Text(text = stringResource(R.string.account_connect_short), fontWeight = FontWeight.Bold)
+                        }
+                        IconButton(onClick = onDismissGoogleBanner, modifier = Modifier.size(48.dp)) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = stringResource(R.string.profile_back),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         item(key = "device_chip") {
             CompactDeviceSummaryCard(
                 hardware = hardware,
@@ -207,20 +307,115 @@ fun GamesScreen(
 
         item(key = "installed_section_title") {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                SectionTitle(
-                    title = if (installedGames.isNotEmpty()) {
-                        stringResource(R.string.quick_launch_headline)
-                    } else {
-                        stringResource(R.string.section_installed_games)
-                    },
-                    count = installedGames.size
-                )
-                if (installedGames.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (installedGames.isNotEmpty() || customDockGames.isNotEmpty()) {
+                            stringResource(R.string.quick_launch_headline)
+                        } else {
+                            stringResource(R.string.section_installed_games)
+                        },
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(
+                        onClick = onAddCustomGame,
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.custom_game_add_action),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+                if (installedGames.isNotEmpty() || customDockGames.isNotEmpty()) {
                     Text(
                         text = stringResource(R.string.quick_launch_subtitle),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+            }
+        }
+
+        if (customDockGames.isNotEmpty()) {
+            items(customDockGames, key = { "custom_${it.packageName}" }) { customGame ->
+                val iconBitmap = remember(customGame.packageName) {
+                    installedGamesChecker.loadAppIconBitmap(customGame.packageName, sizePx = 112)?.asImageBitmap()
+                }
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (iconBitmap != null) {
+                            Image(
+                                bitmap = iconBitmap,
+                                contentDescription = customGame.label,
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                            )
+                        } else {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_ui_sports_esports),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(36.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = customGame.label,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = stringResource(R.string.custom_game_badge),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        IconButton(
+                            onClick = { onRemoveCustomGame(customGame.packageName) },
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = stringResource(R.string.profile_back),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Button(
+                            onClick = { onLaunchCustomGame(customGame) },
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.PlayArrow,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(text = stringResource(R.string.action_quick_play), fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
             }
         }
@@ -901,6 +1096,104 @@ private fun QuickFeedbackPromptCard(
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EliteHomeBannerCard(
+    membershipTier: MembershipTier,
+    selectedEliteTheme: EliteTheme,
+    onOpenUpgradeSheet: () -> Unit,
+    onSelectEliteTheme: (EliteTheme) -> Unit
+) {
+    val accent = if (membershipTier.isBeast) FrameSafeColors.BeastOrange else FrameSafeColors.EliteGold
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.5.dp, accent.copy(alpha = if (membershipTier.isPaidTier) 0.85f else 0.55f)),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onOpenUpgradeSheet)
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (membershipTier.isPaidTier) {
+                            stringResource(
+                                if (membershipTier.isBeast) R.string.elite_banner_active_beast else R.string.elite_banner_active_pro
+                            )
+                        } else {
+                            stringResource(R.string.elite_banner_free_title)
+                        },
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = accent
+                    )
+                    Text(
+                        text = if (membershipTier.isPaidTier) {
+                            stringResource(R.string.elite_banner_active_subtitle)
+                        } else {
+                            stringResource(R.string.elite_banner_free_subtitle)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (!membershipTier.isPaidTier) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Button(
+                        onClick = onOpenUpgradeSheet,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = accent,
+                            contentColor = androidx.compose.ui.graphics.Color(0xFF1F1200)
+                        ),
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.elite_banner_cta),
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                }
+            }
+            if (membershipTier.isPaidTier) {
+                val themes = listOf(
+                    EliteTheme.BEAST_CRIMSON to stringResource(R.string.theme_beast_crimson),
+                    EliteTheme.ELITE_GOLD to stringResource(R.string.theme_elite_gold),
+                    EliteTheme.CYBER_EMERALD to stringResource(R.string.theme_cyber_emerald),
+                    EliteTheme.CLASSIC to stringResource(R.string.theme_classic)
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    themes.forEach { (theme, label) ->
+                        FpsPalChoiceChip(
+                            selected = selectedEliteTheme == theme,
+                            onClick = { onSelectEliteTheme(theme) },
+                            label = {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                        )
+                    }
+                }
+            }
         }
     }
 }
