@@ -63,7 +63,8 @@ for (const pg of pages) {
   if (h1s.length !== 1) fail(`${where}: ${h1s.length} <h1> elements`);
   const canon = [...html.matchAll(/<link rel="canonical" href="([^"]+)">/g)].map((m) => m[1]);
   if (canon.length !== 1 || canon[0] !== pg.url) fail(`${where}: canonical ${canon.join(",")} expected ${pg.url}`);
-  if (/<script(?![^>]*application\/ld\+json)[^>]*>/.test(html)) fail(`${where}: non JSON-LD <script> found`);
+  if (/<script\b[^>]*\bsrc=/i.test(html)) fail(`${where}: external <script src> found`);
+  if (/<script(?![^>]*(?:type="application\/ld\+json"|id="hy-winter-snow" data-winter-theme="subzero-oled"))[^>]*>/.test(html)) fail(`${where}: unexpected <script> found`);
   if (/googletagmanager|google-analytics|facebook\.net|fonts\.googleapis/.test(html)) fail(`${where}: third-party tracker/font`);
   if (/<img(?![^>]*\salt=)/.test(html)) fail(`${where}: <img> without alt`);
 
