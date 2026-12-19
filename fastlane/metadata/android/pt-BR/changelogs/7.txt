@@ -1,3 +1,3 @@
-• Raio-X de Gargalos: veja medições reais de RAM, swap, armazenamento e temperatura no aparelho sem notas falsas.
-• Atalhos de Configurações: acesse direto os menus de memória ou armazenamento quando um gargalo for encontrado.
-• Guia PC Companion: passos opcionais de manutenção profunda para usuários de ADB no PC.
+• Checkup Modo Fera: veja a RAM livre, espaço disponível e temperatura real do celular sem notas falsas, com atalhos rápidos para os ajustes.
+• Sincronização Google Mail e Temas Clube Elite: salve sua configuração no Gmail e transforme o visual com Fogo Fera, Ouro Campeão e Esmeralda Ciber.
+• + Adicionar Jogo e Gráfico de 90 Dias: adicione qualquer jogo ao início rápido e acompanhe o calor das partidas.

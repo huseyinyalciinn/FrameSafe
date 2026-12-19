@@ -1,3 +1,3 @@
-• X-Ray Điểm Nghẽn Thiết Bị: xem thông số RAM, swap, bộ nhớ và nhiệt độ thực ngay trên máy, không điểm ảo.
-• Lối Tắt Cài Đặt: mở nhanh mục bộ nhớ hoặc lưu trữ của máy khi phát hiện điểm nghẽn.
-• Hướng Dẫn PC Companion: bước bảo trì tùy chọn cho người dùng ADB trên máy tính.
+• Kiểm tra Chế độ Quái thú: xem RAM trống, bộ nhớ và nhiệt độ thật của máy không điểm ảo, kèm lối tắt mở nhanh cài đặt.
+• Đồng bộ Google Mail & Chủ đề Câu lạc bộ Tinh hoa: lưu cài đặt qua Gmail và đổi giao diện với Lửa Quái thú, Vàng Vô địch và Ngọc Lục bảo.
+• + Thêm game & Biểu đồ nhiệt 90 ngày: ghim mọi trò chơi vào màn hình chính và theo dõi nhiệt độ từng trận.

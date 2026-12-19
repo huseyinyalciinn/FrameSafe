@@ -1,3 +1,3 @@
-• Cihaz Darboğaz Röntgeni: sahte yüzde olmadan gerçek RAM, takas, depolama ve sıcaklık ölçümlerini cihazında gör.
-• Yerel Ayar Kısayolları: darboğaz tespit edildiğinde telefonun ilgili bellek veya depolama menüsüne doğrudan geç.
-• Açık Kaynak PC Companion Rehberi: masaüstü ADB kullanıcıları için isteğe bağlı derin bakım kılavuzu.
+• Canavar Modu Kontrolü: sahte temizlik şovu olmadan telefonunun gerçek boş RAM, depolama ve ısınma durumunu gör; tek dokunuşla ilgili telefon ayarına geç.
+• Google Mail Otomatik Bağlantı & Elit Kulüp: Gmail hesabınla ayarlarını bulutta koru; Canavar Ateşi, Şampiyon Altını ve Siber Zümrüt temalarıyla görünümü anında değiştir.
+• + Oyun Ekle & 90 Günlük Isınma Grafiği: telefonundaki istediğin oyunu başlangıç ekranına ekle ve maç geçmişini takip et.
