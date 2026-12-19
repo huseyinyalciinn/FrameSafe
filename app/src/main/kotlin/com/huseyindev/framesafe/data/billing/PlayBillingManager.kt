@@ -54,6 +54,7 @@ class PlayBillingManager(
                     .enableOneTimeProducts()
                     .build()
             )
+            .enableAutoServiceReconnection()
             .build()
     }.getOrNull()
 
@@ -158,9 +159,9 @@ class PlayBillingManager(
             val params = QueryProductDetailsParams.newBuilder()
                 .setProductList(subsProducts)
                 .build()
-            client.queryProductDetailsAsync(params) { result, list ->
+            client.queryProductDetailsAsync(params) { result, detailsResult ->
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                    recordProductDetails(list)
+                    recordProductDetails(detailsResult.productDetailsList)
                 }
             }
         }
@@ -168,9 +169,9 @@ class PlayBillingManager(
             val params = QueryProductDetailsParams.newBuilder()
                 .setProductList(inAppProducts)
                 .build()
-            client.queryProductDetailsAsync(params) { result, list ->
+            client.queryProductDetailsAsync(params) { result, detailsResult ->
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                    recordProductDetails(list)
+                    recordProductDetails(detailsResult.productDetailsList)
                 }
             }
         }
