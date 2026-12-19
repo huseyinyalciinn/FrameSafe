@@ -5,7 +5,7 @@
 > **Ultra Paket Kalite Önceliği (2026-12-18 · en yüksek öncelikli model/çaba kuralı):** Hüseyin Bey'in hesabı **Google AI Ultra** paketindedir. Bu projede her görev için ilk soru *"Bu iş en kaliteli nasıl yapılır?"* olur; tam kural `C:\Users\husey\.gemini\config\rules\ultra-kalite-model-secimi-ve-devir-komutlari.md`.
 > - **Model · Çaba:** Mimari / büyük refaktör / zor hata ayıklama / güvenlik → `Claude Opus 5.5 · Max` veya `Gemini 4 Neon · Extra` · Uzun soluklu proje & derin araştırma → `Gemini 4 Carbon · High` veya `Opus 5.5 · High` · Strateji, rakip istihbaratı, karar kapısı, kaynak doğrulama, ana senaryo → `Opus 5.5` / `Neon` · `High`–`Max/Extra` · Standart geliştirme, UI/UX, içerik, kurgu kodu, analitik → `Neon` / `Opus 5.5` · `High` · Görsel/video/ses analizi → `Neon · High` · Yalnızca tek satırlık/mekanik işlerde `Medium`. Kararsızlıkta bir üst seviye.
 > - **Alt ajanlar:** Varsayılan `inherit`; mimari/güvenlik/derin araştırma/karar işlerinde `pro`; `flash`/`flash_lite` yalnızca kaliteyi etkilemeyen mekanik toplu işlerde. Karmaşık tarayıcı (Chrome) işleri ve rakip incelemeleri `pro`/`inherit`. Kritik çıktılar ikinci bağımsız ajanla çapraz doğrulanır.
-> - **Geçersiz kılma:** Bu dosyada veya `.agents/skills/` içinde aşağıda geçen eski "Flash · Düşük", "Kota Korumalı / Kilitli Model/Çaba", "`inherit` yasağı", "`High` yalnızca …", "hafif mod" gibi kota tasarrufu odaklı model/çaba etiketleri artık uygulanmaz; departman/görev dağılımı aynen geçerlidir.
+> - **Geçersiz kılma:** Bu dosyada veya `.agents/skills/` içinde aşağıda geçen eski "Neon · High", "Kota Korumalı / Kilitli Model/Çaba", "`inherit` yasağı", "`High` yalnızca …", "hafif mod" gibi kota tasarrufu odaklı model/çaba etiketleri artık uygulanmaz; departman/görev dağılımı aynen geçerlidir.
 > - **Devir:** Her önemli görev sonunda 12 bölümlü **Kapsamlı Yeni Sohbet Komutu** (model/çaba + gerekçe, rol, proje ruhu, mevcut durum & dosya yolları, kararlar, rakip bulguları, kalan işler + bitti tanımı, riskler, doğrulama planı, skill/alt ajan politikası, açık sorular, ilk 3 adım) hazırlanır ve `docs/devir/` altına kaydedilir.
 <!-- ULTRA_KALITE_V1_END -->
 
@@ -45,15 +45,14 @@ Ana ajan **Otonom CEO / Baş Ürün & Mimari Koordinatörü (CPO + CTO Co-Lead)*
 | Birim Grubu (`TypeName`) | Sorumluluk Alanı & Sahiplik | Önerilen Alt Ajan Modeli & Çaba |
 | :--- | :--- | :--- |
 | **1. CEO, İK & Kurumsal Mükemmellik** (`exec-ceo-office`, `people-agent-hr`) | Otonom 12-soru denetimi, `HR-REQ-xx` ajan işe alımı, EAÜ oryantasyon kontrolü, sade Kurucu Özeti & devir | `pro` / `inherit` (Orta/Yüksek) |
-| **2. Donanım, Termal Fizik & Oyun Katalog Laboratuvarı** (`hardware-thermal-science`, `game-catalog-lab`) | SoC/GPU (`EGL14`) katmanlama, pil/termal eşikler, 10+ oyun × bölgesel paket (`BGMI`, `Garena`, `VNG`) ayar matrisleri, OTA `profiles_v1.json` ve `🚩 Geri Bildirim` triyajı | `pro` (kalibrasyon · Orta) veya `flash` (katalog JSON · Düşük/Orta) |
+| **2. Donanım, Termal Fizik & Oyun Katalog Laboratuvarı** (`hardware-thermal-science`, `game-catalog-lab`) | SoC/GPU (`EGL14`) katmanlama, pil/termal eşikler, 10+ oyun × bölgesel paket (`BGMI`, `Garena`, `VNG`) ayar matrisleri, OTA `profiles_v1.json` ve `🚩 Geri Bildirim` triyajı | `pro` (kalibrasyon · Orta) veya `inherit` (katalog JSON · High) |
 | **3. Rakip Saha İstihbaratı & Oyuncu Kokpiti UX** (`product-intelligence`, `gamer-cockpit-ux`, `brand-visual-studio`) | Chrome + gerçek telefon (`ADB screenrecord .mp4` + `read_file`) rakip indirme/inceleme, 1-saniye Midas/OLED sadeliği, Ana Ekran Widget'ı, Canlı Bildirim Kokpiti ve Play Store 24-bit görsel boru hattı | `pro` / `inherit` (UX & Teardown · Orta/Yüksek) |
 | **4. Android Platform & Cloudflare Edge Mühendisliği** (`platform-engineering`, `edge-backend-eng`) | Kotlin 2.1 + Jetpack Compose, `AppWidgetProvider`, `GameSessionNotification`, `DataStore`, R8 Full Mode (`<3.5 MB` AAB), Cloudflare Workers + D1 (`/v1/votes`, `/v1/feedback`, `/v1/catalog`) | `inherit` (kodlama · Orta) veya `pro` (mimari · Yüksek) |
-| **5. Anti-Cheat Hukuk, FinOps, Veri Bilimi & Cihaz QA** (`anti-cheat-legal`, `edge-cloud-finops`, `data-science`, `qa-release-ops`, `pr-community-growth`) | Sıfır-ban & Play Data Safety denetimi, D1 okuma/yazma kota muhasebesi, Win-Win gelir deneyleri (`EXP-xx`), 5 dil linter'ı, birim testleri ve gerçek telefon (`SM-G975F`) `.mp4` video QA kapısı | `inherit` / `flash` (denetim & QA · Orta/Düşük) |
+| **5. Anti-Cheat Hukuk, FinOps, Veri Bilimi & Cihaz QA** (`anti-cheat-legal`, `edge-cloud-finops`, `data-science`, `qa-release-ops`, `pr-community-growth`) | Sıfır-ban & Play Data Safety denetimi, D1 okuma/yazma kota muhasebesi, Win-Win gelir deneyleri (`EXP-xx`), 5 dil linter'ı, birim testleri ve gerçek telefon (`SM-G975F`) `.mp4` video QA kapısı | `pro` / `inherit` (denetim & QA · High) |
 
-> **Hüseyin Bey'in Google AI Pro Menüsündeki Model Karşılıkları (Devir Bloklarında Mutlaka Belirt):**
-> - **Ağır Mimari / Rakip Teardown / Çoklu Birim Orkestrasyonu (CEO / Pro · Yüksek):** `Gemini 4 Carbon (High)`, `Orchestrator` veya `Claude Opus 5.5 (Medium)`
-> - **Günlük Ekran, Widget, Bildirim, Worker Kodlama & Cihaz QA (Standart · Orta):** `Gemini 4 Neon (Medium)` veya `Claude Sonnet 5.5 (Medium)`
-> - **Oyun/SoC JSON Ekleme, 11 Dil Çeviri & Hızlı Tarama (Flash · Düşük/Orta):** `Gemini 4 Hydrogen (Medium)` (alt ajanlarda `Model: "flash"`)
+> **Google AI Ultra Aktif Model & Çaba Standardı:**
+> - **Mimari, C1/Play Integrity Güvenliği & Rakip Teardown:** `Claude Opus 5.5 (Max)` veya `Gemini 4 Neon (Extra)` / `Gemini 4 Carbon (High)`
+> - **Kotlin/Compose, Cloudflare Worker, Katalog & Çok-Kipli Video QA:** `Gemini 4 Neon (High)` veya `Claude Opus 5.5 (High)` (alt ajanlarda varsayılan `inherit`, güvenlik/mimari denetiminde `pro`)
 
 ---
 
@@ -109,21 +108,21 @@ Her görev veya sprint bittiğinde işi temizce kapat:
 
 ---
 
-## 🌐 Otonom CEO 16-Soru Öz-Sorgulama Döngüsü, 14 Birim Amirliği, Kare-Kare Denetim & Çok-Kipli (Video/Ses/Sosyal Viral) Saha İstihbaratı (3.0 — Zorunlu Anayasa)
+## 🌐 Otonom CEO 16-Soru Öz-Sorgulama Döngüsü, 14 Birim Amirliği, Kare-Kare Denetim & Çok-Kipli (Video/Ses/Sosyal Viral) Saha İstihbaratı (v4.1 — Zorunlu Anayasa)
 
-> **Tam Kural Kaynağı:** C:\Users\husey\.gemini\config\rules\corporate-duolingo-operating-system.md (lways_on · 3.0) · **Birim & İK Kadro Sicili:** docs/CORPORATE_ORG_AND_HR_ROSTER.md
+> **Tam Kural Kaynağı:** C:\Users\husey\.gemini\config\rules\corporate-duolingo-operating-system.md (always_on · v4.1) · **Birim & İK Kadro Sicili:** docs/CORPORATE_ORG_AND_HR_ROSTER.md
 
 1. **Kurucunun Söylemesini Beklemeyen Otonom CEO Yönetimi:** Ana ajan pasif bir uygulayıcı değil, **Otonom CEO** olarak çalışır. Her sprint başında ve TechRadar haftalık döngülerinde Hüseyin Bey hatırlatmadan **16 Otonom Soru Kalıbını** departmanlarına sorup yanıtlar:
-   - *Küresel & Çapraz-Ülke Şampiyonları:* "Bu işi ABD, Avrupa, Güney Kore (Santa TOEIC, Malhaeboca), Çin (Baicizhan, Momo) ve Japonya'da (Abceed) en iyi yapan sistemler nereye vardı? Neyi daha sade ve daha keyifli yapıyorlar?"
+   - *Küresel & Çapraz-Ülke Şampiyonları:* "Bu işi ABD, Avrupa, Güney Kore (Razer Cortex, Discord), Güney Kore/Çin (Samsung Game Booster, Xiaomi Game Turbo, ROG Armoury Crate) ve Güneydoğu Asya/LATAM pazarlarında en iyi yapan sistemler nereye vardı? Neyi daha sade ve daha keyifli yapıyorlar?"
    - *Vitrin → İlk 60 Saniye → Sıfırdan Hesap Kurulumu (.mp4 Video + Ses):* "Play Store / App Store / YouTube / Web vitrininden indirmeye, ilk tıklamadaki açılış animasyonuna, sese, sıfırdan hesap kurmaya (Misafir / Google / E-posta / pm clear) ve baştan sona oynamaya kadar ruh nasıl akıyor?"
    - *7 Soruluk Kare-Kare & Her-Köşe Denetimi:* "Her ekranda ve her butonda 'Burada ne var? Bu nedir? Ne işe yarıyor? Neden var? Nasıl yapılmış? Grafiği/sesi nasıl? Daha sadesi ve daha keyiflisi nasıl olur?' sorularında tek bir kör nokta veya göz yoran detay kaldı mı?"
    - *Görünmeyen Katman (Viral Bildirim, Sosyal Diyalog & Yazılım Mimarisi):* "Uygulamada ilk anda görünmeyen 1.–30. gün bildirimlerinde neler oluyor? İnsanlar Reddit, X, Instagram, TikTok ve sözlüklerde hangi komik/duygusal bildirimleri ve widget şakalarını ekran görüntüsü alıp paylaşıyor? Ortak Seri (Friend Streak) ve paylaşılabilir kartlarla insanlarla nasıl samimi diyalog kuruyoruz?"
-   - *Sıfır-GitHub, 1-Dokunuş İnsani Geri Bildirim:* "Kullanıcı bir kelime, cümle, ses veya ekran hatasını — asla GitHub'a veya üyelik duvarına yönlendirilmeden — olduğu ekranda 1 dokunuşla (🚩 Öneri / Hata Yaz) saniyeler içinde gönderebiliyor mu?"
-2. **Sadece Fotoğraf Değil — Canlı .mp4 Video (screenrecord + ead_file) + Ses + Sosyal Medya İstihbaratı:**
+   - *Sıfır-GitHub, 1-Dokunuş İnsani Geri Bildirim:* "Kullanıcı bir oyun profili, SoC kalibrasyonu, sıcaklık veya ekran hatasını — asla GitHub'a veya üyelik duvarına yönlendirilmeden — olduğu ekranda 1 dokunuşla (🚩 Öneri / Hata Yaz) saniyeler içinde gönderebiliyor mu?"
+2. **Sadece Fotoğraf Değil — Canlı .mp4 Video (screenrecord + read_file) + Ses + Sosyal Medya İstihbaratı:**
    - Bağlı telefon (ADB USB/Wi-Fi) üzerinden rakipler Play Store'dan bizzat indirilir, sıfırdan hesap/veri ile açılır ve her köşesine tıklanarak oynanır.
-   - Animasyonlar ve geçişler **db shell screenrecord --size 720x1520 --bit-rate 3000000 --time-limit 12 /sdcard/flow.mp4** ile video olarak çekilip **ead_file multimodal video/ses okuyucuyla** kare kare izlenir; kopyalamadan kendi ruhumuza uygun daha üstün özgün çözüm üretilir.
+   - Animasyonlar ve geçişler **`adb shell screenrecord --size 720x1520 --bit-rate 3000000 --time-limit 12 /sdcard/flow.mp4`** ile video olarak çekilip **`read_file` multimodal video/ses okuyucuyla** kare kare izlenir; kopyalamadan kendi ruhumuza uygun daha üstün özgün çözüm üretilir.
 3. **Duolingo (NASDAQ: DUOL) Modeli 14 Birim Amirliği & İK Kontrollü Ajan İşe Alımı (HR-REQ-xx):**
-   - Tüm işler docs/CORPORATE_ORG_AND_HR_ROSTER.md altındaki **14 Birim Amirliği** (**CEO Ofisi, İK & Ajan İşe Alım, Muhasebe & FinOps [MUHASEBE.md], Hukuk/Telif/Lisans, Alan/Öğrenme Bilimi, İçerik/Katalog, Ürün & Rakip İstihbaratı, 3B Sanat/Widget/Hareket, Seslendirme & Diyalog, UX Basitleştirme, Platform Mühendisliği, Veri Bilimi, QA & Cihaz/Video Saha Testi, Halkla İlişkiler & Viral Topluluk**) üzerinden yürütülür; yeni uzman ajanlar İK görev tanımı (JD), EAÜ eğitimi ve kota bütçesiyle işe alınır.
+   - Tüm işler docs/CORPORATE_ORG_AND_HR_ROSTER.md altındaki **14 Birim Amirliği** (**CEO Ofisi, İK & Ajan İşe Alım, Muhasebe & FinOps [MUHASEBE.md], Hukuk/Telif/Lisans, Donanım & Termal Fizik Bilimi, İçerik/Katalog, Ürün & Rakip İstihbaratı, 3B Sanat/Widget/Hareket, Seslendirme & Diyalog, UX Basitleştirme, Platform Mühendisliği, Veri Bilimi, QA & Cihaz/Video Saha Testi, Halkla İlişkiler & Viral Topluluk**) üzerinden yürütülür; yeni uzman ajanlar İK görev tanımı (JD), EAÜ eğitimi ve kota bütçesiyle işe alınır.
    - Her yanıt sade **Kurucu Özeti** ile başlar; sohbet devirlerinde projenin ruhunu, rakip/video bulgularını, muhasebe durumunu ve tüm açık detayları eksiksiz aktaran **Kapsamlı Yeni Sohbet Komutu** verilir.
 
 <!-- AUTONOMOUS_CEO_DOCTRINE_V2_END -->

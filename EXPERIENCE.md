@@ -2,6 +2,11 @@
 
 > Her teknik ders, Android sürüm kısıtı, Play Store politika kuralı ve cihaz testi bulgusu buraya 1–3 satır olarak işlenir.
 
+## 2026-12-19 — `v0.5.0` Play Billing `8.3.0`, `C1` İzolasyonu & Play Console Dersleri
+- **Google Play Billing `>= 8.0.0` Zorunluluğu (Aralık 2026):** Play Console, `billing-ktx:7.1.1` içeren AAB'yi `Kaydet` aşamasında reddediyor; `billing-ktx:8.3.0` (`QueryProductDetailsResult.productDetailsList` + `enableAutoServiceReconnection()`) ile `0` hata vererek geçti.
+- **Çoklu AAB Taslak Temizliği:** Aynı Play Console taslağında eski `versionCode 7` bırakılıp üzerine `versionCode 8` eklendiğinde `7` için *"daha yüksek sürüm koduyla sınırlandırıldı"* hatası `Kaydet`'i kilitler; `Yapıyı yönet → app bundle öğesini kaldır` ile eski sürüm çıkarılmalıdır.
+- **`C1` Play Store İzolasyonu:** `play` vs `beastHelper` flavor ayrımı + `verifyPlayReleaseC1Isolation` görevi Play AAB'nin `0` yasaklı dizgi ve `< 4.0 MiB` tavanında kalmasını otomatik garanti eder (`1.54 MB` Play indirme boyutu).
+
 ## Başlangıç Notları (Önceden Bilinen Kritik Kurallar)
 - **Ban & Politika Koruması:** "GFX Tool" tarzı uygulamalar oyun dosyalarına müdahale ettiği için anti-cheat ban riski ve Google Play reddi taşır; bu proje **asla** oyun dosyalarına dokunmaz.
 - **Android 12+ Game Mode / Thermal API:** Android resmi `PowerManager` termal durumu, ekran yenileme hızı, DND (Rahatsız Etme) ve pil/performans rehberliği güvenlidir ve Play Store kurallarıyla %100 uyumludur.

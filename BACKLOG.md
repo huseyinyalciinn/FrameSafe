@@ -1,5 +1,8 @@
 # İş Listesi — MobileGameOptimizer (BACKLOG)
 
+- [x] **P4 (`v0.5.0`, `versionCode 8`) Tam Entegre Canavar Modu, Otomatik Google Mail Bulut Eşitleme, Play Billing `8.3.0` & Elit Temalar** *(2026-12-19)* — `C1` Play Store izolasyonu (`play` vs `beastHelper`), sıfır AI/teknik jargon (`279/279` 5 dil, `11/11` mağaza dili, `39/39` site sayfası + `/beast/` PC Companion), Google Play Billing `8.3.0` (kapalı testte 0 hata sayfasıyla anında Elit erken erişim + kutlama ekranı + canlı tema dönüşümü), `+ Oyun Ekle`, 90 günlük maç ısınma grafiği ve `v0.5.0` Veri güvenliği formu Google Play `Kapalı test - Alpha` incelemesine gönderildi; Galaxy S10+ üzerinde 0 çökmeyle doğrulandı.
+- [ ] **P4.5 — `K6` Açık Yayın / Gerçek Ödeme Öncesi Güvenlik Kapısı** *(Kurucu `K6` Play Console Ödeme Profili + 4 SKU açıldığında)* — (1) Üretim derlemesinde `EarlyAccessPreviewReady` kapalı test ücretsiz önizleme kilit açıcısını kapatma, (2) `backend/framesafe-worker/worker.js` üzerinde Google Play Developer API (`purchases.products` / `purchases.subscriptionsv2`) sunucu taraflı `purchaseToken` doğrulaması ve iade/süre bitimi senkronu.
+
 ## P0 — Keşif & Teknik Fizibilite
 - [x] **Ürün Keşif Görüşmesi & Hedef Oyunlar** *(2026-12-07)* — 6 soruyla kapsam netleştirildi, `docs/PRD.md` oluşturuldu.
 - [x] **Android Teknik Fizibilite & Teknoloji Seçimi** *(2026-12-07)* — Kotlin + Jetpack Compose (`minSdk 26 / targetSdk 36`) seçildi, `docs/TECH_FEASIBILITY.md` oluşturuldu.

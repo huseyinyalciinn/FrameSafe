@@ -38,6 +38,6 @@ Bir mobil oyuncu günde ortalama **8–15 kez** oyuna girer. FpsPal'ın başarı
 | **EXP-05** | Oyun oturumu bittiğinde (*Oyun Süresi + Başlangıç vs. Bitiş `°C` Termal Özeti + Tek Dokunuş `Bende Stabil / Isındı`*) sunmak hem topluluk veri tabanını hızla doldurur hem de gelecekteki **FpsPal Pro (Termal Seans Geçmişi & Otomatik Profil)** değer algısını kanıtlar. | `hardware-thermal-science`, `data-science`, `edge-cloud-finops` | Oturum sonu oy verme oranı & Pro özellik talep oranı | Planlandı (`v0.4.0`) |
 | **EXP-06** | Yalnızca telefonu gerçekten `≥ 40°C` ısınan veya `HEATED` oyu veren kullanıcılara rahatsız etmeyen **"Test Edilmiş Telefon Soğutucu & Termal Çözüm Rehberi"** (Affiliate) göstermek, zorunlu reklam olmadan yüksek dönüşümlü Win-Win donanım komisyonu üretir. | `edge-cloud-finops`, `hardware-thermal-science` | Termal uyarı → ekipman rehberi CTR & sipariş dönüşümü (mağaza puanı koruyuculu) | Planlandı (`Açık Yayın Sonrası`) |
 
-## v0.4.0 Ma� Sonu Termal Karnesi Hedefleri (2026-12-19)
-- **Karne ? Topluluk Oyu D?n�?�m�:** ? %35 (yerel TCSF g?r�n�rl�?� + topluluk veritaban? b�y�mesi).
-- **Karne ? OLED Payla??m Oran?:** ? %3 (?0 organik WhatsApp/Discord/X kurulum �ark?).
+## v0.4.0 Maç Sonu Termal Karnesi Hedefleri (2026-12-19)
+- **Karne → Topluluk Oyu Dönüşümü:** ≥ %35 (yerel TCSF görünürlüğü + topluluk veritabanı büyümesi).
+- **Karne → OLED Paylaşım Oranı:** ≥ %3 (₺0 organik WhatsApp/Discord/X kurulum çarkı).
