@@ -41,7 +41,9 @@ jobs:
       - name: Generated site is up to date
         run: node tools/build_site.mjs --check
       - name: Site SEO lint (hreflang, JSON-LD, sitemap, links)
-        run: node tools/check_site.mjs
+        run: |
+          node tools/check_site.mjs
+          node tools/check_kvkk_6502.mjs
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:

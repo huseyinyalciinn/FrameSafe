@@ -17,7 +17,7 @@ export const SITE_URL = "https://huseyinyalciinn.github.io/FrameSafe/";
 const BRAND = "FpsPal";
 const PACKAGE_ID = "com.huseyindev.framesafe";
 const VERSION = "0.5.1";
-const LAST_MOD = "2026-12-19";
+const LAST_MOD = "2026-12-20";
 const PLAY_LIVE = false; // flip to true once the public production listing is open to everyone
 const PLAY_CLOSED_TEST = true; // Google Play Closed Test (Alpha) is live
 const TEST_GROUP_URL = "https://groups.google.com/g/framesafe-testers/about";
@@ -57,7 +57,7 @@ export const LOCALES = [
     gamesTitle: "Supported games",
     gamesNote: "New games and devices arrive through database updates.",
     langNote: "App interface: English, Turkish, Indonesian, Portuguese (Brazil) and Spanish.",
-    privacy: "Privacy Policy", contact: "Contact",
+    privacy: "Privacy Policy", terms: "Terms of Use", support: "Support", guides: "Chipset Guides", contact: "Contact",
     disclaimer: "FpsPal is an independent tool and is not affiliated with, endorsed by or sponsored by any game publisher. All game names and trademarks belong to their respective owners.",
     langMenu: "Language",
   },
@@ -88,7 +88,7 @@ export const LOCALES = [
     gamesTitle: "Desteklenen oyunlar",
     gamesNote: "Yeni oyunlar ve cihazlar veritabanı güncellemeleriyle eklenir.",
     langNote: "Uygulama arayüzü: Türkçe, İngilizce, Endonezce, Portekizce (Brezilya) ve İspanyolca.",
-    privacy: "Gizlilik Politikası", contact: "İletişim",
+    privacy: "Gizlilik Politikası", terms: "Kullanım Koşulları", support: "Destek", guides: "İşlemci Rehberleri", contact: "İletişim",
     disclaimer: "FpsPal bağımsız bir araçtır; hiçbir oyun yayıncısıyla bağlantılı değildir, onlar tarafından onaylanmamış veya desteklenmemiştir. Tüm oyun adları ve ticari markalar sahiplerine aittir.",
     langMenu: "Dil",
   },
@@ -119,7 +119,7 @@ export const LOCALES = [
     gamesTitle: "Game yang didukung",
     gamesNote: "Game dan perangkat baru ditambahkan lewat pembaruan database.",
     langNote: "Tampilan aplikasi tersedia dalam bahasa Indonesia, Inggris, Turki, Portugis (Brasil) dan Spanyol.",
-    privacy: "Kebijakan Privasi", contact: "Kontak",
+    privacy: "Kebijakan Privasi", terms: "Ketentuan Penggunaan", support: "Dukungan", guides: "Panduan Chipset", contact: "Kontak",
     disclaimer: "FpsPal adalah alat independen dan tidak berafiliasi dengan, didukung atau disponsori oleh penerbit game mana pun. Semua nama game dan merek dagang adalah milik pemiliknya masing-masing.",
     langMenu: "Bahasa",
   },
@@ -150,7 +150,7 @@ export const LOCALES = [
     gamesTitle: "Jogos suportados",
     gamesNote: "Novos jogos e aparelhos chegam por atualizações do banco de dados.",
     langNote: "Interface do app disponível em português (Brasil), inglês, turco, indonésio e espanhol.",
-    privacy: "Política de Privacidade", contact: "Contato",
+    privacy: "Política de Privacidade", terms: "Termos de Uso", support: "Suporte", guides: "Guias por Chipset", contact: "Contato",
     disclaimer: "O FpsPal é uma ferramenta independente e não é afiliado, endossado ou patrocinado por nenhuma publicadora de jogos. Todos os nomes de jogos e marcas pertencem aos seus respectivos donos.",
     langMenu: "Idioma",
   },
@@ -181,7 +181,7 @@ export const LOCALES = [
     gamesTitle: "Juegos compatibles",
     gamesNote: "Nuevos juegos y dispositivos llegan con las actualizaciones de la base de datos.",
     langNote: "Interfaz de la app disponible en español, inglés, turco, indonesio y portugués (Brasil).",
-    privacy: "Política de Privacidad", contact: "Contacto",
+    privacy: "Política de Privacidad", terms: "Términos de Uso", support: "Soporte", guides: "Guías por Chipset", contact: "Contacto",
     disclaimer: "FpsPal es una herramienta independiente y no está afiliada, respaldada ni patrocinada por ninguna editora de juegos. Todos los nombres de juegos y marcas pertenecen a sus respectivos dueños.",
     langMenu: "Idioma",
   },
@@ -212,7 +212,7 @@ export const LOCALES = [
     gamesTitle: "सपोर्टेड गेम",
     gamesNote: "नए गेम और डिवाइस डेटाबेस अपडेट से जुड़ते रहते हैं।",
     langNote: "ऐप इंटरफ़ेस: अंग्रेज़ी, तुर्की, इंडोनेशियाई, पुर्तगाली (ब्राज़ील) और स्पैनिश। हिंदी सपोर्ट पर काम चल रहा है।",
-    privacy: "प्राइवेसी पॉलिसी", contact: "संपर्क",
+    privacy: "प्राइवेसी पॉलिसी", terms: "उपयोग की शर्तें", support: "सहायता", guides: "चिपसेट गाइड", contact: "संपर्क",
     disclaimer: "FpsPal एक स्वतंत्र टूल है और किसी भी गेम पब्लिशर से जुड़ा, समर्थित या प्रायोजित नहीं है। सभी गेम नाम और ट्रेडमार्क उनके संबंधित मालिकों के हैं।",
     langMenu: "भाषा",
   },
@@ -284,7 +284,7 @@ ${extra}
 
 function footer(l, path) {
   return `<footer>
-    <p><a href="${rel(path, "privacy/")}">${esc(l.privacy)}</a> · ${esc(l.contact)}: <a href="mailto:${CONTACT}">${CONTACT}</a> · <a href="${GITHUB_URL}" rel="noopener">GitHub</a></p>
+    <p><a href="${rel(path, "privacy/")}">${esc(l.privacy)}</a> · <a href="${rel(path, "terms/")}">${esc(l.terms || "Terms of Use")}</a> · <a href="${rel(path, "support/")}">${esc(l.support || "Support")}</a> · <a href="${rel(path, "guides/")}">${esc(l.guides || "Chipset Guides")}</a> · ${esc(l.contact)}: <a href="mailto:${CONTACT}">${CONTACT}</a> · <a href="${GITHUB_URL}" rel="noopener">GitHub</a></p>
     <p class="small">${esc(l.disclaimer)}</p>
     <p class="small">© 2026 Hüseyin Yalçın · ${BRAND} v${VERSION}</p>
   </footer>`;
@@ -350,7 +350,7 @@ function mdInline(s) {
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\[([^\]]+)\]\((#[^)]+)\)/g, '<a href="$2">$1</a>')
     .replace(/(^|[\s(])(https:\/\/[^\s<)]+)/g, '$1<a href="$2" rel="noopener">$2</a>')
-    .replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>');
+    .replace(/([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g, '<a href="mailto:$1">$1</a>');
 }
 function slug(s) {
   return s.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, "").trim().replace(/\s+/g, "-");
@@ -431,8 +431,21 @@ function notFound() {
 `;
 }
 
-const GUIDE_SOC_IDS = ["sd_8_elite", "sd_8_gen_3", "sd_8_gen_2", "sd_7_plus_gen_3", "dimensity_9300", "exynos_2400"];
-const GUIDE_GAME_IDS = ["pubg_mobile", "cod_mobile", "mobile_legends", "genshin_impact", "free_fire"];
+const GUIDE_SOC_IDS = [
+  // Flagship & Upper-Mid Android (Tier S / A)
+  "sd_8_elite", "sd_8_gen_3", "sd_8_gen_2", "sd_7_plus_gen_3", "dimensity_9300", "exynos_2400",
+  "sd_870", "dimensity_8300_ultra",
+  // High-Search-Volume Mid-Range & Budget Android (Tier B / C / D)
+  "sd_778g", "sd_695", "dimensity_7050", "exynos_1380", "exynos_9820",
+  "helio_g99", "sd_685", "sd_680", "dimensity_6080", "exynos_1280", "helio_g88",
+  // High-Volume iPhone / Apple Silicon (iOS v1.0.0)
+  "apple_a18_pro", "apple_a17_pro", "apple_a16_bionic", "apple_a15_bionic",
+];
+const GUIDE_GAME_IDS = [
+  "pubg_mobile", "cod_mobile", "mobile_legends", "genshin_impact", "free_fire",
+  "brawl_stars", "wild_rift", "efootball", "roblox", "fc_mobile",
+  "honor_of_kings", "wuthering_waves", "standoff_2",
+];
 
 function loadCatalog() {
   return JSON.parse(readFileSync(join(root, "app", "src", "main", "assets", "profiles_v1.json"), "utf8"));
@@ -458,48 +471,98 @@ export function getGuideEntries() {
   return entries;
 }
 
+function guideConversionCta(allGuidesHref, isApple = false) {
+  if (isApple) {
+    const androidLink = PLAY_LIVE
+      ? ` <a class="btn" href="${esc(PLAY_URL)}" rel="noopener">${BRAND} for Android (Google Play)</a>`
+      : PLAY_CLOSED_TEST
+        ? ` <a class="btn" href="${esc(TEST_GROUP_URL)}" rel="noopener">Also on Android? Join Closed Test</a>`
+        : "";
+    return `    <section>
+      <h2>${BRAND} for iPhone &amp; iPad (iOS App Store — Coming Soon)</h2>
+      <p>Native SwiftUI iPhone and iPad app with Dynamic Island live mode switching, Lock Screen game dock widgets, and post-match thermal charts is in final App Store preparation. Zero ads, zero tracking, zero game file edits.</p>
+      <p class="ctas">${allGuidesHref ? `<a class="btn primary" href="${allGuidesHref}">All Chipset Guides</a>` : ""}${androidLink}</p>
+    </section>`;
+  }
+  if (PLAY_LIVE) {
+    return `    <section>
+      <h2>Auto-detect your chip &amp; track match heat in ${BRAND}</h2>
+      <p>Get hardware-matched settings automatically on your phone, switch comfort modes from your notification shade, and view post-match thermal cards. Zero ads, zero game file edits.</p>
+      <p class="ctas"><a class="btn primary" href="${esc(PLAY_URL)}" rel="noopener">Get ${BRAND} on Google Play</a>${allGuidesHref ? ` <a class="btn" href="${allGuidesHref}">All Chipset Guides</a>` : ""}</p>
+    </section>`;
+  }
+  if (PLAY_CLOSED_TEST) {
+    return `    <section>
+      <h2>Try ${BRAND} on Your Android Phone (Google Play Closed Test)</h2>
+      <p>Auto-detect your exact chipset, switch comfort modes from your notification bar during matches, and check post-match temperature cards. Zero ads, zero root, zero game file edits.</p>
+      <p class="ctas"><a class="btn primary" href="${esc(TEST_GROUP_URL)}" rel="noopener">1) Join Google Test Group</a> <a class="btn primary" href="${esc(TEST_OPTIN_URL)}" rel="noopener">2) Download on Google Play</a>${allGuidesHref ? ` <a class="btn" href="${allGuidesHref}">All Chipset Guides</a>` : ""}</p>
+      <p class="small">Google Play closed test is live: join the Google Group in step 1 first so Google Play unlocks the step 2 download page.</p>
+    </section>`;
+  }
+  return allGuidesHref ? `    <p class="ctas"><a class="btn primary" href="${allGuidesHref}">All Chipset Guides</a></p>` : "";
+}
+
 function guideIndexPage(entries) {
   const title = `Game Settings Guides by Chipset · ${BRAND}`;
-  const desc = `Browse 30 verified Android in-game settings guides by chipset and game for smoother, cooler matches. No root, no file edits, no ads.`;
+  const desc = `Browse ${entries.length} verified Android and iPhone in-game settings guides by chipset and game for smoother, cooler matches. No root, no file edits, no ads.`;
   const items = entries
     .map((e) => `      <li><a href="${SITE_URL}${e.path}">${esc(e.soc.displayName)} — ${esc(e.game.title)}</a> <span class="small">(${esc(e.soc.tier)})</span></li>`)
     .join("\n");
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(title)}</title>
-  <meta name="description" content="${esc(desc)}">
-  <link rel="canonical" href="${abs("guides/")}">
-  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-  <link rel="stylesheet" href="../styles.css">
-</head>
+  return `${head({
+    lang: "en", title, description: desc, canonical: abs("guides/"), path: "guides/", ogLocale: "en_US",
+  })}
 <body>
   <header class="top">
     <a class="brand" href="../"><span class="logo" aria-hidden="true">◈</span> ${BRAND}</a>
-    <nav class="langs" aria-label="Navigation"><ul><li><a href="../">Home</a></li><li><a href="../privacy/">Privacy Policy</a></li></ul></nav>
+    <nav class="langs" aria-label="Navigation"><ul><li><a href="../">Home</a></li><li><a href="../tr/">Türkçe</a></li><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li></ul></nav>
   </header>
   <main class="doc">
-    <h1>Android Game Settings Guides by Chipset</h1>
+    <h1>Mobile Game Settings Guides by Chipset</h1>
     <p class="lead">${esc(desc)}</p>
-    <ul>
+${guideConversionCta("")}
+    <section>
+      <h2>All ${entries.length} Chipset &amp; Game Guides</h2>
+      <ul>
 ${items}
-    </ul>
+      </ul>
+    </section>
   </main>
   <footer>
-    <p><a href="../">${BRAND}</a> · <a href="../privacy/">Privacy Policy</a> · <a href="${GITHUB_URL}">GitHub</a></p>
+    <p><a href="../">${BRAND}</a> · <a href="../privacy/">Privacy Policy</a> · <a href="../terms/">Terms of Use</a> · <a href="../support/">Support</a></p>
   </footer>
 </body>
 </html>
 `;
 }
 
+function buildGuideTitle(gameTitle, socDisplayName) {
+  const shortSoc = socDisplayName.split(" / ")[0].replace(/^MediaTek /, "");
+  const shortGame = gameTitle.replace("League of Legends: ", "").replace(": Bang Bang", "").replace("EA SPORTS ", "");
+  const candidates = [
+    `${gameTitle} Settings for ${socDisplayName} · ${BRAND}`,
+    `${gameTitle} Settings for ${shortSoc} · ${BRAND}`,
+    `${gameTitle} on ${shortSoc} · ${BRAND}`,
+    `${shortGame} Settings for ${shortSoc} · ${BRAND}`,
+    `${shortGame} on ${shortSoc} · ${BRAND}`,
+  ];
+  return candidates.find((c) => [...c].length <= 60) || candidates[candidates.length - 1].slice(0, 60);
+}
+
+function buildGuideDescription(gameTitle, socDisplayName, tier) {
+  const shortSoc = socDisplayName.split(" / ")[0];
+  const full = `Safe in-game graphics and FPS settings for ${gameTitle} on ${socDisplayName} (${tier}). Cool, Balanced and Max Stable presets. No root, no ads.`;
+  if ([...full].length <= 160) return full;
+  const compact = `Safe in-game graphics and FPS settings for ${gameTitle} on ${shortSoc} (${tier}). Cool, Balanced and Max Stable presets. No root, no ads.`;
+  if ([...compact].length <= 160) return compact;
+  return `In-game graphics and FPS settings for ${gameTitle} on ${shortSoc} (${tier}). Cool, Balanced and Max Stable presets. No root, no ads.`;
+}
+
 function guideDetailPage(entry) {
   const { soc, game, tierProfiles, path } = entry;
-  const rawTitle = `${game.title} Settings for ${soc.displayName} · ${BRAND}`;
-  const title = [...rawTitle].length <= 60 ? rawTitle : `${game.title} on ${soc.displayName} · ${BRAND}`.slice(0, 60);
-  const desc = `Safe in-game graphics and FPS settings for ${game.title} on ${soc.displayName} (${soc.tier}). Cool, Balanced and Max Stable presets. No root, no ads.`;
+  const title = buildGuideTitle(game.title, soc.displayName);
+  const desc = buildGuideDescription(game.title, soc.displayName, soc.tier);
+  const isApple = soc.id.startsWith("apple_");
+  const platformNote = isApple ? "iPhone & iPad" : "Android";
   const modes = [
     ["cool_battery", "Cool & Battery"],
     ["balanced", "Balanced Smooth"],
@@ -521,30 +584,22 @@ ${rows}
     </section>`;
     })
     .join("\n");
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(title)}</title>
-  <meta name="description" content="${esc(desc)}">
-  <link rel="canonical" href="${abs(path)}">
-  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
-  <link rel="stylesheet" href="../../styles.css">
-</head>
+  return `${head({
+    lang: "en", title, description: desc, canonical: abs(path), path, ogLocale: "en_US",
+  })}
 <body>
   <header class="top">
     <a class="brand" href="../../"><span class="logo" aria-hidden="true">◈</span> ${BRAND}</a>
-    <nav class="langs" aria-label="Navigation"><ul><li><a href="../">All Guides</a></li><li><a href="../../privacy/">Privacy Policy</a></li></ul></nav>
+    <nav class="langs" aria-label="Navigation"><ul><li><a href="../">All Guides</a></li><li><a href="../../">Home</a></li><li><a href="../../privacy/">Privacy</a></li><li><a href="../../terms/">Terms</a></li></ul></nav>
   </header>
   <main class="doc">
     <h1>${esc(game.title)} Settings for ${esc(soc.displayName)}</h1>
-    <p class="lead">Hardware class: <code>${esc(soc.tier)}</code>. Apply these options directly inside ${esc(game.title)}'s own settings menu. ${BRAND} never edits game files or OBB data.</p>
+    <p class="lead">Platform: ${esc(platformNote)} · Hardware class: <code>${esc(soc.tier)}</code>. Apply these options directly inside ${esc(game.title)}'s own settings menu. ${BRAND} never edits game files or OBB data.</p>
 ${sections}
-    <p class="ctas"><a class="btn primary" href="../">Browse all 30 chipset guides</a> <a class="btn" href="${GITHUB_URL}">View on GitHub</a></p>
+${guideConversionCta("../", isApple)}
   </main>
   <footer>
-    <p><a href="../../">${BRAND}</a> · <a href="../">Guides</a> · <a href="../../privacy/">Privacy Policy</a></p>
+    <p><a href="../../">${BRAND}</a> · <a href="../">Guides</a> · <a href="../../privacy/">Privacy Policy</a> · <a href="../../terms/">Terms of Use</a></p>
   </footer>
 </body>
 </html>
@@ -941,7 +996,7 @@ function termsPage() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>FpsPal Terms of Use (EULA)</title>
-  <meta name="description" content="Terms of Use and End User License Agreement (EULA) for FpsPal on Android and iOS, including optional Elite Pro subscriptions.">
+  <meta name="description" content="Terms of Use and End User License Agreement (EULA) for FpsPal on Android and iOS, including Google Play and Apple App Store subscriptions.">
   <link rel="canonical" href="${url}">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../styles.css">
@@ -949,14 +1004,40 @@ function termsPage() {
 <body>
   <header class="top"><a class="brand" href="../"><span class="logo" aria-hidden="true">◆</span> FpsPal</a></header>
   <main class="doc">
-    <h1>Terms of Use (EULA)</h1>
-    <p>FpsPal is an independent companion settings guide for mobile games. It does not modify game files, game memory, or system partitions.</p>
-    <h2>Subscriptions &amp; Purchases</h2>
-    <p>Optional FpsPal Elite Pro plans on Apple App Store are governed by Apple's Standard End User License Agreement (<a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple Standard EULA</a>). Subscriptions renew automatically unless canceled at least 24 hours before the end of the current billing period in your Apple ID Account Settings.</p>
-    <h2>Contact</h2>
-    <p>Questions or account requests: <a href="mailto:${CONTACT}">${CONTACT}</a> · <a href="../privacy/">Privacy Policy</a> · <a href="../support/">Support</a></p>
+    <h1>FpsPal Terms of Use (EULA) / Kullanım Koşulları</h1>
+    <p><a href="#english">English</a> · <a href="#turkce">Türkçe</a></p>
+
+    <h2 id="english">English — Terms of Use &amp; Subscription Terms</h2>
+    <p><strong>Effective date:</strong> 20 December 2026 · <strong>Provider &amp; Developer:</strong> Hüseyin Yalçın (<a href="mailto:${CONTACT}">${CONTACT}</a>)</p>
+    <p>FpsPal is an independent companion settings guide and quick-launch cockpit for mobile games on Android, iOS, and iPadOS. It does not modify game files, OBB archives, game memory, or system partitions, and is not affiliated with any game publisher.</p>
+    <h3>Optional Subscriptions &amp; One-Time Purchases (Google Play &amp; Apple App Store)</h3>
+    <ul>
+      <li><strong>Core Free Features:</strong> Hardware-matched settings recipes, home-screen quick-launch widget, and live session mode switching are available without mandatory sign-up or ads.</li>
+      <li><strong>Google Play Store (Android):</strong> Optional FpsPal Elite Pro and Beast Mode Pro Monthly and 3-Month Season subscriptions are billed through Google Play Billing and renew automatically at the end of each billing period unless canceled before period end in <strong>Google Play → Payments &amp; subscriptions → Subscriptions</strong>.</li>
+      <li><strong>Apple App Store (iOS &amp; iPadOS):</strong> Optional FpsPal Elite Pro subscriptions are governed by Apple's Standard End User License Agreement (<a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" rel="noopener">Apple Standard EULA</a>) and renew automatically unless canceled at least 24 hours before the end of the current billing period in <strong>Apple ID Account Settings → Subscriptions</strong>.</li>
+      <li><strong>Lifetime Plans:</strong> Lifetime Unlock plans on Google Play and Apple App Store are one-time purchases and do not renew automatically.</li>
+      <li><strong>Refunds &amp; Statutory Consumer Rights:</strong> Billing, cancellation, and refund requests are processed directly by Google Play or Apple App Store under their respective store rules, without prejudice to mandatory statutory consumer rights (including Turkish Consumer Protection Law No. 6502 Art. 52 on Subscription Contracts and Distance Contracts Regulation).</li>
+    </ul>
+    <p>Contact &amp; Legal Inquiries: Hüseyin Yalçın — <a href="mailto:${CONTACT}">${CONTACT}</a> · <a href="../privacy/">Privacy Policy</a> · <a href="../support/">Support</a></p>
+
+    <hr>
+
+    <div lang="tr">
+      <h2 id="turkce">Türkçe — Kullanım Koşulları ve Abonelik Sözleşmesi (6502 m. 52 &amp; 5651 Künye)</h2>
+      <p><strong>Yürürlük tarihi:</strong> 20 Aralık 2026 · <strong>Hizmet Sağlayıcı / Geliştirici:</strong> Hüseyin Yalçın (<a href="mailto:${CONTACT}">${CONTACT}</a>)</p>
+      <p>FpsPal; Android, iOS ve iPadOS cihazlarda donanıma uygun oyun içi ayar reçetesi, ana ekran widget'ı ve bildirim/Dinamik Ada mod kokpiti sunan bağımsız bir yardımcı uygulamadır. Oyun dosyalarına, OBB paketlerine, oyun belleğine veya sistem bölümlerine müdahale etmez ve hiçbir oyun yayıncısıyla bağlantılı değildir.</p>
+      <h3>İsteğe Bağlı Abonelikler ve Tek Seferlik Satın Alımlar (6502 Sayılı Kanun m. 52 Bilgilendirmesi)</h3>
+      <ul>
+        <li><strong>Ücretsiz Temel Özellikler:</strong> İşlemciye özel ayar reçeteleri, hızlı oyun başlatma widget'ı ve mod kokpiti zorunlu üyelik veya reklam olmadan ücretsiz sunulur.</li>
+        <li><strong>Google Play Store (Android):</strong> İsteğe bağlı FpsPal Elit Pro ve Canavar Modu Pro Aylık ve 3 Aylık Sezonluk abonelikleri Google Play Faturalandırma sistemi üzerinden tahsil edilir; ilgili fatura dönemi sona ermeden önce <strong>Google Play → Ödemeler ve abonelikler → Abonelikler</strong> menüsünden iptal edilmediği sürece dönem sonunda güncel paket bedeli üzerinden otomatik olarak yenilenir.</li>
+        <li><strong>Apple App Store (iOS ve iPadOS):</strong> İsteğe bağlı FpsPal Elit Pro abonelikleri Apple Standart Son Kullanıcı Lisans Sözleşmesi'ne (<a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" rel="noopener">Apple Standard EULA</a>) tabidir ve mevcut dönem bitiminden en az 24 saat önce <strong>Apple Kimliği Hesap Ayarları → Abonelikler</strong> bölümünden iptal edilmezse otomatik olarak yenilenir.</li>
+        <li><strong>Ömür Boyu (Lifetime) Paketler:</strong> Ömür Boyu paketler tek seferlik satın alımdır; abonelik değildir ve otomatik yenilenmez.</li>
+        <li><strong>İptal, Cayma ve İade (6502 m. 52 &amp; Mesafeli Sözleşmeler):</strong> Aboneliğinizi dilediğiniz an herhangi bir taahhüt veya cezai şart olmaksızın ilgili uygulama mağazası ayarlarından iptal edebilirsiniz; iptal işlemi mevcut fatura döneminin sonunda yürürlüğe girer. Ödeme ve iade işlemleri 6502 sayılı Tüketicinin Korunması Hakkında Kanun'un 52. maddesi (Abonelik Sözleşmeleri) ve Mesafeli Sözleşmeler Yönetmeliği kapsamındaki yasal haklarınız saklı kalmak kaydıyla ilgili mağaza (Google Play / Apple App Store) üzerinden yürütülür.</li>
+      </ul>
+      <p><strong>İletişim ve Künye (5651 &amp; KVKK):</strong> Hüseyin Yalçın — <a href="mailto:${CONTACT}">${CONTACT}</a> · <a href="../privacy/">Gizlilik Politikası ve KVKK Aydınlatma Metni</a> · <a href="../support/">Destek ve Hesap Silme</a></p>
+    </div>
   </main>
-  <footer><p class="small">© 2026 FpsPal</p></footer>
+  <footer><p class="small">© 2026 Hüseyin Yalçın · FpsPal</p></footer>
 </body>
 </html>
 `;

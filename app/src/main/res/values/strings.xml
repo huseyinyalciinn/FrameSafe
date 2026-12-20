@@ -297,7 +297,7 @@
     <string name="elite_buy_season_format">3-Month Season · %1$s</string>
     <string name="elite_buy_monthly_format">Monthly · %1$s</string>
     <string name="elite_plan_active_badge">✓ Active on Your Account</string>
-    <string name="elite_play_billing_note">Processed securely through Google Play Store.</string>
+    <string name="elite_play_billing_note">Billed securely via Google Play. Monthly and 3-Month plans auto-renew unless canceled before period end in Google Play → Subscriptions. Lifetime is a one-time purchase and does not renew.</string>
     <string name="elite_billing_unavailable_toast">Google Play Store is currently unavailable. Please check your internet connection and try again.</string>
     <string name="elite_restore_action">Restore</string>
     <string name="elite_early_access_title">🎁 Closed Test Elite Early Access</string>

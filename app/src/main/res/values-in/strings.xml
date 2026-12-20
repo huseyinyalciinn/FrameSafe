@@ -297,7 +297,7 @@
     <string name="elite_buy_season_format">Musim 3 Bulan · %1$s</string>
     <string name="elite_buy_monthly_format">Bulanan · %1$s</string>
     <string name="elite_plan_active_badge">✓ Aktif di Akunmu</string>
-    <string name="elite_play_billing_note">Pembayaran aman melalui Google Play Store.</string>
+    <string name="elite_play_billing_note">Ditagih aman melalui Google Play. Paket Bulanan dan 3 Bulan diperpanjang otomatis kecuali dibatalkan sebelum akhir periode di Google Play → Langganan. Paket Selamanya sekali bayar, tidak diperpanjang.</string>
     <string name="elite_billing_unavailable_toast">Google Play Store sedang tidak tersedia. Periksa koneksi internetmu lalu coba lagi.</string>
     <string name="elite_restore_action">Pulihkan</string>
     <string name="elite_early_access_title">🎁 Akses Awal Elite Tes Tertutup</string>

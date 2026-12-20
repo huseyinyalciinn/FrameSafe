@@ -297,7 +297,7 @@
     <string name="elite_buy_season_format">3 Aylık Sezon · %1$s</string>
     <string name="elite_buy_monthly_format">Aylık · %1$s</string>
     <string name="elite_plan_active_badge">✓ Hesabında Aktif</string>
-    <string name="elite_play_billing_note">Ödemeler Google Play Store güvencesiyle yapılır.</string>
+    <string name="elite_play_billing_note">Ödemeler Google Play güvencesiyle alınır. Aylık ve 3 Aylık abonelikler, dönem bitmeden Google Play → Abonelikler menüsünden iptal edilmezse otomatik yenilenir; Ömür Boyu paket tek seferliktir, yenilenmez.</string>
     <string name="elite_billing_unavailable_toast">Google Play Store bağlantısı kurulamadı. Lütfen internetinizi kontrol edip tekrar deneyin.</string>
     <string name="elite_restore_action">Geri Yükle</string>
     <string name="elite_early_access_title">🎁 Kapalı Test Elit Erken Erişim</string>

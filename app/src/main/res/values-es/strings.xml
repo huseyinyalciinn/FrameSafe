@@ -297,7 +297,7 @@
     <string name="elite_buy_season_format">Temporada 3 Meses · %1$s</string>
     <string name="elite_buy_monthly_format">Mensual · %1$s</string>
     <string name="elite_plan_active_badge">✓ Activo en Tu Cuenta</string>
-    <string name="elite_play_billing_note">Procesado de forma segura mediante Google Play Store.</string>
+    <string name="elite_play_billing_note">Cobro seguro mediante Google Play. Los planes Mensual y de 3 Meses se renuevan automáticamente salvo cancelación antes de finalizar el periodo en Google Play → Suscripciones. De por Vida es pago único y no se renueva.</string>
     <string name="elite_billing_unavailable_toast">Google Play Store no está disponible ahora. Revisa tu conexión a internet e inténtalo de nuevo.</string>
     <string name="elite_restore_action">Restaurar</string>
     <string name="elite_early_access_title">🎁 Acceso Anticipado Elite (Prueba Cerrada)</string>

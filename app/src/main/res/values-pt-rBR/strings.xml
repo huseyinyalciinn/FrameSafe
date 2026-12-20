@@ -297,7 +297,7 @@
     <string name="elite_buy_season_format">Temporada 3 Meses · %1$s</string>
     <string name="elite_buy_monthly_format">Mensal · %1$s</string>
     <string name="elite_plan_active_badge">✓ Ativo na Sua Conta</string>
-    <string name="elite_play_billing_note">Pagamento seguro via Google Play Store.</string>
+    <string name="elite_play_billing_note">Cobrança segura via Google Play. Planos Mensal e de 3 Meses renovam automaticamente salvo cancelamento antes do fim do período em Google Play → Assinaturas. Vitalício é compra única e não renova.</string>
     <string name="elite_billing_unavailable_toast">A Google Play Store não está disponível no momento. Verifique sua internet e tente novamente.</string>
     <string name="elite_restore_action">Restaurar</string>
     <string name="elite_early_access_title">🎁 Acesso Antecipado Elite (Teste Fechado)</string>

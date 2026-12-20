@@ -118,7 +118,7 @@ struct EliteClubView: View {
                             Text(planTitle(plan, lang: lang))
                                 .font(.subheadline.bold())
                                 .foregroundStyle(palette.textPrimary)
-                            Text(plan.isSubscription ? "Auto-renewable via Apple App Store" : "One-time purchase · Lifetime")
+                            Text(L10n.tr(plan.isSubscription ? "elite_plan_sub_note" : "elite_plan_lifetime_note", lang: lang))
                                 .font(.caption2)
                                 .foregroundStyle(palette.textSecondary)
                         }
@@ -182,9 +182,9 @@ struct EliteClubView: View {
 
     private func planTitle(_ plan: IosProPlanCatalog, lang: String) -> String {
         switch plan {
-        case .monthly: return lang == "tr" ? "Aylık Elit Pro" : "Monthly Elite Pro"
-        case .season3m: return lang == "tr" ? "3 Aylık Sezon Paketi" : "3-Month Season Pass"
-        case .lifetime: return lang == "tr" ? "Ömür Boyu Elit Pro" : "Lifetime Elite Pro"
+        case .monthly: return L10n.tr("elite_plan_monthly", lang: lang)
+        case .season3m: return L10n.tr("elite_plan_season3m", lang: lang)
+        case .lifetime: return L10n.tr("elite_plan_lifetime", lang: lang)
         }
     }
 
