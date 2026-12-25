@@ -339,4 +339,7 @@
     <string name="fun_nudge_7_body">¡Sin limpiadores falsos! Entra a Salud del Dispositivo y revisa tu RAM libre real.</string>
     <string name="fun_nudge_8_title">🏅 Control de Testers Élite</string>
     <string name="fun_nudge_8_body">Al terminar tu partida, vota Fluido o Se Calentó — ¡disfruta el juego! 🚀</string>
+    <string name="settings_terms_action">Términos y Baja</string>
+    <string name="settings_support_action">Soporte y Reembolso</string>
+    <string name="elite_manage_play_subs_action">Gestionar Suscripción en Google Play</string>
 </resources>

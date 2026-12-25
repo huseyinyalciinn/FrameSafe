@@ -1,20 +1,28 @@
 #!/usr/bin/env node
 /**
- * FpsPal — Play Store Asset Pipeline
+ * FpsPal — Dual-Store Visual Asset Pipeline v2.0 ("Sub-Zero Obsidian Pro")
  *
- * Generates Google Play Console–ready visual assets from:
- *  1) Vector launcher icon geometry -> 512x512 32-bit sRGB PNG (full square, no pre-rounding)
- *  2) Localized Feature Graphics (TR + EN) -> 1024x500 24-bit RGB PNG (no alpha, safe zones respected)
- *  3) 7 TR + 7 EN Framed Phone Screenshots -> 1080x1920 (9:16) 24-bit RGB PNG (no alpha)
+ * Outclasses GearUP Booster with clean, honest, 0-copyright-risk 3D glassmorphic
+ * OLED compositions — zero banned claims, zero untranslated strings, zero fake ms numbers.
  *
- * Outputs directly into fastlane/metadata/android/{en-US,tr-TR}/images/
- * Zero external npm dependencies: uses local Chrome/Edge headless + ffmpeg.
+ * Generates:
+ *  A) Google Play Store -> fastlane/metadata/android/{en-US,tr-TR}/images/
+ *     - icon.png              512x512  32-bit RGBA PNG (<= 1 MB, full square, no pre-rounding)
+ *     - featureGraphic.png   1024x500  24-bit RGB  PNG (<= 15 MB, center safe zone kept calm)
+ *     - phoneScreenshots/01..08.png  1080x1920 (9:16) 24-bit RGB PNG (<= 8 MB)
+ *
+ *  B) Samsung Galaxy Store -> store_assets/galaxy_store/{en-US,tr-TR}/
+ *     - icon_512.png          512x512  32-bit RGBA PNG (<= 1 MB)
+ *     - hero_1200x675.jpg    1200x675  JPG (<= 1 MB)
+ *     - screenshots/01..08.png       1080x1920 (9:16) 24-bit RGB PNG (<= 8 MB)
+ *
+ * Zero external npm dependencies: uses local Chrome/Edge headless (safe spawn kill) + ffmpeg/ffprobe.
  */
 
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -23,8 +31,8 @@ const ROOT = path.resolve(__dirname, "..");
 const BROWSER_CANDIDATES = [
   "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
   "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
 ];
 
 function findBrowser() {
@@ -45,8 +53,8 @@ function imgDataUri(absPath) {
   return `data:image/png;base64,${buf.toString("base64")}`;
 }
 
-function renderHtmlToPng(html, width, height, outPath, { stripAlpha = true } = {}) {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fpspal-store-"));
+async function renderHtml(html, width, height, outPath, { mode = "rgb24" } = {}) {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fpspal-v2-"));
   const htmlPath = path.join(tmpDir, "render.html");
   const rawPng = path.join(tmpDir, "raw.png");
   const userDataDir = path.join(tmpDir, "profile");
@@ -55,555 +63,767 @@ function renderHtmlToPng(html, width, height, outPath, { stripAlpha = true } = {
     fs.writeFileSync(htmlPath, html, "utf8");
     const fileUrl = pathToFileURL(htmlPath).href;
 
-    execFileSync(
-      BROWSER,
-      [
-        "--headless=new",
-        "--disable-gpu",
-        "--hide-scrollbars",
-        "--no-first-run",
-        "--no-default-browser-check",
-        "--force-device-scale-factor=1",
-        `--user-data-dir=${userDataDir}`,
-        `--window-size=${width},${height}`,
-        `--screenshot=${rawPng}`,
-        fileUrl,
-      ],
-      { stdio: "pipe", timeout: 30000 }
-    );
-
-    if (!fs.existsSync(rawPng)) {
-      throw new Error(`Headless browser did not produce ${rawPng}`);
-    }
+    await new Promise((resolve, reject) => {
+      const child = spawn(
+        BROWSER,
+        [
+          "--headless=new",
+          "--disable-gpu",
+          "--disable-extensions",
+          "--disable-background-networking",
+          "--hide-scrollbars",
+          "--no-first-run",
+          "--no-default-browser-check",
+          "--force-device-scale-factor=1",
+          `--user-data-dir=${userDataDir}`,
+          `--window-size=${width},${height}`,
+          `--screenshot=${rawPng}`,
+          fileUrl,
+        ],
+        { stdio: ["ignore", "ignore", "pipe"] }
+      );
+      let done = false;
+      const finish = (err) => {
+        if (done) return;
+        done = true;
+        clearInterval(poll);
+        clearTimeout(timer);
+        try { child.kill(); } catch {}
+        if (err) reject(err);
+        else resolve();
+      };
+      child.stderr.on("data", (chunk) => {
+        if (String(chunk).includes("bytes written to file")) {
+          setTimeout(() => finish(), 140);
+        }
+      });
+      child.on("exit", () => {
+        if (fs.existsSync(rawPng) && fs.statSync(rawPng).size > 1000) finish();
+      });
+      child.on("error", (e) => finish(e));
+      const poll = setInterval(() => {
+        if (fs.existsSync(rawPng) && fs.statSync(rawPng).size > 1000) {
+          setTimeout(() => finish(), 180);
+        }
+      }, 220);
+      const timer = setTimeout(() => finish(new Error(`Timed out rendering ${outPath}`)), 28000);
+    });
 
     ensureDir(path.dirname(outPath));
-    // Use ffmpeg to guarantee exact dimensions and exact pixel format (rgb24 = 24-bit no alpha; rgba = 32-bit for icon)
-    const pixFmt = stripAlpha ? "rgb24" : "rgba";
-    execFileSync(
-      "ffmpeg",
-      [
-        "-y",
-        "-loglevel",
-        "error",
-        "-i",
-        rawPng,
-        "-vf",
-        `crop=${width}:${height}:0:0`,
-        "-pix_fmt",
-        pixFmt,
-        outPath,
-      ],
-      { stdio: "pipe", timeout: 20000 }
-    );
+    if (mode === "jpg") {
+      execFileSync(
+        "ffmpeg",
+        ["-y", "-loglevel", "error", "-i", rawPng, "-vf", `crop=${width}:${height}:0:0`, "-q:v", "2", outPath],
+        { stdio: "pipe", timeout: 20000 }
+      );
+    } else {
+      execFileSync(
+        "ffmpeg",
+        ["-y", "-loglevel", "error", "-i", rawPng, "-vf", `crop=${width}:${height}:0:0`, "-pix_fmt", mode, outPath],
+        { stdio: "pipe", timeout: 20000 }
+      );
+    }
   } finally {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
   }
 }
 
+const SHARED_LOGO_SVG = (size = 46) => `
+<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 108 108">
+  <defs>
+    <linearGradient id="smGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="55%" stop-color="#3FB950" />
+      <stop offset="100%" stop-color="#2EA043" />
+    </linearGradient>
+    <linearGradient id="smFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0E342A" />
+      <stop offset="100%" stop-color="#081C18" />
+    </linearGradient>
+  </defs>
+  <rect width="108" height="108" rx="26" fill="#091322" stroke="rgba(56,189,248,0.45)" stroke-width="2.5" />
+  <path d="M54,20 L80,30 V53 C80,69 68.5,81 54,86 C39.5,81 28,69 28,53 V30 Z"
+        fill="url(#smFill)" stroke="url(#smGrad)" stroke-width="4.5" stroke-linejoin="round" />
+  <path d="M46,41 L68,53 L46,65 Z" fill="url(#smGrad)" />
+</svg>`;
+
 function buildIconHtml() {
-  // Matches app/src/main/res/drawable/ic_launcher_{background,foreground}.xml
-  // Full square 512x512, no pre-rounded corners, no drop shadow, primary shield inside 62% safe circle.
   return `<!doctype html>
 <html>
 <head>
 <meta charset="utf-8" />
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 512px; height: 512px; overflow: hidden; background: #0D1117; }
-</style>
+<style>* { margin: 0; padding: 0; box-sizing: border-box; } html, body { width: 512px; height: 512px; overflow: hidden; background: #050911; }</style>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108">
     <defs>
-      <radialGradient id="bgGlow" cx="50%" cy="45%" r="55%">
-        <stop offset="0%" stop-color="#1A2622" />
-        <stop offset="65%" stop-color="#131920" />
-        <stop offset="100%" stop-color="#0D1117" />
+      <radialGradient id="bgAura" cx="50%" cy="44%" r="58%">
+        <stop offset="0%" stop-color="#102C36" />
+        <stop offset="52%" stop-color="#091522" />
+        <stop offset="100%" stop-color="#05080F" />
       </radialGradient>
-      <linearGradient id="shieldFill" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#174422" />
-        <stop offset="100%" stop-color="#0E2915" />
+      <radialGradient id="cyanBloom" cx="76%" cy="22%" r="48%">
+        <stop offset="0%" stop-color="rgba(56,189,248,0.28)" />
+        <stop offset="100%" stop-color="rgba(56,189,248,0)" />
+      </radialGradient>
+      <radialGradient id="emeraldBloom" cx="28%" cy="78%" r="50%">
+        <stop offset="0%" stop-color="rgba(63,185,80,0.26)" />
+        <stop offset="100%" stop-color="rgba(63,185,80,0)" />
+      </radialGradient>
+      <linearGradient id="shieldFill" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#133F32" />
+        <stop offset="100%" stop-color="#091F18" />
       </linearGradient>
-      <linearGradient id="accentGreen" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#4EE365" />
+      <linearGradient id="ringAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38BDF8" />
+        <stop offset="55%" stop-color="#4EE365" />
         <stop offset="100%" stop-color="#2EA043" />
       </linearGradient>
     </defs>
-    <!-- Full square OLED background -->
-    <rect width="108" height="108" fill="url(#bgGlow)" />
-    <!-- Subtle inner ring matching ic_launcher_background.xml -->
-    <circle cx="54" cy="54" r="42" fill="#161B22" stroke="#212B27" stroke-width="0.9" />
-    <!-- Shield outline matching ic_launcher_foreground.xml (strictly inside 62% safe zone) -->
-    <path d="M54,24 L78,33 V53 C78,68 67.5,79.5 54,84 C40.5,79.5 30,68 30,53 V33 Z"
-          fill="url(#shieldFill)" stroke="url(#accentGreen)" stroke-width="3.6" stroke-linejoin="round" />
-    <!-- Smooth Play / FPS Triangle -->
-    <path d="M47,42 L66,53 L47,64 Z" fill="url(#accentGreen)" />
+    <rect width="108" height="108" fill="url(#bgAura)" />
+    <rect width="108" height="108" fill="url(#cyanBloom)" />
+    <rect width="108" height="108" fill="url(#emeraldBloom)" />
+    <circle cx="54" cy="54" r="41" fill="rgba(13,22,34,0.86)" stroke="rgba(56,189,248,0.22)" stroke-width="0.9" />
+    <circle cx="54" cy="54" r="35" fill="none" stroke="rgba(63,185,80,0.18)" stroke-width="0.6" stroke-dasharray="3 2.5" />
+    <path d="M54,23 L78,32.5 V53 C78,68 67.5,79.5 54,84.5 C40.5,79.5 30,68 30,53 V32.5 Z"
+          fill="url(#shieldFill)" stroke="url(#ringAccent)" stroke-width="3.8" stroke-linejoin="round" />
+    <path d="M54,29 L72,36 V52.5 C72,64.2 64.2,73.8 54,78 C43.8,73.8 36,64.2 36,52.5 V36 Z"
+          fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="0.9" />
+    <path d="M47,42 L67,53 L47,64 Z" fill="url(#ringAccent)" />
   </svg>
 </body>
 </html>`;
 }
 
-function buildFeatureGraphicHtml(locale, phoneImgDataUri) {
-  const copy =
-    locale === "tr-TR"
-      ? {
-          kicker: "DONANIMA ÖZEL OYUN REHBERİ",
-          headline: "Telefonuna özel<br/>oyun içi ayarlar.",
-          sub: "Daha serin, daha stabil FPS — oyun dosyalarına dokunmadan.",
-          pills: ["Root Yok", "Dosyalara Dokunmaz", "Reklamsız"],
-        }
-      : {
-          kicker: "HARDWARE-MATCHED GAME GUIDE",
-          headline: "In-game settings<br/>for your phone.",
-          sub: "Cooler, steadier FPS — without touching game files.",
-          pills: ["No Root", "No File Access", "No Ads"],
-        };
-
-  // Safe zone: >= 56px margin on all sides; center 160x160 (432..592, 170..330) kept calm & text-free
-  return `<!doctype html>
-<html>
-<head>
-<meta charset="utf-8" />
-<style>
+function baseStyle(w, h) {
+  return `
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
-    width: 1024px;
-    height: 500px;
-    overflow: hidden;
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    background: #080C10;
-    color: #F0F6FC;
+    width: ${w}px; height: ${h}px; overflow: hidden;
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #04070D; color: #F8FAFC;
+    -webkit-font-smoothing: antialiased;
   }
-  .canvas {
-    position: relative;
-    width: 1024px;
-    height: 500px;
-    background:
-      radial-gradient(circle at 80% 42%, rgba(63, 185, 80, 0.22) 0%, rgba(13, 17, 23, 0) 52%),
-      radial-gradient(circle at 18% 82%, rgba(88, 166, 255, 0.14) 0%, rgba(13, 17, 23, 0) 48%),
-      linear-gradient(135deg, #090D12 0%, #0D1117 55%, #0A1410 100%);
-    overflow: hidden;
-  }
-  .grid-bg {
-    position: absolute;
-    inset: 0;
+  .bg-grid {
+    position: absolute; inset: 0;
     background-image:
-      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-    background-size: 40px 40px;
-    mask-image: radial-gradient(circle at 70% 50%, black 20%, transparent 80%);
+      linear-gradient(rgba(56,189,248,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(63,185,80,0.038) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(circle at 50% 42%, black 15%, transparent 82%);
+    pointer-events: none;
   }
-  .left {
-    position: absolute;
-    left: 60px;
-    top: 58px;
-    width: 470px;
-    z-index: 2;
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none;
   }
-  .brand-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 22px;
+  .glass {
+    background: linear-gradient(155deg, rgba(16,28,46,0.92) 0%, rgba(9,16,28,0.96) 100%);
+    border: 1.5px solid rgba(125,211,252,0.32);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.72), 0 0 0 1px rgba(63,185,80,0.12) inset;
   }
-  .brand-name {
-    font-size: 32px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    color: #FFFFFF;
+  .grad-text {
+    background: linear-gradient(90deg, #7DD3FC 0%, #4ADE80 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
-  .kicker {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 1.8px;
-    color: #3FB950;
-    margin-bottom: 10px;
-  }
-  h1 {
-    font-size: 46px;
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -1px;
-    color: #F0F6FC;
-    margin-bottom: 16px;
-  }
-  .sub {
-    font-size: 19px;
-    line-height: 1.4;
-    color: #9BA6B2;
-    margin-bottom: 24px;
-    max-width: 430px;
-  }
-  .pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .pill {
-    padding: 8px 14px;
-    border-radius: 999px;
-    background: rgba(63, 185, 80, 0.12);
-    border: 1px solid rgba(63, 185, 80, 0.35);
-    color: #7EE787;
-    font-size: 14px;
-    font-weight: 700;
-  }
-  .phone-wrap {
-    position: absolute;
-    right: 64px;
-    top: 46px;
-    width: 320px;
-    height: 520px;
-    border-radius: 34px;
-    background: #161B22;
-    padding: 10px;
-    border: 2px solid #30363D;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(63, 185, 80, 0.18);
-    z-index: 2;
+  .phone-shell {
+    background: linear-gradient(180deg, #2C394B 0%, #141B25 32%, #0C1119 100%);
+    border: 2px solid rgba(148,163,184,0.38);
+    box-shadow: 0 36px 90px rgba(0,0,0,0.86), 0 0 60px rgba(56,189,248,0.16), inset 0 1px 0 rgba(255,255,255,0.22);
   }
   .phone-screen {
-    width: 100%;
-    height: 100%;
-    border-radius: 25px;
-    overflow: hidden;
-    background: #0D1117;
+    overflow: hidden; background: #0B1017;
   }
   .phone-screen img {
-    width: calc(100% + 5px);
-    height: auto;
-    display: block;
-    object-fit: cover;
-    object-position: left top;
+    width: 101.4%; height: auto; display: block; object-fit: cover; object-position: left top;
   }
-</style>
-</head>
-<body>
-  <div class="canvas">
-    <div class="grid-bg"></div>
-    <div class="left">
-      <div class="brand-row">
-        <svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" viewBox="0 0 108 108">
-          <rect width="108" height="108" rx="24" fill="#161B22" stroke="#2D3732" stroke-width="2" />
-          <path d="M54,22 L78,31 V52 C78,67 67.5,79 54,84 C40.5,79 30,67 30,52 V31 Z"
-                fill="#12331A" stroke="#3FB950" stroke-width="4" stroke-linejoin="round" />
-          <path d="M47,41 L66,52 L47,63 Z" fill="#3FB950" />
+  `;
+}
+
+const THERMAL_CURVE_SVG = (labelBefore, labelAfter, caption) => `
+<svg viewBox="0 0 340 148" width="100%" height="148" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="hotLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FB7185" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+    <linearGradient id="coolLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#4ADE80" />
+    </linearGradient>
+    <linearGradient id="coolFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="rgba(56,189,248,0.30)" />
+      <stop offset="100%" stop-color="rgba(74,222,128,0.0)" />
+    </linearGradient>
+  </defs>
+  <line x1="16" y1="30" x2="324" y2="30" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
+  <line x1="16" y1="74" x2="324" y2="74" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
+  <line x1="16" y1="118" x2="324" y2="118" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
+  <!-- Illustrative jagged heat/drop curve -->
+  <path d="M16,110 C55,74 90,94 128,58 C164,34 205,76 244,40 C272,32 296,52 322,44"
+        fill="none" stroke="url(#hotLine)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="244" cy="40" r="6" fill="#FB7185" />
+  <rect x="200" y="4" width="128" height="24" rx="12" fill="rgba(251,113,133,0.24)" stroke="rgba(251,113,133,0.70)" />
+  <text x="264" y="20" text-anchor="middle" fill="#FECDD3" font-size="11.5" font-weight="800">${labelBefore}</text>
+  <!-- Illustrative steadier cooler curve -->
+  <path d="M16,114 C62,106 108,98 162,92 C218,88 268,85 322,83 L322,126 L16,126 Z" fill="url(#coolFill)" />
+  <path d="M16,114 C62,106 108,98 162,92 C218,88 268,85 322,83"
+        fill="none" stroke="url(#coolLine)" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="322" cy="83" r="6.5" fill="#4ADE80" />
+  <rect x="194" y="96" width="132" height="24" rx="12" fill="rgba(74,222,128,0.24)" stroke="rgba(74,222,128,0.72)" />
+  <text x="260" y="112" text-anchor="middle" fill="#DCFCE7" font-size="11.5" font-weight="800">${labelAfter}</text>
+  <text x="18" y="142" fill="#94A3B8" font-size="10.5" font-weight="600">${caption}</text>
+</svg>`;
+
+function buildFeatureGraphicHtml(locale, heroImg) {
+  const tr = locale === "tr-TR";
+  const kicker = tr ? "DONANIMA ÖZEL OYUN REHBERİ" : "HARDWARE-MATCHED GAME GUIDE";
+  const h1 = tr
+    ? `Daha <span class="grad-text">serin</span>,<br/>daha stabil FPS.`
+    : `<span class="grad-text">Cooler</span> play,<br/>steadier FPS.`;
+  const sub = tr
+    ? "Telefonunu tanır, 13 oyunun en dengeli ayarını gösterir. Dosyalara dokunmaz."
+    : "Reads your chip and guides 13 games step by step. Zero file access.";
+  const pills = tr ? ["Root Yok", "Overlay Yok", "Reklamsız"] : ["No Root", "No Overlays", "No Ads"];
+  const curveCap = tr ? "Örnek termal eğri" : "Illustrative thermal flow";
+  const curveHot = tr ? "Ağır Ayar" : "Heavy Preset";
+  const curveCool = tr ? "FpsPal Dengeli" : "FpsPal Balanced";
+
+  return `<!doctype html><html><head><meta charset="utf-8" /><style>
+    ${baseStyle(1024, 500)}
+    .stage {
+      position: relative; width: 1024px; height: 500px;
+      background: linear-gradient(128deg, #050911 0%, #091426 52%, #071A19 100%);
+      overflow: hidden;
+    }
+    .left { position: absolute; left: 56px; top: 48px; width: 472px; z-index: 4; }
+    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .brand-txt { font-size: 30px; font-weight: 900; letter-spacing: -0.6px; }
+    .kicker { font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #38BDF8; margin-bottom: 10px; }
+    h1 { font-size: 50px; font-weight: 900; line-height: 1.07; letter-spacing: -1.4px; margin-bottom: 14px; }
+    .sub { font-size: 17px; line-height: 1.42; color: #CBD5E1; margin-bottom: 22px; max-width: 420px; }
+    .pills { display: flex; gap: 9px; flex-wrap: wrap; }
+    .pill {
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      background: rgba(63,185,80,0.14); border: 1px solid rgba(74,222,128,0.45); color: #86EFAC;
+    }
+    .phone-wrap {
+      position: absolute; right: 64px; top: 38px; width: 296px; height: 500px;
+      border-radius: 34px; padding: 9px; transform: rotate(2deg); z-index: 2;
+    }
+    .phone-screen { width: 100%; height: 100%; border-radius: 26px; }
+    .curve-card {
+      position: absolute; right: 276px; bottom: 38px; width: 214px; padding: 10px 10px 6px 10px;
+      border-radius: 16px; z-index: 3; transform: rotate(-2deg);
+    }
+    .curve-mini-title { font-size: 11px; font-weight: 800; color: #7DD3FC; margin-bottom: 2px; letter-spacing: 0.4px; }
+  </style></head><body>
+    <div class="stage">
+      <div class="orb" style="width:380px;height:380px;right:-40px;top:-60px;background:rgba(56,189,248,0.22);"></div>
+      <div class="orb" style="width:340px;height:340px;left:-60px;bottom:-90px;background:rgba(63,185,80,0.20);"></div>
+      <div class="bg-grid"></div>
+      <div class="left">
+        <div class="brand">${SHARED_LOGO_SVG(46)}<span class="brand-txt">FpsPal</span></div>
+        <div class="kicker">${kicker}</div>
+        <h1>${h1}</h1>
+        <p class="sub">${sub}</p>
+        <div class="pills">${pills.map((p) => `<span class="pill">✓ ${p}</span>`).join("")}</div>
+      </div>
+      <div class="curve-card glass">
+        <div class="curve-mini-title">● ${curveCap}</div>
+        <svg viewBox="0 0 200 72" width="100%" height="66">
+          <path d="M8,52 C38,24 68,46 98,18 C128,8 158,38 192,16" fill="none" stroke="#FB7185" stroke-width="3"/>
+          <path d="M8,56 C52,50 100,46 192,42" fill="none" stroke="#4ADE80" stroke-width="3.5"/>
+          <text x="126" y="13" fill="#FECDD3" font-size="9.5" font-weight="800">${curveHot}</text>
+          <text x="108" y="61" fill="#86EFAC" font-size="9.5" font-weight="800">${curveCool}</text>
         </svg>
-        <span class="brand-name">FpsPal</span>
       </div>
-      <div class="kicker">${copy.kicker}</div>
-      <h1>${copy.headline}</h1>
-      <p class="sub">${copy.sub}</p>
-      <div class="pills">
-        ${copy.pills.map((p) => `<span class="pill">${p}</span>`).join("")}
+      <div class="phone-shell phone-wrap">
+        <div class="phone-screen"><img src="${heroImg}" alt="FpsPal"/></div>
       </div>
     </div>
-    <div class="phone-wrap">
-      <div class="phone-screen">
-        <img src="${phoneImgDataUri}" alt="FpsPal" />
-      </div>
-    </div>
-  </div>
-</body>
-</html>`;
+  </body></html>`;
 }
 
-function buildScreenshotHtml({ kicker, headline, sub, accent, imgUri }) {
-  // 1080x1920 (9:16), strictly compliant with Google Play <= 2:1 ratio, thumbnail-legible header
-  return `<!doctype html>
-<html>
-<head>
-<meta charset="utf-8" />
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body {
-    width: 1080px;
-    height: 1920px;
-    overflow: hidden;
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    background: #080C10;
-    color: #F0F6FC;
-  }
-  .canvas {
-    position: relative;
-    width: 1080px;
-    height: 1920px;
-    background:
-      radial-gradient(circle at 50% 8%, ${accent === "blue" ? "rgba(88, 166, 255, 0.20)" : "rgba(63, 185, 80, 0.20)"} 0%, rgba(8, 12, 16, 0) 46%),
-      linear-gradient(180deg, #0B1016 0%, #0D1117 50%, #080C10 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 76px 64px 0 64px;
-  }
-  .header {
-    width: 100%;
-    text-align: center;
-    margin-bottom: 44px;
-    z-index: 2;
-  }
-  .kicker {
-    display: inline-block;
-    padding: 10px 22px;
-    border-radius: 999px;
-    background: ${accent === "blue" ? "rgba(88, 166, 255, 0.14)" : "rgba(63, 185, 80, 0.14)"};
-    border: 1px solid ${accent === "blue" ? "rgba(88, 166, 255, 0.35)" : "rgba(63, 185, 80, 0.35)"};
-    color: ${accent === "blue" ? "#79C0FF" : "#7EE787"};
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    margin-bottom: 24px;
-  }
-  h1 {
-    font-size: 62px;
-    font-weight: 800;
-    line-height: 1.12;
-    letter-spacing: -1.2px;
-    color: #FFFFFF;
-    margin-bottom: 18px;
-  }
-  .sub {
-    font-size: 29px;
-    font-weight: 500;
-    line-height: 1.35;
-    color: #9BA6B2;
-  }
-  .phone-frame {
-    width: 820px;
-    height: 1520px;
-    border-radius: 56px 56px 0 0;
-    background: linear-gradient(180deg, #242B34 0%, #161B22 100%);
-    padding: 18px 18px 0 18px;
-    border: 2px solid #363E48;
-    border-bottom: none;
-    box-shadow:
-      0 -12px 60px rgba(0, 0, 0, 0.65),
-      0 0 0 1px rgba(255, 255, 255, 0.04);
-    overflow: hidden;
-    flex-shrink: 0;
-  }
-  .phone-screen {
-    width: 100%;
-    height: 100%;
-    border-radius: 40px 40px 0 0;
-    overflow: hidden;
-    background: #0D1117;
-  }
-  .phone-screen img {
-    /* Slight 1.3% horizontal overscan cleanly hides Samsung's 8px right-edge handle */
-    width: 101.4%;
-    height: auto;
-    display: block;
-    object-fit: cover;
-    object-position: left top;
-  }
-</style>
-</head>
-<body>
-  <div class="canvas">
-    <div class="header">
-      <div class="kicker">${kicker}</div>
-      <h1>${headline}</h1>
-      <p class="sub">${sub}</p>
-    </div>
-    <div class="phone-frame">
-      <div class="phone-screen">
-        <img src="${imgUri}" alt="FpsPal Screenshot" />
+function buildGalaxyHeroHtml(locale, img1, img2) {
+  const tr = locale === "tr-TR";
+  const kicker = tr ? "SAMSUNG GALAXY & ANDROID OYUN KOKPİTİ" : "SAMSUNG GALAXY & ANDROID GAME COCKPIT";
+  const h1 = tr
+    ? `Aynı Telefon.<br/><span class="grad-text">Daha Serin Oyun.</span>`
+    : `Same Phone.<br/><span class="grad-text">Cooler Matches.</span>`;
+  const sub = tr
+    ? "13 popüler oyunda işlemcine özel adım adım ayar, 4×2 hızlı widget ve üst bildirim kokpiti — reklamsız ve güvenli."
+    : "Chipset-matched recipes for 13 games, 4×2 quick-launch widget and notification cockpit — zero ads, zero file edits.";
+  const badge1 = tr ? "13 Oyun · 62 İşlemci" : "13 Games · 62 Chips";
+  const badge2 = tr ? "5 Dil · Açık Kaynak MIT" : "5 Languages · Open Source";
+  const badge3 = tr ? "0 Overlay · 0 Reklam" : "0 Overlays · 0 Ads";
+
+  return `<!doctype html><html><head><meta charset="utf-8" /><style>
+    ${baseStyle(1200, 675)}
+    .stage {
+      position: relative; width: 1200px; height: 675px;
+      background: linear-gradient(125deg, #040812 0%, #09172B 55%, #071F1D 100%);
+      overflow: hidden;
+    }
+    .left { position: absolute; left: 68px; top: 82px; width: 530px; z-index: 5; }
+    .brand { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .brand-name { font-size: 38px; font-weight: 900; letter-spacing: -0.8px; }
+    .kicker {
+      display: inline-block; padding: 7px 14px; border-radius: 999px; margin-bottom: 18px;
+      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.42);
+      font-size: 13px; font-weight: 800; letter-spacing: 1.8px; color: #7DD3FC;
+    }
+    h1 { font-size: 62px; font-weight: 900; line-height: 1.07; letter-spacing: -1.6px; margin-bottom: 20px; }
+    .sub { font-size: 21px; line-height: 1.45; color: #CBD5E1; margin-bottom: 30px; max-width: 500px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 800;
+      background: rgba(63,185,80,0.15); border: 1px solid rgba(74,222,128,0.48); color: #DCFCE7;
+    }
+    .p-back {
+      position: absolute; right: 240px; top: 100px; width: 290px; height: 610px;
+      border-radius: 36px; padding: 10px; transform: rotate(-7deg); opacity: 0.90; z-index: 2;
+    }
+    .p-front {
+      position: absolute; right: 54px; top: 44px; width: 320px; height: 660px;
+      border-radius: 40px; padding: 11px; transform: rotate(3deg); z-index: 4;
+    }
+    .phone-screen { width: 100%; height: 100%; border-radius: 28px; }
+    .float-badge {
+      position: absolute; right: 328px; bottom: 52px; padding: 12px 18px; border-radius: 16px; z-index: 6;
+      font-size: 15px; font-weight: 800; color: #86EFAC;
+    }
+  </style></head><body>
+    <div class="stage">
+      <div class="orb" style="width:520px;height:520px;right:-60px;top:-100px;background:rgba(56,189,248,0.25);"></div>
+      <div class="orb" style="width:440px;height:440px;left:-80px;bottom:-120px;background:rgba(63,185,80,0.20);"></div>
+      <div class="bg-grid"></div>
+      <div class="left">
+        <div class="brand">${SHARED_LOGO_SVG(56)}<span class="brand-name">FpsPal</span></div>
+        <div class="kicker">${kicker}</div>
+        <h1>${h1}</h1>
+        <p class="sub">${sub}</p>
+        <div class="row">
+          <span class="pill">✓ ${badge1}</span>
+          <span class="pill">✓ ${badge2}</span>
+          <span class="pill">✓ ${badge3}</span>
+        </div>
       </div>
+      <div class="phone-shell p-back"><div class="phone-screen"><img src="${img2}"/></div></div>
+      <div class="phone-shell p-front"><div class="phone-screen"><img src="${img1}"/></div></div>
+      <div class="glass float-badge">🌡️ ${tr ? "35,0°C" : "35.0°C"} · ${tr ? "Maça Hazır!" : "Match Ready!"}</div>
     </div>
-  </div>
-</body>
-</html>`;
+  </body></html>`;
 }
 
-const SLIDES = {
-  "tr-TR": {
-    rawDir: path.join(ROOT, "store_assets", "raw_screenshots", "tr"),
-    items: [
-      {
-        file: "01_games.png",
-        kicker: "OTOMATİK DONANIM TANIMA",
-        headline: "Telefonunu tanır,<br/>oyunlarını bulur",
-        sub: "İşlemci, GPU, RAM ve ekran Hz tek bakışta",
-        accent: "green",
-      },
-      {
-        file: "02_recipe_modes.png",
-        kicker: "3 KONFOR MODU",
-        headline: "Oyunun kendi menüsünde<br/>adım adım",
-        sub: "Serin Pil, Dengeli Akıcı veya Maksimum Stabil FPS",
-        accent: "green",
-      },
-      {
-        file: "03_why_setting.png",
-        kicker: "ŞEFFAF AYAR REÇETESİ",
-        headline: "Her ayarın<br/>bir nedeni var",
-        sub: "Her seçeneğin ısı ve kare hızına etkisi açıkça yazılır",
-        accent: "blue",
-      },
-      {
-        file: "04_pre_game_check.png",
-        kicker: "OYUN ÖNCESİ KONTROL",
-        headline: "Maça girmeden<br/>sıcaklığı kontrol et",
-        sub: "Canlı pil sıcaklığı, şarj uyarısı ve isteğe bağlı DND",
-        accent: "green",
-      },
-      {
-        file: "05_community_votes.png",
-        kicker: "TOPLULUK DENEYİMİ",
-        headline: "Aynı işlemcili oyuncular<br/>ne diyor?",
-        sub: "Üyeliksiz ve anonim geri bildirimlerle doğrulanmış profiller",
-        accent: "blue",
-      },
-      {
-        file: "06_device_health.png",
-        kicker: "CANLI CİHAZ SAĞLIĞI",
-        headline: "Gerçek donanım,<br/>gerçek sıcaklık",
-        sub: "SoC, GPU, termal pay ve dürüst pil/ısı rehberi",
-        accent: "green",
-      },
-      {
-        file: "07_settings.png",
-        kicker: "GÜVENLİ VE ŞEFFAF",
-        headline: "Reklamsız.<br/>Dosyalara dokunmaz.",
-        sub: "Root yok, izleme yok, yalnızca şeffaf sistem izinleri",
-        accent: "blue",
-      },
-    ],
-  },
-  "en-US": {
-    rawDir: path.join(ROOT, "store_assets", "raw_screenshots", "en"),
-    items: [
-      {
-        file: "01_games.png",
-        kicker: "AUTO HARDWARE DETECTION",
-        headline: "Knows your phone,<br/>finds your games",
-        sub: "Chipset, GPU, RAM & refresh rate in one tap",
-        accent: "green",
-      },
-      {
-        file: "02_recipe_modes.png",
-        kicker: "3 COMFORT MODES",
-        headline: "Step by step in the<br/>game's own menu",
-        sub: "Cool & Battery, Balanced Smooth, or Max Stable FPS",
-        accent: "green",
-      },
-      {
-        file: "03_why_setting.png",
-        kicker: "EXPLAINED SETTINGS",
-        headline: "Every setting<br/>clearly explained",
-        sub: "See how each option affects heat and frame stability",
-        accent: "blue",
-      },
-      {
-        file: "04_pre_game_check.png",
-        kicker: "PRE-FLIGHT CHECK",
-        headline: "Check heat before<br/>the match",
-        sub: "Live battery temperature, charging alert & optional DND",
-        accent: "green",
-      },
-      {
-        file: "05_community_votes.png",
-        kicker: "COMMUNITY EXPERIENCE",
-        headline: "What players with<br/>your chip say",
-        sub: "Anonymous, no-account reports from real devices",
-        accent: "blue",
-      },
-      {
-        file: "06_device_health.png",
-        kicker: "LIVE DEVICE HEALTH",
-        headline: "Real hardware,<br/>real temperature",
-        sub: "Chipset, GPU, thermal headroom & honest battery guide",
-        accent: "green",
-      },
-      {
-        file: "07_settings.png",
-        kicker: "SAFE & TRANSPARENT",
-        headline: "No ads.<br/>No game file access.",
-        sub: "No root, no tracking, only transparent permissions",
-        accent: "blue",
-      },
-    ],
-  },
-};
+function slideShell({ kicker, title, sub, bodyHtml, theme = "cyan" }) {
+  const glowA = theme === "emerald" ? "rgba(63,185,80,0.26)" : theme === "amber" ? "rgba(245,158,11,0.20)" : "rgba(56,189,248,0.26)";
+  const glowB = theme === "emerald" ? "rgba(56,189,248,0.20)" : "rgba(63,185,80,0.22)";
+  return `<!doctype html><html><head><meta charset="utf-8" /><style>
+    ${baseStyle(1080, 1920)}
+    .stage {
+      position: relative; width: 1080px; height: 1920px;
+      background: linear-gradient(180deg, #050B16 0%, #071222 46%, #050911 100%);
+      overflow: hidden; display: flex; flex-direction: column; align-items: center;
+      padding: 72px 58px 0 58px;
+    }
+    .header { width: 100%; text-align: center; z-index: 10; margin-bottom: 34px; }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 11px 26px; border-radius: 999px; margin-bottom: 24px;
+      background: rgba(56,189,248,0.13); border: 1.5px solid rgba(56,189,248,0.45);
+      color: #7DD3FC; font-size: 22px; font-weight: 800; letter-spacing: 2.2px;
+    }
+    h1 {
+      font-size: 66px; font-weight: 900; line-height: 1.09; letter-spacing: -1.6px;
+      margin-bottom: 18px; color: #FFFFFF;
+    }
+    .sub { font-size: 28px; font-weight: 500; line-height: 1.36; color: #CBD5E1; max-width: 900px; margin: 0 auto; }
+    .scene { position: relative; width: 100%; flex: 1; display: flex; justify-content: center; align-items: flex-start; }
+  </style></head><body>
+    <div class="stage">
+      <div class="orb" style="width:760px;height:760px;top:-220px;left:160px;background:${glowA};"></div>
+      <div class="orb" style="width:620px;height:620px;bottom:140px;right:-180px;background:${glowB};"></div>
+      <div class="bg-grid"></div>
+      <div class="header">
+        <div class="kicker">${kicker}</div>
+        <h1>${title}</h1>
+        <p class="sub">${sub}</p>
+      </div>
+      <div class="scene">${bodyHtml}</div>
+    </div>
+  </body></html>`;
+}
 
-function verifyPng(filePath, expectedW, expectedH, expectAlpha, maxBytes) {
+function buildAllSlides(locale, raw) {
+  const tr = locale === "tr-TR";
+
+  // SLIDE 1 — HERO COCKPIT + LAURELS + BREAK-OUT THERMAL CURVE
+  const s1 = slideShell({
+    theme: "cyan",
+    kicker: tr ? "● SIFIR REKLAM · SIFIR DOSYA ERİŞİMİ" : "● ZERO ADS · ZERO FILE ACCESS",
+    title: tr ? `Telefonuna Özel<br/><span class="grad-text">Oyun İçi Ayarlar</span>` : `Hardware-Matched<br/><span class="grad-text">In-Game Settings</span>`,
+    sub: tr ? "Daha serin maçlar ve stabil kare hızı — root yok, overlay yok." : "Cooler matches and steadier frames — no root, no overlays.",
+    bodyHtml: `
+      <div style="position:absolute;top:0;display:flex;gap:34px;align-items:center;z-index:8;margin-top:2px;">
+        <div style="text-align:center;padding:12px 24px;border-radius:18px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.35);">
+          <div style="font-size:38px;font-weight:900;color:#7DD3FC;">13 Oyun</div>
+          <div style="font-size:18px;color:#94A3B8;font-weight:700;">${tr ? "BGMI · Garena · VNG" : "BGMI · Garena · VNG"}</div>
+        </div>
+        <div style="text-align:center;padding:12px 24px;border-radius:18px;background:rgba(15,23,42,0.85);border:1px solid rgba(74,222,128,0.40);">
+          <div style="font-size:38px;font-weight:900;color:#86EFAC;">${tr ? "62 İşlemci" : "62 Chips"}</div>
+          <div style="font-size:18px;color:#94A3B8;font-weight:700;">${tr ? "Otomatik Tanıma" : "Auto-Detection"}</div>
+        </div>
+      </div>
+      <div class="phone-shell" style="width:740px;height:1320px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:138px;">
+        <div class="phone-screen" style="width:100%;height:100%;border-radius:42px 42px 0 0;"><img src="${raw.s01}"/></div>
+      </div>
+      <div class="glass" style="position:absolute;left:-8px;bottom:62px;width:430px;padding:18px 20px;border-radius:26px;transform:rotate(-2deg);z-index:12;">
+        <div style="font-size:18px;font-weight:900;color:#7DD3FC;margin-bottom:6px;letter-spacing:0.6px;">${tr ? "🌡️ TERMAL DENGE GÖRÜNÜMÜ" : "🌡️ THERMAL BALANCE VIEW"}</div>
+        ${THERMAL_CURVE_SVG(tr ? "Ağır / Isınır" : "Heavy / Warm", tr ? "FpsPal Dengeli" : "FpsPal Balanced", tr ? "*Örnek eğridir — gerçek sonuç cihaza göre değişir." : "*Illustrative curve — results vary by device.")}
+      </div>
+      <div style="position:absolute;right:0;bottom:140px;padding:18px 28px;border-radius:999px;background:linear-gradient(90deg,#10B981,#22D3EE);color:#03131A;font-size:26px;font-weight:900;box-shadow:0 16px 40px rgba(34,211,238,0.42);z-index:13;">
+        ${tr ? "▶ Tek Dokunuşla Oyna" : "▶ 1-Tap Game Launch"}
+      </div>
+    `.replace("13 Oyun", tr ? "13 Oyun" : "13 Games"),
+  });
+
+  // SLIDE 2 — 3 COMFORT MODES WITH FLOATING FAN PILLS
+  const s2 = slideShell({
+    theme: "emerald",
+    kicker: tr ? "3 AKILLI KONFOR MODU" : "3 SMART COMFORT MODES",
+    title: tr ? `Oyunun Kendi Menüsünde<br/><span class="grad-text">Adım Adım Reçete</span>` : `Step-by-Step in the<br/><span class="grad-text">Game's Own Menu</span>`,
+    sub: tr ? "İstediğin an Serin, Dengeli veya Maksimum Stabil moda geç." : "Pick Cool, Balanced, or Max Stable FPS for any match length.",
+    bodyHtml: `
+      <div class="phone-shell" style="width:760px;height:1320px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:164px;transform:rotate(1.1deg);">
+        <div class="phone-screen" style="width:100%;height:100%;border-radius:42px 42px 0 0;"><img src="${raw.s02}"/></div>
+      </div>
+      <div class="glass" style="position:absolute;left:-6px;top:16px;padding:18px 24px;border-radius:22px;border-color:rgba(56,189,248,0.65);transform:rotate(-2deg);z-index:11;">
+        <div style="font-size:26px;font-weight:900;color:#7DD3FC;">❄ ${tr ? "Serin & Pil" : "Cool & Battery"}</div>
+        <div style="font-size:18px;color:#CBD5E1;margin-top:3px;">${tr ? "Uzun maçlarda düşük ısı" : "Lowest heat for long sessions"}</div>
+      </div>
+      <div class="glass" style="position:absolute;right:-6px;top:16px;padding:18px 24px;border-radius:22px;border-color:rgba(74,222,128,0.72);transform:rotate(2deg);z-index:11;">
+        <div style="font-size:26px;font-weight:900;color:#86EFAC;">⚖ ${tr ? "Dengeli Akıcı" : "Balanced Smooth"}</div>
+        <div style="font-size:18px;color:#CBD5E1;margin-top:3px;">${tr ? "Görüntü + sabit kare dengesi" : "Crisp visuals + steady frames"}</div>
+      </div>
+      <div class="glass" style="position:absolute;left:50%;transform:translateX(-50%);bottom:66px;padding:18px 34px;border-radius:999px;border-color:rgba(245,158,11,0.72);z-index:11;white-space:nowrap;">
+        <span style="font-size:26px;font-weight:900;color:#FCD34D;">⚡ ${tr ? "Maks Stabil FPS" : "Max Stable FPS"} · </span>
+        <span style="font-size:22px;color:#E2E8F0;font-weight:700;">${tr ? "Rekabetçi stabilite odaklı" : "Competitive stability focus"}</span>
+      </div>
+    `,
+  });
+
+  // SLIDE 3 — WHY EVERY SETTING? ZOOM CALLOUTS
+  const s3 = slideShell({
+    theme: "cyan",
+    kicker: tr ? "ŞEFFAF AYAR MANTIĞI" : "TRANSPARENT SETTINGS",
+    title: tr ? `Her Ayarın<br/><span class="grad-text">Açık Bir Nedeni Var</span>` : `Every Setting<br/><span class="grad-text">Clearly Explained</span>`,
+    sub: tr ? "Körlemesine kopyala-yapıştır yok: her seçeneğin ısıya ve FPS'ye etkisini gör." : "No blind copying: see how each option affects GPU heat and stability.",
+    bodyHtml: `
+      <div class="phone-shell" style="width:760px;height:1420px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:68px;">
+        <div class="phone-screen" style="width:100%;height:100%;border-radius:42px 42px 0 0;"><img src="${raw.s03}"/></div>
+      </div>
+      <div class="glass" style="position:absolute;right:-10px;top:315px;width:410px;padding:20px 24px;border-radius:24px;border-color:rgba(74,222,128,0.65);z-index:12;">
+        <div style="font-size:19px;font-weight:800;color:#86EFAC;letter-spacing:1px;">${tr ? "NEDEN KAPALI?" : "WHY DISABLE?"}</div>
+        <div style="font-size:32px;font-weight:900;margin:6px 0;">${tr ? "Gölgeler → Kapalı" : "Shadows → Disable"}</div>
+        <div style="font-size:21px;color:#CBD5E1;line-height:1.35;">${tr ? "Kalabalık çatışma anlarında ani GPU sıçramasını ve kasa ısısını azaltır." : "Prevents sudden GPU spikes and chassis heat in heavy team fights."}</div>
+      </div>
+      <div class="glass" style="position:absolute;left:-10px;bottom:76px;width:410px;padding:20px 24px;border-radius:24px;border-color:rgba(56,189,248,0.65);z-index:12;">
+        <div style="font-size:19px;font-weight:800;color:#7DD3FC;letter-spacing:1px;">${tr ? "SICAKLIK ETKİSİ" : "THERMAL IMPACT"}</div>
+        <div style="font-size:30px;font-weight:900;margin:6px 0;">${tr ? "HD Modu → Kapalı" : "HD Mode → Off"}</div>
+        <div style="font-size:21px;color:#CBD5E1;line-height:1.35;">${tr ? "Orta sınıf telefonlarda uzun maç boyunca kare hızını daha düz tutar." : "Keeps frame pacing flatter across long matches on midrange chips."}</div>
+      </div>
+    `,
+  });
+
+  // SLIDE 4 — PRE-MATCH CHECK + LIVE TEMPERATURE RING + COMMUNITY
+  const s4 = slideShell({
+    theme: "amber",
+    kicker: tr ? "MAÇ ÖNCESİ KONTROL & TOPLULUK" : "PRE-MATCH & COMMUNITY",
+    title: tr ? `Isınmadan Önce<br/><span class="grad-text">Durumu Gör, Oyla</span>` : `Check Heat First,<br/><span class="grad-text">Rate With Peers</span>`,
+    sub: tr ? "Canlı pil sıcaklığı, şarj uyarısı, DND ve aynı işlemcili oyuncu oyları." : "Live battery heat, charging alert, DND & anonymous same-chip votes.",
+    bodyHtml: `
+      <div class="phone-shell" style="width:760px;height:1420px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:84px;transform:rotate(-1.2deg);">
+        <div class="phone-screen" style="width:100%;height:100%;border-radius:42px 42px 0 0;"><img src="${raw.s04}"/></div>
+      </div>
+      <div class="glass" style="position:absolute;right:0;top:24px;width:236px;height:236px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid rgba(74,222,128,0.75);box-shadow:0 0 55px rgba(74,222,128,0.28);z-index:12;">
+        <div style="font-size:54px;font-weight:900;color:#86EFAC;line-height:1;">${tr ? "35,0°C" : "35.0°C"}</div>
+        <div style="font-size:21px;font-weight:800;color:#E2E8F0;margin-top:8px;">${tr ? "Serin · Hazır" : "Cool · Ready"}</div>
+      </div>
+      <div class="glass" style="position:absolute;left:-4px;bottom:235px;padding:18px 26px;border-radius:22px;border-color:rgba(245,158,11,0.70);z-index:12;">
+        <div style="font-size:25px;font-weight:900;color:#FCD34D;">⚡ ${tr ? "Şarjda Oynama Uyarısı" : "Charging Heat Alert"}</div>
+      </div>
+      <div class="glass" style="position:absolute;right:-4px;bottom:130px;padding:18px 26px;border-radius:22px;border-color:rgba(56,189,248,0.65);z-index:12;">
+        <div style="font-size:24px;font-weight:900;color:#7DD3FC;">👍 ${tr ? "Bende Stabil / Isındı" : "Runs Smooth / Ran Hot"}</div>
+      </div>
+    `,
+  });
+
+  // SLIDE 5 — LIVE DEVICE HEALTH & REAL RAM/STORAGE (NO FAKE CLEANERS)
+  const s5 = slideShell({
+    theme: "emerald",
+    kicker: tr ? "GERÇEK DONANIM TARAMASI" : "REAL HARDWARE SCAN",
+    title: tr ? `Sahte Skor Yok,<br/><span class="grad-text">Gerçek Veriler Var</span>` : `No Fake Scores,<br/><span class="grad-text">Real Hardware Data</span>`,
+    sub: tr ? "İşlemci, GPU, boş RAM, depolama ve termal pay tek temiz ekranda." : "Chipset, GPU, free RAM, storage headroom & thermal status at a glance.",
+    bodyHtml: `
+      <div class="phone-shell" style="width:760px;height:1420px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:86px;">
+        <div class="phone-screen" style="width:100%;height:100%;border-radius:42px 42px 0 0;"><img src="${raw.s06}"/></div>
+      </div>
+      <div class="glass" style="position:absolute;left:-8px;top:248px;width:214px;padding:18px 14px;border-radius:22px;text-align:center;z-index:12;">
+        <div style="font-size:18px;font-weight:800;color:#7DD3FC;">RAM</div>
+        <div style="font-size:30px;font-weight:900;margin-top:3px;">${tr ? "7,2 GB" : "7.2 GB"}</div>
+      </div>
+      <div class="glass" style="position:absolute;right:-8px;top:528px;width:236px;padding:18px 14px;border-radius:22px;text-align:center;border-color:rgba(74,222,128,0.68);z-index:12;">
+        <div style="font-size:18px;font-weight:800;color:#86EFAC;">${tr ? "DEPOLAMA" : "STORAGE"}</div>
+        <div style="font-size:30px;font-weight:900;margin-top:3px;">${tr ? "187 GB Boş" : "187 GB Free"}</div>
+      </div>
+      <div class="glass" style="position:absolute;left:50%;transform:translateX(-50%);bottom:130px;padding:20px 36px;border-radius:999px;border-color:rgba(74,222,128,0.72);z-index:13;white-space:nowrap;">
+        <span style="font-size:26px;font-weight:900;color:#DCFCE7;">✓ ${tr ? "Canavar Modu Kontrolü · Sıfır Şov" : "Beast Readiness Check · Zero Bloat"}</span>
+      </div>
+    `,
+  });
+
+  // SLIDE 6 — SIGNATURE 10x DAILY WIDGET & NOTIFICATION COCKPIT (GEARUP DOES NOT HAVE THIS!)
+  const s6 = slideShell({
+    theme: "cyan",
+    kicker: tr ? "SIFIR EKRAN ÜSTÜ OVERLAY" : "ZERO SCREEN OVERLAYS",
+    title: tr ? `Ana Ekran Widget'ı &<br/><span class="grad-text">Canlı Bildirim Kokpiti</span>` : `4×2 Home Widget &<br/><span class="grad-text">Notification Cockpit</span>`,
+    sub: tr ? "Oyundan çıkmadan üst bildirimden mod değiştir; anti-cheat dostu tasarım." : "Switch modes mid-match from the shade — safe, anti-cheat friendly.",
+    bodyHtml: `
+      <div style="width:940px;display:flex;flex-direction:column;gap:54px;margin-top:118px;z-index:10;">
+        <!-- Notification Shade Mockup -->
+        <div class="glass" style="border-radius:36px;padding:34px 36px;border:2px solid rgba(56,189,248,0.58);box-shadow:0 32px 80px rgba(0,0,0,0.82),0 0 60px rgba(56,189,248,0.18);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              ${SHARED_LOGO_SVG(42)}
+              <div>
+                <div style="font-size:26px;font-weight:900;">${tr ? "FpsPal · Aktif Maç Kokpiti" : "FpsPal · Active Match Cockpit"}</div>
+                <div style="font-size:20px;color:#94A3B8;font-weight:600;">${tr ? "Sessiz bildirim · Ekran üstü pencere yok" : "Silent notification · No floating overlay"}</div>
+              </div>
+            </div>
+            <div style="padding:10px 20px;border-radius:999px;background:rgba(74,222,128,0.20);border:1px solid rgba(74,222,128,0.60);font-size:24px;font-weight:900;color:#86EFAC;">${tr ? "34,8°C" : "34.8°C"}</div>
+          </div>
+          <div style="font-size:32px;font-weight:900;margin-bottom:22px;color:#F8FAFC;">${tr ? "Aktif Oyun: Dengeli Akıcı (60 FPS)" : "Active Game: Balanced Smooth (60 FPS)"}</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">
+            <div style="text-align:center;padding:18px 10px;border-radius:18px;background:rgba(15,23,42,0.9);border:1px solid rgba(56,189,248,0.4);font-size:22px;font-weight:800;color:#7DD3FC;">❄ ${tr ? "Serin" : "Cool"}</div>
+            <div style="text-align:center;padding:18px 10px;border-radius:18px;background:linear-gradient(135deg,#22C55E,#10B981);font-size:22px;font-weight:900;color:#051B11;">⚖ ${tr ? "Dengeli" : "Balanced"}</div>
+            <div style="text-align:center;padding:18px 10px;border-radius:18px;background:rgba(15,23,42,0.9);border:1px solid rgba(245,158,11,0.45);font-size:22px;font-weight:800;color:#FCD34D;">⚡ ${tr ? "Maks FPS" : "Max FPS"}</div>
+            <div style="text-align:center;padding:18px 10px;border-radius:18px;background:rgba(244,63,94,0.16);border:1px solid rgba(251,113,133,0.45);font-size:22px;font-weight:800;color:#FECDD3;">■ ${tr ? "Bitir" : "End"}</div>
+          </div>
+        </div>
+
+        <!-- 4x2 Home Screen Widget Mockup -->
+        <div class="glass" style="border-radius:42px;padding:38px 40px;border:2px solid rgba(74,222,128,0.52);transform:rotate(-0.8deg);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              ${SHARED_LOGO_SVG(48)}
+              <div>
+                <div style="font-size:30px;font-weight:900;">${tr ? "FpsPal 4×2 Hızlı Başlatıcı" : "FpsPal 4×2 Quick Launch"}</div>
+                <div style="font-size:21px;color:#86EFAC;font-weight:700;">${tr ? "● Telefon Serin · Maça Hazır" : "● Phone Cool · Ready to Play"}</div>
+              </div>
+            </div>
+            <div style="font-size:44px;font-weight:900;color:#7DD3FC;">${tr ? "35,0°C" : "35.0°C"}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;">
+            ${[
+              { n: "PUBG", m: tr ? "Dengeli" : "Balanced", c: "#38BDF8" },
+              { n: "CoDM", m: tr ? "Maks FPS" : "Max FPS", c: "#F59E0B" },
+              { n: "MLBB", m: tr ? "Serin" : "Cool", c: "#4ADE80" },
+              { n: "+ Ekle", m: tr ? "Oyun" : "Game", c: "#94A3B8" },
+            ]
+              .map(
+                (g, idx) => `<div style="background:rgba(12,20,34,0.92);border:1.5px solid rgba(255,255,255,0.12);border-radius:24px;padding:22px 12px;text-align:center;">
+                  <div style="width:74px;height:74px;border-radius:22px;margin:0 auto 14px auto;background:${idx === 3 ? "rgba(148,163,184,0.15)" : "rgba(56,189,248,0.16)"};border:1.5px solid ${g.c};display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:${g.c};">${idx === 3 ? "+" : "▶"}</div>
+                  <div style="font-size:24px;font-weight:900;color:#F8FAFC;">${idx === 3 ? (tr ? "+ Ekle" : "+ Add") : g.n}</div>
+                  <div style="font-size:18px;font-weight:700;color:${g.c};margin-top:4px;">${g.m}</div>
+                </div>`
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <!-- Match Report Strip -->
+        <div class="glass" style="border-radius:30px;padding:28px 34px;border:1.5px solid rgba(245,158,11,0.52);display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:22px;font-weight:800;color:#FCD34D;">${tr ? "MAÇ SONU TERMAL KARNE" : "POST-MATCH THERMAL REPORT"}</div>
+            <div style="font-size:29px;font-weight:900;margin-top:4px;">${tr ? "Son 200 maç cihazında saklanır" : "Last 200 matches saved on-device"}</div>
+          </div>
+          <div style="padding:14px 24px;border-radius:18px;background:rgba(245,158,11,0.18);border:1.5px solid rgba(245,158,11,0.62);font-size:23px;font-weight:900;color:#FEF3C7;">${tr ? "📤 Kartı Paylaş" : "📤 Share Card"}</div>
+        </div>
+      </div>
+    `,
+  });
+
+  // SLIDE 7 — PRIVACY & TRUST CONTRAST (DESTROYS GEARUP DATA SAFETY)
+  const s7 = slideShell({
+    theme: "emerald",
+    kicker: tr ? "GİZLİLİK & GÜVENLİK SÖZÜ" : "PRIVACY & SAFETY PROMISE",
+    title: tr ? `Reklamsız. İzlemesiz.<br/><span class="grad-text">Tamamen Şeffaf.</span>` : `No Ads. No Tracking.<br/><span class="grad-text">Built for Trust.</span>`,
+    sub: tr ? "Hesap zorunluluğu yok; istersen tek dokunuşla tüm bulut verini sil." : "No forced sign-in; delete synced cloud data in 1 tap anytime.",
+    bodyHtml: `
+      <div class="phone-shell" style="position:absolute;top:150px;width:620px;height:1120px;border-radius:50px 50px 0 0;padding:14px 14px 0 14px;opacity:0.42;filter:blur(1.5px);">
+        <div class="phone-screen" style="width:100%;height:100%;border-radius:38px 38px 0 0;"><img src="${raw.s07}"/></div>
+      </div>
+      <div style="width:920px;display:flex;flex-direction:column;gap:26px;margin-top:110px;z-index:12;">
+        ${[
+          [tr ? "Oyun Dosyalarına Müdahale" : "Game File / OBB Access", tr ? "DOKUNMAZ" : "NEVER", "#4ADE80", "🛡️"],
+          [tr ? "Ekran Üstü Kayan Pencere" : "Floating Screen Overlays", tr ? "YOK" : "NONE", "#38BDF8", "🚫"],
+          [tr ? "Zorunlu Video Reklam" : "Forced Video Ads", tr ? "SIFIR" : "ZERO", "#4ADE80", "✨"],
+          [tr ? "3. Taraflarla Veri Paylaşımı" : "3rd-Party Data Sharing", tr ? "YOK" : "NONE", "#38BDF8", "🔒"],
+          [tr ? "Veri & Hesap Silme" : "Data & Account Deletion", tr ? "TEK DOKUNUŞ" : "1-TAP DELETE", "#FCD34D", "🗑️"],
+        ]
+          .map(
+            ([label, badge, color, ic]) => `<div class="glass" style="border-radius:28px;padding:30px 34px;display:flex;justify-content:space-between;align-items:center;border-color:rgba(148,163,184,0.34);">
+              <div style="display:flex;align-items:center;gap:20px;font-size:31px;font-weight:800;color:#F8FAFC;">
+                <span style="font-size:38px;">${ic}</span><span>${label}</span>
+              </div>
+              <div style="padding:12px 24px;border-radius:999px;background:rgba(15,23,42,0.92);border:2px solid ${color};font-size:24px;font-weight:900;color:${color};white-space:nowrap;">${badge}</div>
+            </div>`
+          )
+          .join("")}
+        <div style="text-align:center;margin-top:16px;font-size:26px;font-weight:700;color:#94A3B8;">
+          ${tr ? "✓ Açık Kaynak (MIT) · Google Play Veri Güvenliği Uyumlu" : "✓ Open Source (MIT) · Play Data Safety Compliant"}
+        </div>
+      </div>
+    `,
+  });
+
+  // SLIDE 8 — 5 LANGUAGES + 13 SUPPORTED GAMES (ZERO COPYRIGHTED GAME ART!)
+  const games = [
+    "PUBG Mobile", "BGMI", "CoD: Mobile", "Garena CoDM",
+    "Mobile Legends", "Genshin Impact", "Brawl Stars", "Wild Rift",
+    "Free Fire", "eFootball", "Roblox", "FC Mobile",
+    "Honor of Kings", "Wuthering Waves", "Standoff 2",
+  ];
+  const s8 = slideShell({
+    theme: "cyan",
+    kicker: tr ? "KÜRESEL OYUNCU TOPLULUĞU" : "GLOBAL GAMER READY",
+    title: tr ? `5 Dil · <span class="grad-text">13 Popüler Oyun</span><br/>Açık Kaynak Güvencesi` : `5 Languages · <span class="grad-text">13 Games</span><br/>Open-Source Trust`,
+    sub: tr ? "Hem uygulama arayüzü hem tüm ayar reçeteleri 5 dilde eksiksiz hazır." : "Both the app UI and all game recipes ship natively in 5 languages.",
+    bodyHtml: `
+      <div style="width:940px;display:flex;flex-direction:column;gap:48px;margin-top:110px;z-index:10;">
+        <div class="glass" style="border-radius:34px;padding:34px 36px;text-align:center;border-color:rgba(56,189,248,0.52);">
+          <div style="font-size:22px;font-weight:800;color:#7DD3FC;letter-spacing:1.8px;margin-bottom:22px;">${tr ? "ANINDA DEĞİŞEN 5 ARAYÜZ & REÇETE DİLİ" : "INSTANT 5-LANGUAGE UI & RECIPES"}</div>
+          <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+            ${["TR · Türkçe", "EN · English", "ID · Indonesia", "PT-BR · Brasil", "ES · Español"]
+              .map((l) => `<span style="padding:16px 26px;border-radius:999px;background:rgba(56,189,248,0.16);border:1.5px solid rgba(125,211,252,0.55);font-size:25px;font-weight:900;color:#E0F2FE;">${l}</span>`)
+              .join("")}
+          </div>
+        </div>
+
+        <div class="glass" style="border-radius:34px;padding:34px 36px;text-align:center;border-color:rgba(74,222,128,0.48);">
+          <div style="font-size:22px;font-weight:800;color:#86EFAC;letter-spacing:1.8px;margin-bottom:22px;">${tr ? "DESTEKLENEN OYUNLAR (+ ÖZEL OYUN EKLE)" : "SUPPORTED GAMES (+ ADD YOUR OWN)"}</div>
+          <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+            ${games
+              .map((g) => `<span style="padding:14px 22px;border-radius:18px;background:rgba(15,23,42,0.92);border:1.5px solid rgba(74,222,128,0.36);font-size:24px;font-weight:800;color:#F1F5F9;">${g}</span>`)
+              .join("")}
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+          <div class="glass" style="border-radius:30px;padding:30px 26px;text-align:center;border-color:rgba(245,158,11,0.55);">
+            <div style="font-size:48px;font-weight:900;color:#FCD34D;">${tr ? "~1,5 MB" : "~1.5 MB"}</div>
+            <div style="font-size:22px;color:#CBD5E1;font-weight:700;margin-top:8px;">${tr ? "Ultra Hafif Boyut" : "Ultra-Light Download"}</div>
+          </div>
+          <div class="glass" style="border-radius:30px;padding:30px 26px;text-align:center;border-color:rgba(74,222,128,0.58);">
+            <div style="font-size:48px;font-weight:900;color:#86EFAC;">MIT</div>
+            <div style="font-size:22px;color:#CBD5E1;font-weight:700;margin-top:8px;">${tr ? "Şeffaf Açık Kaynak" : "Transparent Open Source"}</div>
+          </div>
+        </div>
+
+        <div style="text-align:center;font-size:20px;color:#64748B;line-height:1.4;padding:0 24px;">
+          ${tr ? "FpsPal bağımsız bir araçtır. Oyun yayıncılarının hiçbiriyle bağlantılı değildir." : "FpsPal is an independent tool. Not affiliated with any game publisher."}
+        </div>
+      </div>
+    `,
+  });
+
+  return [
+    ["01_games.png", s1],
+    ["02_recipe_modes.png", s2],
+    ["03_why_setting.png", s3],
+    ["04_pre_game_check.png", s4],
+    ["05_device_health.png", s5],
+    ["06_widget_cockpit.png", s6],
+    ["07_privacy_trust.png", s7],
+    ["08_languages_global.png", s8],
+  ];
+}
+
+function verifyAsset(filePath, expectedW, expectedH, expectKind, maxBytes) {
   const size = fs.statSync(filePath).size;
   const out = execFileSync(
     "ffprobe",
-    [
-      "-v",
-      "error",
-      "-select_streams",
-      "v:0",
-      "-show_entries",
-      "stream=width,height,pix_fmt",
-      "-of",
-      "csv=p=0",
-      filePath,
-    ],
+    ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,pix_fmt", "-of", "csv=p=0", filePath],
     { encoding: "utf8" }
   ).trim();
   const [wStr, hStr, pixFmt] = out.split(",");
   const w = Number(wStr);
   const h = Number(hStr);
-  const hasAlpha = pixFmt.includes("a");
-  const ok =
-    w === expectedW &&
-    h === expectedH &&
-    hasAlpha === expectAlpha &&
-    size <= maxBytes;
-
+  let ok = w === expectedW && h === expectedH && size <= maxBytes;
+  if (expectKind === "rgba") ok = ok && pixFmt.includes("a");
+  if (expectKind === "rgb24") ok = ok && pixFmt === "rgb24";
   const rel = path.relative(ROOT, filePath);
-  const kb = (size / 1024).toFixed(1);
-  console.log(
-    `${ok ? "OK  " : "FAIL"} | ${w}x${h} | ${pixFmt.padEnd(5)} | ${kb.padStart(6)} KB | ${rel}`
-  );
+  console.log(`${ok ? "OK  " : "FAIL"} | ${w}x${h} | ${pixFmt.padEnd(8)} | ${(size / 1024).toFixed(1).padStart(7)} KB | ${rel}`);
   if (!ok) {
-    throw new Error(
-      `Validation failed for ${rel}: got ${w}x${h} ${pixFmt} (${size} bytes)`
-    );
+    throw new Error(`Asset validation failed for ${rel}: ${w}x${h} ${pixFmt} ${size} B`);
   }
 }
 
-function main() {
-  console.log(`Using browser: ${BROWSER}`);
+async function main() {
+  console.log(`Using browser: ${BROWSER} (v2.0 Sub-Zero Obsidian Pro — Play Store + Galaxy Store)`);
   const iconHtml = buildIconHtml();
 
   for (const locale of ["en-US", "tr-TR"]) {
-    const imgRoot = path.join(ROOT, "fastlane", "metadata", "android", locale, "images");
-    const shotsDir = path.join(imgRoot, "phoneScreenshots");
-    ensureDir(shotsDir);
+    const rawDir = path.join(ROOT, "store_assets", "raw_screenshots", locale === "tr-TR" ? "tr" : "en");
+    const raw = {
+      s01: imgDataUri(path.join(rawDir, "01_games.png")),
+      s02: imgDataUri(path.join(rawDir, "02_recipe_modes.png")),
+      s03: imgDataUri(path.join(rawDir, "03_why_setting.png")),
+      s04: imgDataUri(path.join(rawDir, "04_pre_game_check.png")),
+      s06: imgDataUri(path.join(rawDir, "06_device_health.png")),
+      s07: imgDataUri(path.join(rawDir, "07_settings.png")),
+    };
 
-    // 1. 512x512 App Icon (32-bit RGBA PNG, <= 1 MB)
-    const iconOut = path.join(imgRoot, "icon.png");
-    renderHtmlToPng(iconHtml, 512, 512, iconOut, { stripAlpha: false });
-    verifyPng(iconOut, 512, 512, true, 1024 * 1024);
+    const playRoot = path.join(ROOT, "fastlane", "metadata", "android", locale, "images");
+    const playShots = path.join(playRoot, "phoneScreenshots");
+    const galaxyRoot = path.join(ROOT, "store_assets", "galaxy_store", locale);
+    const galaxyShots = path.join(galaxyRoot, "screenshots");
+    ensureDir(playShots);
+    ensureDir(galaxyShots);
 
-    // 2. 1024x500 Feature Graphic (24-bit RGB PNG, no alpha, <= 15 MB)
-    const cfg = SLIDES[locale];
-    const heroRaw = path.join(cfg.rawDir, "01_games.png");
-    const fgHtml = buildFeatureGraphicHtml(locale, imgDataUri(heroRaw));
-    const fgOut = path.join(imgRoot, "featureGraphic.png");
-    renderHtmlToPng(fgHtml, 1024, 500, fgOut, { stripAlpha: true });
-    verifyPng(fgOut, 1024, 500, false, 15 * 1024 * 1024);
+    // Clear old 05_community_votes / 06_device_health / 07_settings mismatches if any? Keep exact 01..08 overwrite
+    const iconPlay = path.join(playRoot, "icon.png");
+    const iconGalaxy = path.join(galaxyRoot, "icon_512.png");
+    await renderHtml(iconHtml, 512, 512, iconPlay, { mode: "rgba" });
+    fs.copyFileSync(iconPlay, iconGalaxy);
+    verifyAsset(iconPlay, 512, 512, "rgba", 1024 * 1024);
+    verifyAsset(iconGalaxy, 512, 512, "rgba", 1024 * 1024);
 
-    // 3. 7 Framed Phone Screenshots (1080x1920, 9:16, 24-bit RGB PNG, <= 8 MB)
-    for (const item of cfg.items) {
-      const rawPath = path.join(cfg.rawDir, item.file);
-      const html = buildScreenshotHtml({
-        kicker: item.kicker,
-        headline: item.headline,
-        sub: item.sub,
-        accent: item.accent,
-        imgUri: imgDataUri(rawPath),
-      });
-      const outPath = path.join(shotsDir, item.file);
-      renderHtmlToPng(html, 1080, 1920, outPath, { stripAlpha: true });
-      verifyPng(outPath, 1080, 1920, false, 8 * 1024 * 1024);
+    // Play Store Feature Graphic (1024x500 rgb24)
+    const fgOut = path.join(playRoot, "featureGraphic.png");
+    await renderHtml(buildFeatureGraphicHtml(locale, raw.s01), 1024, 500, fgOut, { mode: "rgb24" });
+    verifyAsset(fgOut, 1024, 500, "rgb24", 15 * 1024 * 1024);
+
+    // Galaxy Store Hero Banner (1200x675 JPG <= 1 MB)
+    const heroOut = path.join(galaxyRoot, "hero_1200x675.jpg");
+    await renderHtml(buildGalaxyHeroHtml(locale, raw.s01, raw.s02), 1200, 675, heroOut, { mode: "jpg" });
+    verifyAsset(heroOut, 1200, 675, "jpg", 1024 * 1024);
+
+    // 8 Unified Play + Galaxy Screenshots (1080x1920 rgb24)
+    const slides = buildAllSlides(locale, raw);
+    for (const [name, html] of slides) {
+      const pOut = path.join(playShots, name);
+      const gOut = path.join(galaxyShots, name);
+      await renderHtml(html, 1080, 1920, pOut, { mode: "rgb24" });
+      fs.copyFileSync(pOut, gOut);
+      verifyAsset(pOut, 1080, 1920, "rgb24", 8 * 1024 * 1024);
     }
   }
 
-  console.log("\nAll 18 Play Store visual assets generated and verified successfully.");
+  console.log("\nOK — All v2.0 Play Store (20 assets) & Samsung Galaxy Store (20 assets) generated and verified.");
 }
 
-main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

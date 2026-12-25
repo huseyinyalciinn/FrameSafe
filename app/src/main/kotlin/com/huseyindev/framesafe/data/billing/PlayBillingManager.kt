@@ -24,6 +24,7 @@ sealed interface BillingLaunchOutcome {
     data object LaunchedGooglePlaySheet : BillingLaunchOutcome
     data class EarlyAccessPreviewReady(val plan: ProPlanCatalog) : BillingLaunchOutcome
     data object BillingUnavailable : BillingLaunchOutcome
+    data object UserCanceled : BillingLaunchOutcome
 }
 
 /**
@@ -146,7 +147,8 @@ class PlayBillingManager(
                 queryExistingPurchases(client)
                 BillingLaunchOutcome.LaunchedGooglePlaySheet
             }
-            else -> BillingLaunchOutcome.LaunchedGooglePlaySheet
+            BillingClient.BillingResponseCode.USER_CANCELED -> BillingLaunchOutcome.UserCanceled
+            else -> BillingLaunchOutcome.BillingUnavailable
         }
     }
 

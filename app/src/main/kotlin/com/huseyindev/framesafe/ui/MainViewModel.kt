@@ -175,6 +175,9 @@ class MainViewModel(
 
     private var backgroundedAtMs: Long? = null
 
+    @Volatile
+    private var cachedLocalAccountSalt: String? = null
+
     private val _uiState = MutableStateFlow(FrameSafeUiState())
     val uiState: StateFlow<FrameSafeUiState> = _uiState.asStateFlow()
 
@@ -239,6 +242,7 @@ class MainViewModel(
                 val hardwareDeferred = async { hardwareScanner.scan() }
                 val catalogDeferred = async { catalogRepository.loadOfflineFirst() }
                 val prefs = userPreferences.preferencesFlow.first()
+                cachedLocalAccountSalt = runCatching { userPreferences.getOrCreateLocalAccountSalt() }.getOrDefault("local")
 
                 val hardware = hardwareDeferred.await()
                 val loadedCatalog = catalogDeferred.await()
@@ -443,10 +447,20 @@ class MainViewModel(
             )
         }
         viewModelScope.launch {
+            if (cachedLocalAccountSalt == null) {
+                cachedLocalAccountSalt = runCatching { userPreferences.getOrCreateLocalAccountSalt() }.getOrDefault("local")
+            }
             userPreferences.saveConnectedAccount(account)
             userPreferences.setGooglePromptDismissed(true)
             syncConnectedAccountInternal(explicitDowngrade = false)
         }
+    }
+
+    fun currentObfuscatedAccountId(): String? {
+        val account = _uiState.value.preferences.connectedAccount ?: return null
+        val repo = accountRepository ?: return null
+        val salt = cachedLocalAccountSalt ?: return null
+        return repo.buildTokenHash(salt, account.email)
     }
 
     fun dismissGoogleConnectPrompt() {
@@ -562,7 +576,9 @@ class MainViewModel(
         val prefs = _uiState.value.preferences
         val account = prefs.connectedAccount ?: return
         updateUiState { it.copy(isAccountSyncing = true) }
-        val salt = runCatching { userPreferences.getOrCreateLocalAccountSalt() }.getOrDefault("local")
+        val salt = cachedLocalAccountSalt
+            ?: runCatching { userPreferences.getOrCreateLocalAccountSalt() }.getOrDefault("local")
+                .also { cachedLocalAccountSalt = it }
         val isLocalPreviewOnly = prefs.isPreviewMembership && prefs.activePurchaseToken.isBlank()
         val syncTier = if (isLocalPreviewOnly) MembershipTier.FREE else prefs.membershipTier
         val syncSku = if (isLocalPreviewOnly) "" else prefs.activeSkuId

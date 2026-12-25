@@ -20,6 +20,18 @@ object SystemShortcuts {
     const val PRIVACY_POLICY_URL =
         "https://huseyinyalciinn.github.io/FrameSafe/privacy/"
 
+    /** Public Terms of Use & 6502 Art. 52 subscription cancellation disclosure (EN + TR). */
+    const val TERMS_OF_USE_URL =
+        "https://huseyinyalciinn.github.io/FrameSafe/terms/"
+
+    /** Public support & refund guidance page. */
+    const val SUPPORT_URL =
+        "https://huseyinyalciinn.github.io/FrameSafe/support/"
+
+    /** Official Google Play subscription management & cancellation deep link. */
+    const val MANAGE_SUBSCRIPTIONS_URL =
+        "https://play.google.com/store/account/subscriptions?package=com.huseyindev.framesafe"
+
     /** Open-source multi-OEM PC Companion CLI & deep maintenance guide. */
     const val BEAST_COMPANION_URL =
         "https://huseyinyalciinn.github.io/FrameSafe/beast/"
@@ -88,6 +100,13 @@ object SystemShortcuts {
     }
 
     fun openPrivacyPolicy(context: Context): Boolean = openWebPage(context, PRIVACY_POLICY_URL)
+
+    fun openTermsOfUse(context: Context): Boolean = openWebPage(context, TERMS_OF_USE_URL)
+
+    fun openSupportPage(context: Context): Boolean = openWebPage(context, SUPPORT_URL)
+
+    fun openManageSubscriptions(context: Context): Boolean =
+        openWebPage(context, MANAGE_SUBSCRIPTIONS_URL)
 
     fun openBeastCompanionGuide(context: Context): Boolean = openWebPage(context, BEAST_COMPANION_URL)
 

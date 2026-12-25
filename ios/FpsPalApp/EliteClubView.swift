@@ -4,6 +4,7 @@ import SwiftUI
 
 struct EliteClubView: View {
     @EnvironmentObject private var vm: AppViewModel
+    @State private var showManageSubscriptions = false
 
     private let privacyURL = URL(string: "https://huseyinyalciinn.github.io/FrameSafe/privacy/")!
     private let termsURL = URL(string: "https://huseyinyalciinn.github.io/FrameSafe/terms/")!
@@ -25,6 +26,7 @@ struct EliteClubView: View {
             }
             .background(palette.background.ignoresSafeArea())
             .navigationTitle(L10n.tr("tab_elite", lang: lang))
+            .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
         }
     }
 
@@ -163,6 +165,18 @@ struct EliteClubView: View {
             }
             .buttonStyle(.bordered)
             .tint(palette.accent)
+
+            if vm.membershipTier.isPaidTier {
+                Button {
+                    showManageSubscriptions = true
+                } label: {
+                    Text(L10n.tr("elite_manage_subs", lang: lang))
+                        .font(.subheadline.bold())
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .tint(palette.textSecondary)
+            }
 
             Text(L10n.tr("elite_legal_note", lang: lang))
                 .font(.caption2)

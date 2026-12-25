@@ -64,7 +64,7 @@ import com.huseyindev.framesafe.domain.pro.ProPlanCatalog
 import com.huseyindev.framesafe.ui.theme.FrameSafeColors
 import kotlin.math.sin
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun EliteClubUpgradeSheet(
     languageCode: String,
@@ -77,7 +77,10 @@ fun EliteClubUpgradeSheet(
     onCancelEarlyAccess: () -> Unit,
     onConnectGoogle: () -> Unit,
     onRestorePurchases: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onOpenPrivacyPolicy: () -> Unit = {},
+    onOpenTermsOfUse: () -> Unit = {},
+    onManageSubscriptions: () -> Unit = {}
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scrollState = rememberScrollState()
@@ -276,6 +279,31 @@ fun EliteClubUpgradeSheet(
                         text = stringResource(R.string.elite_restore_action),
                         style = MaterialTheme.typography.labelMedium
                     )
+                }
+            }
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TextButton(onClick = onOpenPrivacyPolicy) {
+                    Text(
+                        text = stringResource(R.string.settings_privacy_action),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+                TextButton(onClick = onOpenTermsOfUse) {
+                    Text(
+                        text = stringResource(R.string.settings_terms_action),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+                if (currentTier.isPaidTier) {
+                    TextButton(onClick = onManageSubscriptions) {
+                        Text(
+                            text = stringResource(R.string.elite_manage_play_subs_action),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(20.dp))

@@ -339,4 +339,7 @@
     <string name="fun_nudge_7_body">Tanpa skor pembersih palsu! Buka Kesehatan Perangkat untuk cek RAM bebas aslimu.</string>
     <string name="fun_nudge_8_title">🏅 Absen Tester Elit</string>
     <string name="fun_nudge_8_body">Selesai tanding, jangan lupa pilih Stabil atau Panas — selamat bermain! 🚀</string>
+    <string name="settings_terms_action">Ketentuan &amp; Batal</string>
+    <string name="settings_support_action">Bantuan &amp; Refund</string>
+    <string name="elite_manage_play_subs_action">Kelola Langganan di Google Play</string>
 </resources>

@@ -8,31 +8,31 @@ HOW IT WORKS
 • Pick a comfort mode: Cool & Battery, Balanced Smooth or Max Stable FPS.
 • Follow a step-by-step checklist that uses the game's own menu names, with a one-line reason for every setting.
 
-PRE-GAME CHECK
-• Live battery temperature, thermal status, battery level and a warning when you play while charging.
-• Available memory and screen brightness tips.
-• Optional Do Not Disturb switch before a match. You grant access in Android settings, or simply skip it.
-• Start the game directly from FpsPal.
+DAILY GAME COCKPIT & THERMAL REPORT
+• Pin the 4x2 home screen widget to see live device temperature and jump into your installed games in one tap.
+• Switch comfort modes mid-session right from the notification shade — zero screen overlays.
+• Run a quick pre-game check for battery temperature, thermal status, charging heat alerts and optional Do Not Disturb.
+• Get an on-device post-match thermal report (last 200 matches) and create a shareable summary card anytime.
 
 COMMUNITY FEEDBACK
 • After a match, tap "Runs Smooth" or "Ran Hot" for your chipset and game profile.
 • See how players with the same chipset rated that profile. Percentages appear only after enough reports exist, so you never see numbers built on one or two votes.
-• No account and no sign-up.
+• No required account or sign-up. (Optional Google Mail sync backs up your preferences and can be deleted in one tap anytime.)
 
 SAFE AND TRANSPARENT BY DESIGN
-• Never modifies game files, OBB data or game memory. No root, no mods, no injected scripts.
+• Never modifies game files, OBB data or game memory. No root, no mods, no screen overlays and no injected scripts.
 • No ads, no trackers and no advertising ID.
 • Does not scan your app list. It only checks whether the supported games are installed.
 • Works offline. The settings database refreshes quietly at most once a day.
 • Lightweight app with no background service draining your battery.
 
-SUPPORTED GAMES IN VERSION 0.2
-Recipes are included for popular titles such as PUBG Mobile, Call of Duty: Mobile, Mobile Legends: Bang Bang, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Free Fire, Roblox and EA SPORTS FC Mobile. Regional editions are recognized too, including BGMI in India, the Garena edition of Call of Duty: Mobile and the VNG editions in Vietnam. New games and devices arrive through database updates.
+13 SUPPORTED GAMES
+Recipes are ready for PUBG Mobile, Call of Duty: Mobile, Mobile Legends: Bang Bang, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Free Fire, Roblox, EA SPORTS FC Mobile, Honor of Kings, Wuthering Waves and Standoff 2. Regional editions are recognized too, including BGMI in India, Garena Call of Duty: Mobile and VNG editions in Vietnam. Use "+ Add Game" to pin any other title to your quick-launch deck.
 
 LANGUAGES
-App interface in English, Turkish, Indonesian, Portuguese (Brazil) and Spanish, switchable inside the app. In-game recipe cards are currently in English and Turkish.
+App interface and in-game setting recipes are available in English, Turkish, Indonesian, Portuguese (Brazil) and Spanish, switchable instantly inside the app.
 
 FEEDBACK
-Recipe not right for your phone? Report it from the Settings screen through GitHub, or write to huseyinyalciinn@gmail.com. Every report helps the next player with the same device.
+Missing a game, spotted a bug or have a recipe tip? Send it directly inside the app in 5 seconds (no login needed), or write to huseyinyalciinn@gmail.com. Every report helps the next player with the same device.
 
 FpsPal is an independent tool. It is not affiliated with, endorsed by or sponsored by any game publisher mentioned above. All game names and trademarks belong to their respective owners.

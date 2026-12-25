@@ -339,4 +339,7 @@
     <string name="fun_nudge_7_body">Sem limpeza falsa! Abra Saúde do Dispositivo e veja sua RAM livre real.</string>
     <string name="fun_nudge_8_title">🏅 Chamada dos Testers Elite</string>
     <string name="fun_nudge_8_body">Depois da partida, vote em Rodou Liso ou Esquentou — bom jogo! 🚀</string>
+    <string name="settings_terms_action">Termos e Cancelar</string>
+    <string name="settings_support_action">Suporte e Reembolso</string>
+    <string name="elite_manage_play_subs_action">Gerenciar Assinatura no Google Play</string>
 </resources>

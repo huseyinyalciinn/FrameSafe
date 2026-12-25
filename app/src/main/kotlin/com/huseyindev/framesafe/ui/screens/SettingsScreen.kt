@@ -69,6 +69,9 @@ fun SettingsScreen(
     onOpenFeedback: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenTermsOfUse: () -> Unit = {},
+    onOpenSupport: () -> Unit = {},
+    onManageSubscriptions: () -> Unit = {},
     connectedAccount: ConnectedGoogleAccount? = null,
     membershipTier: MembershipTier = MembershipTier.FREE,
     selectedEliteTheme: EliteTheme = EliteTheme.CLASSIC,
@@ -233,6 +236,13 @@ fun SettingsScreen(
                                     label = { Text(text = label, style = MaterialTheme.typography.labelMedium) }
                                 )
                             }
+                        }
+                        TextButton(onClick = onManageSubscriptions) {
+                            Text(
+                                text = stringResource(R.string.elite_manage_play_subs_action),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
                         }
                         TextButton(onClick = onResetToFreePreview) {
                             Text(
@@ -571,6 +581,29 @@ fun SettingsScreen(
                             .height(48.dp)
                     ) {
                         Text(text = stringResource(R.string.settings_privacy_action))
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = onOpenTermsOfUse,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                        ) {
+                            Text(text = stringResource(R.string.settings_terms_action))
+                        }
+                        OutlinedButton(
+                            onClick = onOpenSupport,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                        ) {
+                            Text(text = stringResource(R.string.settings_support_action))
+                        }
                     }
                 }
             }

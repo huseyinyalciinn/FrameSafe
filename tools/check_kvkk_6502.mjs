@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Strict 6502 m.77, 5651, KVKK m.10/m.11, and 5-language Android/iOS billing
+// Strict 6502 m.52, 5651, KVKK m.10/m.11, and 5-language Android/iOS billing
 // disclosure verifier for FpsPal (replaces weak single-keyword "privacy" checks).
 // Usage: node tools/check_kvkk_6502.mjs
 import { readFileSync, existsSync } from "node:fs";
@@ -14,7 +14,7 @@ const fail = (code, msg) => {
 };
 const pass = (code, msg) => console.log(`  ✓ [${code}] ${msg}`);
 
-// 1. Android 5-language 6502 m.77 auto-renewal + cancellation + lifetime disclosure
+// 1. Android 5-language 6502 m.52 auto-renewal + cancellation + lifetime disclosure
 const ANDROID_BILLING_RULES = [
   { dir: "values", must: [/auto-renew/i, /cancel/i, /Subscriptions/i, /one-time/i] },
   { dir: "values-tr", must: [/otomatik yenilenir/i, /iptal/i, /Abonelikler/i, /tek seferliktir,\s*yenilenmez/i] },
@@ -73,7 +73,7 @@ if (iosOk) {
   pass("FPSPAL_IOS_PAYWALL_L10N", "EliteClubView.swift and IosStrings.swift localized across all 5 languages.");
 }
 
-// 3. site/terms/index.html: EN + TR + Google Play + Apple + 6502 m.77 + 5651 developer name
+// 3. site/terms/index.html: EN + TR + Google Play + Apple + 6502 m.52 + 5651 developer name
 const termsPath = join(root, "site", "terms", "index.html");
 const termsHtml = existsSync(termsPath) ? readFileSync(termsPath, "utf8") : "";
 const TERMS_CHECKS = [
@@ -95,7 +95,7 @@ for (const [re, label] of TERMS_CHECKS) {
   }
 }
 if (termsOk) {
-  pass("FPSPAL_TERMS_TR_AND_PLAY", "site/terms/index.html covers EN+TR, Google Play, Apple EULA, 6502 m.77, and 5651 identification.");
+  pass("FPSPAL_TERMS_TR_AND_PLAY", "site/terms/index.html covers EN+TR, Google Play, Apple EULA, 6502 m.52, and 5651 identification.");
 }
 
 // 4. docs/PRIVACY_POLICY.md + site/privacy/index.html: TR iOS/Apple parity + KVKK m.10/m.11
@@ -165,8 +165,32 @@ if (/href="mailto:[^"]*\."/.test(privHtml) || /href="mailto:[^"]*\."/.test(terms
   }
 }
 
+// 6. Paywall legal links & Play Billing obfuscatedAccountId account-binding
+const paywallKtPath = join(root, "app", "src", "main", "kotlin", "com", "huseyindev", "framesafe", "ui", "components", "EliteUpgradeAndCelebration.kt");
+const rootKtPath = join(root, "app", "src", "main", "kotlin", "com", "huseyindev", "framesafe", "ui", "FrameSafeRoot.kt");
+const paywallKt = existsSync(paywallKtPath) ? readFileSync(paywallKtPath, "utf8") : "";
+const rootKt = existsSync(rootKtPath) ? readFileSync(rootKtPath, "utf8") : "";
+let paywallOk = true;
+for (const key of ["settings_privacy_action", "settings_terms_action", "elite_manage_play_subs_action"]) {
+  if (!paywallKt.includes(key)) {
+    fail("FPSPAL_PAYWALL_AND_ACCOUNT_BINDING", `EliteUpgradeAndCelebration.kt missing ${key}`);
+    paywallOk = false;
+  }
+}
+if (!swiftView.includes(".manageSubscriptionsSheet")) {
+  fail("FPSPAL_PAYWALL_AND_ACCOUNT_BINDING", "EliteClubView.swift missing .manageSubscriptionsSheet");
+  paywallOk = false;
+}
+if (!/launchPurchase\([\s\S]{0,220}obfuscatedAccountId/.test(rootKt)) {
+  fail("FPSPAL_PAYWALL_AND_ACCOUNT_BINDING", "FrameSafeRoot.kt does not pass obfuscatedAccountId into launchPurchase(...)");
+  paywallOk = false;
+}
+if (paywallOk) {
+  pass("FPSPAL_PAYWALL_AND_ACCOUNT_BINDING", "Android & iOS paywalls expose legal/manage-subscriptions links and Play Billing binds obfuscatedAccountId.");
+}
+
 if (errors) {
   console.error(`\n${errors} KVKK / 6502 / 5651 compliance check error(s).`);
   process.exit(1);
 }
-console.log("\nOK — All 5 strict 6502 / 5651 / KVKK / iOS-Android billing checks passed.");
+console.log("\nOK — All 6 strict 6502 / 5651 / KVKK / iOS-Android billing checks passed.");

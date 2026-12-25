@@ -8,31 +8,31 @@ NASIL ÇALIŞIR?
 • Konfor modunu seç: Serin & Uzun Pil, Dengeli Akıcı veya Maksimum Stabil FPS.
 • Oyunun kendi menü adlarını kullanan adım adım kontrol listesini takip et; her ayarın yanında tek satırlık "neden" açıklaması bulunur.
 
-OYUN ÖNCESİ KONTROL
-• Canlı pil sıcaklığı, termal durum, pil seviyesi ve şarjdayken oynama uyarısı.
-• Kullanılabilir bellek ve ekran parlaklığı önerileri.
-• Maçtan önce isteğe bağlı Rahatsız Etme (DND) anahtarı. İzni Android ayarlarından sen verirsin ya da hiç kullanmazsın.
-• Oyunu doğrudan FpsPal içinden başlat.
+GÜNLÜK OYUN KOKPİTİ & TERMAL KARNE
+• Ana ekrana eklenen 4x2 hızlı başlatıcı widget ile telefon sıcaklığını gör ve yüklü oyunlarına tek dokunuşla gir.
+• Oyun sırasında ekran üstüne pencere (overlay) çizmeden, yalnızca üst bildirim çekmecesinden modlar arasında hızlıca geçiş yap.
+• Maç öncesinde canlı pil sıcaklığı, termal durum, şarj uyarısı ve isteğe bağlı Rahatsız Etme (DND) anahtarını kontrol et.
+• Maç sonunda cihaz içi termal karne (son 200 maç) al ve istersen paylaşılabilir özet kartı oluştur.
 
 TOPLULUK GERİ BİLDİRİMİ
 • Maçtan sonra işlemcin ve oyun profilin için "Bende Stabil" veya "Isındı" de.
 • Aynı işlemciyi kullanan oyuncuların o profili nasıl değerlendirdiğini gör. Yüzdeler yalnızca yeterli bildirim biriktiğinde gösterilir; bir iki oya dayanan yanıltıcı rakamlar görmezsin.
-• Hesap yok, üyelik yok.
+• Zorunlu hesap yok, üyelik yok. (İsteğe bağlı Google Mail bağlantısıyla ayarlarını yedekleyebilir ve istediğin an tek dokunuşla silebilirsin.)
 
 TASARIMDAN GÜVENLİ VE ŞEFFAF
-• Oyun dosyalarını, OBB verisini veya oyun belleğini asla değiştirmez. Root, mod veya enjekte edilen betik yok.
+• Oyun dosyalarını, OBB verisini veya oyun belleğini asla değiştirmez. Root, mod, ekran üstü pencere veya enjekte edilen betik yok.
 • Reklam yok, takip aracı yok, reklam kimliği yok.
 • Uygulama listeni taramaz; yalnızca desteklenen oyunların yüklü olup olmadığına bakar.
 • Çevrimdışı çalışır. Ayar veritabanı günde en fazla bir kez sessizce yenilenir.
 • Hafif uygulama; pilini arka planda tüketen servis yok.
 
-SÜRÜM 0.2'DE DESTEKLENEN OYUNLAR
-PUBG Mobile, Call of Duty: Mobile, Mobile Legends: Bang Bang, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Free Fire, Roblox ve EA SPORTS FC Mobile gibi popüler oyunlar için reçeteler hazırdır. Hindistan'daki BGMI, Call of Duty: Mobile'ın Garena sürümü ve Vietnam'daki VNG sürümleri gibi bölgesel sürümler de tanınır. Yeni oyunlar ve cihazlar veritabanı güncellemeleriyle eklenir.
+DESTEKLENEN 13 OYUN
+PUBG Mobile, Call of Duty: Mobile, Mobile Legends: Bang Bang, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Free Fire, Roblox, EA SPORTS FC Mobile, Honor of Kings, Wuthering Waves ve Standoff 2 için reçeteler hazırdır. Hindistan'daki BGMI, Call of Duty: Mobile'ın Garena sürümü ve Vietnam'daki VNG sürümleri gibi bölgesel sürümler de tanınır. Ayrıca "+ Oyun Ekle" ile kendi oyunlarını başlatıcıya ekleyebilirsin.
 
 DİLLER
-Uygulama arayüzü Türkçe, İngilizce, Endonezce, Portekizce (Brezilya) ve İspanyolca destekler; uygulama içinden anında değiştirilebilir. Oyun içi ayar reçete kartları Türkçe ve İngilizcedir.
+Uygulama arayüzü ve oyun içi ayar reçeteleri Türkçe, İngilizce, Endonezce, Portekizce (Brezilya) ve İspanyolca destekler; uygulama içinden anında değiştirilebilir.
 
 GERİ BİLDİRİM
-Reçete telefonuna uymadı mı? Ayarlar ekranından GitHub üzerinden bildir ya da huseyinyalciinn@gmail.com adresine yaz. Her bildirim aynı cihazı kullanan bir sonraki oyuncuya yardım eder.
+Eksik oyun, hata veya ayar önerin mi var? Uygulama içinden üyeliksiz 5 saniyede gönder ya da huseyinyalciinn@gmail.com adresine yaz. Her bildirim aynı cihazı kullanan bir sonraki oyuncuya yardım eder.
 
 FpsPal bağımsız bir araçtır. Yukarıda adı geçen oyun yayıncılarının hiçbiriyle bağlantılı değildir, onlar tarafından onaylanmamış veya desteklenmemiştir. Tüm oyun adları ve ticari markalar sahiplerine aittir.

@@ -161,6 +161,23 @@ class BillingSecurityGateTest {
         assertEquals("", api.requests.first().purchaseToken)
     }
 
+    @Test
+    fun currentObfuscatedAccountIdMatchesCloudSyncTokenHash() = runTest {
+        val api = RecordingAccountSyncApi()
+        val vm = createViewModel(api = api, allowClosedTestPreview = false)
+        advanceUntilIdle()
+
+        assertEquals(null, vm.currentObfuscatedAccountId())
+
+        vm.onGoogleAccountSelected("player@gmail.com")
+        advanceUntilIdle()
+
+        val obfId = vm.currentObfuscatedAccountId()
+        assertTrue(obfId != null && Regex("^[0-9a-f]{64}$").matches(obfId))
+        assertEquals(1, api.requests.size)
+        assertEquals(api.requests.first().tokenHash, obfId)
+    }
+
     private fun createViewModel(
         api: RecordingAccountSyncApi,
         allowClosedTestPreview: Boolean

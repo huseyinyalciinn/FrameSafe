@@ -321,7 +321,7 @@
     <string name="notif_channel_fun_desc">Günde 2 kez (13:30 &amp; 21:00) samimi sıcaklık yoklaması ve kapalı test hatırlatmaları.</string>
     <string name="notif_fun_mute_action">Sustur</string>
     <string name="settings_fun_nudges_title">Komik Bildirimler (13:30 &amp; 21:00)</string>
-    <string name="settings_fun_nudges_body">Günde 2 kez tatlı tatlı telefon sıcaklığını yoklayan, 14 gün sayacını hatırlatan samimi bildirimler.</string>
+    <string name="settings_fun_nudges_body">Günde 2 kez tatlı bir dille telefon sıcaklığını yoklayan, 14 gün sayacını hatırlatan samimi bildirimler.</string>
     <string name="settings_fun_nudges_test_cta">Şimdi Komik Bildirim Gönder (Test Et)</string>
     <string name="fun_nudge_1_title">🌡️ Sayın Denek, Sıcaklık Yoklaması!</string>
     <string name="fun_nudge_1_body">Telefonun şu an %1$s — buz gibi yatıyor kanka, bir el oyuna gir de dar boğaz olmasın 😄🔥</string>
@@ -339,4 +339,7 @@
     <string name="fun_nudge_7_body">Sahte temizlik şovu yok! Cihaz Sağlığı sekmesine girip telefonunun gerçek boş RAM gücüne baktın mı?</string>
     <string name="fun_nudge_8_title">🏅 Kadim Tester Rütbe Kontrolü</string>
     <string name="fun_nudge_8_body">Maçtan çıkınca Bende Stabil mi Isındı mı oyla canlar; ortamın tadını çıkarın, byesss! 🚀</string>
+    <string name="settings_terms_action">Koşullar &amp; İptal</string>
+    <string name="settings_support_action">Destek &amp; İade</string>
+    <string name="elite_manage_play_subs_action">Google Play Aboneliğini Yönet / İptal Et</string>
 </resources>

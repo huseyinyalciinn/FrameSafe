@@ -42,10 +42,10 @@ struct SettingsView: View {
                 Button(L10n.tr("settings_delete_confirm", lang: lang), role: .destructive) {
                     Task {
                         let ok = await vm.deleteConnectedAppleAccount()
-                        deleteFeedback = ok ? "Account & cloud data deleted." : "Local session cleared."
+                        deleteFeedback = L10n.tr(ok ? "settings_delete_done_cloud" : "settings_delete_done_local", lang: lang)
                     }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(L10n.tr("common_cancel", lang: lang), role: .cancel) {}
             }
         }
     }
@@ -95,7 +95,7 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundStyle(palette.textSecondary)
                     HStack(spacing: 8) {
-                        Button("Sync Now") {
+                        Button(L10n.tr("settings_sync_now", lang: lang)) {
                             Task { await vm.syncConnectedAppleAccount() }
                         }
                         .font(.caption.bold())

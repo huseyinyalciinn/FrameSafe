@@ -339,4 +339,7 @@
     <string name="fun_nudge_7_body">Zero fake cleaner scores here! Open Device Health to check your real free RAM and heat headroom.</string>
     <string name="fun_nudge_8_title">🏅 Pioneer Tester Check-in</string>
     <string name="fun_nudge_8_body">After your match, tap Runs Smooth or Ran Hot — enjoy the vibes and see you in the next game! 🚀</string>
+    <string name="settings_terms_action">Terms &amp; Cancel</string>
+    <string name="settings_support_action">Support &amp; Refund</string>
+    <string name="elite_manage_play_subs_action">Manage Subscription on Google Play</string>
 </resources>

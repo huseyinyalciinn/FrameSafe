@@ -340,8 +340,15 @@ fun FrameSafeRoot(
                 onSelectPlan = { plan ->
                     val activity = baseContext as? Activity
                     if (activity != null) {
-                        when (val outcome = container.playBillingManager.launchPurchase(activity, plan)) {
-                            BillingLaunchOutcome.LaunchedGooglePlaySheet -> Unit
+                        when (
+                            val outcome = container.playBillingManager.launchPurchase(
+                                activity = activity,
+                                plan = plan,
+                                obfuscatedAccountId = viewModel.currentObfuscatedAccountId()
+                            )
+                        ) {
+                            BillingLaunchOutcome.LaunchedGooglePlaySheet,
+                            BillingLaunchOutcome.UserCanceled -> Unit
                             is BillingLaunchOutcome.EarlyAccessPreviewReady -> {
                                 viewModel.showEarlyAccessConfirmation(outcome.plan)
                             }
@@ -374,6 +381,9 @@ fun FrameSafeRoot(
                 onCancelEarlyAccess = { viewModel.clearEarlyAccessConfirmation() },
                 onConnectGoogle = { launchGoogleAccountPicker() },
                 onRestorePurchases = { container.playBillingManager.restorePurchases() },
+                onOpenPrivacyPolicy = { SystemShortcuts.openPrivacyPolicy(baseContext) },
+                onOpenTermsOfUse = { SystemShortcuts.openTermsOfUse(baseContext) },
+                onManageSubscriptions = { SystemShortcuts.openManageSubscriptions(baseContext) },
                 onDismiss = { viewModel.dismissUpgradeSheet() }
             )
         }
@@ -705,7 +715,10 @@ fun FrameSafeRoot(
                                     initialCategory = FeedbackCategory.IDEA
                                 )
                             },
-                            onOpenPrivacyPolicy = { SystemShortcuts.openPrivacyPolicy(baseContext) }
+                            onOpenPrivacyPolicy = { SystemShortcuts.openPrivacyPolicy(baseContext) },
+                            onOpenTermsOfUse = { SystemShortcuts.openTermsOfUse(baseContext) },
+                            onOpenSupport = { SystemShortcuts.openSupportPage(baseContext) },
+                            onManageSubscriptions = { SystemShortcuts.openManageSubscriptions(baseContext) }
                         )
                     }
                 }
