@@ -6,7 +6,7 @@
     <!-- Navegação Inferior -->
     <string name="nav_games">Jogos</string>
     <string name="nav_device_health">Saúde do Celular</string>
-    <string name="nav_settings">Configurações</string>
+    <string name="nav_settings">Ajustes</string>
 
     <!-- Modos de Conforto -->
     <string name="mode_cool_battery">Frio e Bateria</string>
@@ -341,7 +341,7 @@
     <string name="fun_nudge_8_body">Depois da partida, vote em Rodou Liso ou Esquentou — bom jogo! 🚀</string>
     <string name="settings_terms_action">Termos e Cancelar</string>
     <string name="settings_support_action">Suporte e Reembolso</string>
-    <string name="elite_manage_play_subs_action">Gerenciar Assinatura no Google Play</string>
+    <string name="elite_manage_play_subs_action">Gerenciar assinatura</string>
     <!-- v0.6.0 Upper-League Edition -->
     <string name="nav_elite_club">Clube Elite</string>
     <string name="guide_header_title">Guia Rápido do Cockpit</string>
@@ -451,4 +451,41 @@
     <string name="history_empty_state">Nenhuma sessão concluída ainda. Inicie um jogo pelo FpsPal para ver seu boletim térmico e histórico aqui.</string>
     <string name="action_close">Fechar</string>
     <string name="custom_game_remove_desc">Remover %1$s</string>
+    <!-- v0.8.0 Cockpit de Precisão & Telemetria ao Vivo -->
+    <string name="elite_active_col_pill">ATIVO</string>
+    <string name="health_cooldown_est_format">~%1$d min esfriar</string>
+    <string name="health_power_wireless">Sem fio</string>
+    <string name="health_power_sensor_note">Consumo</string>
+    <string name="health_tile_power">Potência</string>
+    <string name="health_tile_display_fps">Tela Live</string>
+    <string name="health_hz_capped_short">Limite (%1$d Hz)</string>
+    <string name="health_tile_cpu">Núcleos</string>
+    <string name="health_cores_format">%1$d Núcleos</string>
+    <string name="hw_cpu_clusters">Clusters CPU</string>
+    <!-- Clube Elite Progressivo (A -> B -> C), Teste 3 Dias & Área VIP -->
+    <string name="elite_tab_my_vip">Meu VIP</string>
+    <string name="elite_trial_badge_format">%1$d DIAS GRÁTIS</string>
+    <string name="elite_trial_cta_format">Testar %1$d Dias Grátis</string>
+    <string name="elite_trial_sub_caption_format">Primeiros %1$d dias grátis · Depois %2$s · Cancele quando quiser</string>
+    <string name="elite_cancel_anytime_reassurance">Cancele quando quiser, sem compromisso</string>
+    <string name="elite_lifetime_reassurance">Pagamento único · Não renova automaticamente</string>
+    <string name="elite_trial_timeline_title">Como funciona o teste grátis de %1$d dias</string>
+    <string name="elite_trial_step_today">Hoje: R$ 0 · Acesso total Elite &amp; Beast na hora</string>
+    <string name="elite_trial_step_days">Dias 1–%1$d: Explore à vontade e cancele em 1 toque</string>
+    <string name="elite_trial_step_after">Dia %1$d: Seu plano escolhido (%2$s) começa automaticamente</string>
+    <string name="elite_upgrade_to_beast_cta">Subir para Beast Pro</string>
+    <string name="elite_pro_to_beast_kicker">EXCLUSIVO PARA MEMBROS ELITE PRO</string>
+    <string name="elite_pro_to_beast_keeps_note">Seus recursos Elite Pro continuam ativos — mais Raio-X Beast, 4º ícone e cartão Holo S+.</string>
+    <string name="elite_your_active_membership">Sua Assinatura Ativa</string>
+    <string name="elite_compare_pro_vs_beast_title">Seu Plano vs Beast Pro</string>
+    <string name="elite_vip_sanctuary_title">Área VIP Beast Pro</string>
+    <string name="elite_vip_sanctuary_subtitle">Nível máximo ativo. Todos os temas, ícones, técnico térmico e cartão Holo S+ sem distrações.</string>
+    <string name="elite_vip_unlocked_perks_title">Privilégios VIP Ativos</string>
+    <string name="elite_vip_quick_studio">Estúdio Visual</string>
+    <string name="elite_vip_quick_card">Cartão Holo S+</string>
+    <string name="elite_plan_label_monthly">Plano Mensal</string>
+    <string name="elite_plan_label_season">Temporada 3M</string>
+    <string name="elite_plan_label_lifetime">VIP Vitalício</string>
+    <string name="elite_lifetime_sub_warning">Nota: O plano Vitalício não cancela automaticamente uma assinatura Play ativa; gerencie abaixo após o upgrade.</string>
+    <string name="elite_preview_stage_label">Prévia:</string>
 </resources>

@@ -87,14 +87,12 @@ fun FpsPalSegmentedSubTabs(
                             .padding(horizontal = 6.dp, vertical = 8.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
+                        FpsPalAutoFitText(
                             text = label,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
                             color = if (selected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            textAlign = TextAlign.Center
                         )
                     }
                 }

@@ -200,3 +200,29 @@ fun shortComfortModeLabel(mode: ComfortMode): String = when (mode) {
 fun formatTempDeltaCelsius(deltaCelsius: Float, locale: Locale = Locale.getDefault()): String {
     return formatTempDeltaValue(deltaCelsius, useFahrenheit = false, locale = locale)
 }
+
+fun formatLocalePercent(percent: Int, locale: Locale = Locale.getDefault()): String {
+    return if (locale.language.lowercase(Locale.ROOT).startsWith("tr")) {
+        "%$percent"
+    } else {
+        "$percent%"
+    }
+}
+
+fun formatGiBRatio(usedOrAvailGb: Float, totalGb: Float, percent: Int? = null, locale: Locale = Locale.getDefault()): String {
+    val base = String.format(locale, "%.1f / %.1f GiB", usedOrAvailGb, totalGb)
+    return if (percent != null) "$base (${formatLocalePercent(percent, locale)})" else base
+}
+
+fun formatGiBFree(availGb: Float, percent: Int, locale: Locale = Locale.getDefault()): String {
+    return String.format(locale, "%.1f GiB (%s)", availGb, formatLocalePercent(percent, locale))
+}
+
+fun formatThermalHeadroomValue(headroom: Float, forecastSeconds: Int, locale: Locale = Locale.getDefault()): String {
+    val unit = if (locale.language.lowercase(Locale.ROOT).startsWith("tr")) "sn" else "s"
+    return String.format(locale, "%.2f (%d %s)", headroom, forecastSeconds, unit)
+}
+
+fun formatPowerWattsValue(watts: Float, locale: Locale = Locale.getDefault()): String {
+    return String.format(locale, "%.1f W", watts)
+}

@@ -5,6 +5,7 @@ import SwiftUI
 struct EliteClubView: View {
     @EnvironmentObject private var vm: AppViewModel
     @State private var showManageSubscriptions = false
+    @State private var introEligibleIds: Set<String> = []
 
     private let privacyURL = URL(string: "https://huseyinyalciinn.github.io/FrameSafe/privacy/")!
     private let termsURL = URL(string: "https://huseyinyalciinn.github.io/FrameSafe/terms/")!
@@ -28,17 +29,30 @@ struct EliteClubView: View {
             .background(palette.background.ignoresSafeArea())
             .navigationTitle(L10n.tr("tab_elite", lang: lang))
             .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
+            .task(id: vm.storeKit.products.map(\.id)) {
+                var eligible: Set<String> = []
+                for product in vm.storeKit.products {
+                    if let sub = product.subscription,
+                       sub.introductoryOffer?.paymentMode == .freeTrial,
+                       await sub.isEligibleForIntroOffer {
+                        eligible.insert(product.id)
+                    }
+                }
+                introEligibleIds = eligible
+            }
         }
     }
 
     @ViewBuilder
     private func heroHeader(lang: String, palette: FpsPalPalette) -> some View {
+        let isVipSanctuary = vm.membershipTier == .beastPro ||
+            vm.storeKit.activeSku == IosProPlanCatalog.lifetime.skuId
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Image(systemName: "crown.fill")
                     .font(.title2)
                     .foregroundStyle(palette.accent)
-                Text(L10n.tr("elite_title", lang: lang))
+                Text(L10n.tr(isVipSanctuary ? "elite_vip_sanctuary_title" : "elite_title", lang: lang))
                     .font(.title2.bold())
                     .foregroundStyle(palette.textPrimary)
                 Spacer()
@@ -51,7 +65,7 @@ struct EliteClubView: View {
                         .foregroundStyle(palette.accent)
                 }
             }
-            Text(L10n.tr("elite_subtitle", lang: lang))
+            Text(L10n.tr(isVipSanctuary ? "elite_vip_sanctuary_body" : "elite_subtitle", lang: lang))
                 .font(.subheadline)
                 .foregroundStyle(palette.textSecondary)
         }
@@ -153,45 +167,80 @@ struct EliteClubView: View {
 
     @ViewBuilder
     private func plansSection(lang: String, palette: FpsPalPalette) -> some View {
-        VStack(spacing: 10) {
-            ForEach(IosProPlanCatalog.allCases) { plan in
-                let storeProduct = vm.storeKit.products.first(where: { $0.id == plan.skuId })
-                let priceText = storeProduct?.displayPrice ?? plan.fallbackPrice(forLanguageCode: lang)
-                Button {
-                    let appToken = vm.appleAuth.account.map {
-                        ConnectedAppleAccount.deterministicAppAccountToken(forAppleUserId: $0.appleUserId)
-                    }
-                    Task {
-                        await vm.storeKit.purchase(skuId: plan.skuId, appAccountToken: appToken) { tier, sku, jws in
-                            vm.membershipTier = tier
-                            if tier.isPaidTier { vm.setEliteTheme(.eliteGold) }
-                            Task { await vm.syncConnectedAppleAccount() }
-                        }
-                    }
-                } label: {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(planTitle(plan, lang: lang))
-                                .font(.subheadline.bold())
-                                .foregroundStyle(palette.textPrimary)
-                            Text(L10n.tr(plan.isSubscription ? "elite_plan_sub_note" : "elite_plan_lifetime_note", lang: lang))
-                                .font(.caption2)
-                                .foregroundStyle(palette.textSecondary)
-                        }
-                        Spacer()
-                        Text(priceText)
-                            .font(.subheadline.bold())
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(palette.accent, in: Capsule())
-                            .foregroundStyle(.black)
-                    }
-                    .padding(14)
-                    .background(palette.surface, in: RoundedRectangle(cornerRadius: 14))
-                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(palette.border, lineWidth: 1))
+        let visiblePlans: [IosProPlanCatalog] = {
+            if vm.membershipTier == .beastPro || vm.storeKit.activeSku == IosProPlanCatalog.lifetime.skuId {
+                return []
+            }
+            if vm.membershipTier.isPaidTier {
+                if vm.storeKit.activeSku == IosProPlanCatalog.season3m.skuId {
+                    return [.lifetime]
                 }
-                .buttonStyle(.plain)
-                .disabled(vm.storeKit.isBusy)
+                return [.season3m, .lifetime]
+            }
+            return [.season3m, .monthly, .lifetime]
+        }()
+
+        VStack(spacing: 10) {
+            if !visiblePlans.isEmpty {
+                ForEach(visiblePlans) { plan in
+                    let storeProduct = vm.storeKit.products.first(where: { $0.id == plan.skuId })
+                    let priceText = storeProduct?.displayPrice ?? plan.fallbackPrice(forLanguageCode: lang)
+                    let isHero = plan == .season3m && !vm.membershipTier.isPaidTier
+                    Button {
+                        let appToken = vm.appleAuth.account.map {
+                            ConnectedAppleAccount.deterministicAppAccountToken(forAppleUserId: $0.appleUserId)
+                        }
+                        Task {
+                            await vm.storeKit.purchase(skuId: plan.skuId, appAccountToken: appToken) { tier, sku, jws in
+                                vm.membershipTier = tier
+                                if tier.isPaidTier { vm.setEliteTheme(.eliteGold) }
+                                Task { await vm.syncConnectedAppleAccount() }
+                            }
+                        }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    HStack(spacing: 6) {
+                                        Text(planTitle(plan, lang: lang))
+                                            .font(.subheadline.bold())
+                                            .foregroundStyle(palette.textPrimary)
+                                        if plan.isSubscription &&
+                                            !vm.membershipTier.isPaidTier &&
+                                            introEligibleIds.contains(plan.skuId) {
+                                            Text(L10n.tr("elite_trial_badge", lang: lang))
+                                                .font(.caption2.bold())
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 2)
+                                                .background(palette.accentSoft, in: Capsule())
+                                                .foregroundStyle(palette.accent)
+                                        }
+                                    }
+                                    Text(L10n.tr(plan.isSubscription ? "elite_plan_sub_note" : "elite_plan_lifetime_note", lang: lang))
+                                        .font(.caption2)
+                                        .foregroundStyle(palette.textSecondary)
+                                }
+                                Spacer()
+                                Text(priceText)
+                                    .font(.subheadline.bold())
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 6)
+                                    .background(palette.accent, in: Capsule())
+                                    .foregroundStyle(.black)
+                            }
+                            if plan.isSubscription {
+                                Text(L10n.tr("elite_cancel_anytime", lang: lang))
+                                    .font(.caption2)
+                                    .foregroundStyle(palette.textSecondary.opacity(0.85))
+                            }
+                        }
+                        .padding(14)
+                        .background(palette.surface, in: RoundedRectangle(cornerRadius: 14))
+                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(isHero ? palette.accent : palette.border, lineWidth: isHero ? 1.5 : 1))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(vm.storeKit.isBusy)
+                }
             }
 
             if let msg = vm.storeKit.statusMessage {
@@ -204,48 +253,33 @@ struct EliteClubView: View {
 
     @ViewBuilder
     private func legalAndRestoreFooter(lang: String, palette: FpsPalPalette) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Button {
-                Task {
-                    await vm.storeKit.restorePurchases { tier, _, _ in
-                        vm.membershipTier = tier
-                        Task { await vm.syncConnectedAppleAccount() }
-                    }
-                }
-            } label: {
-                Text(L10n.tr("elite_restore", lang: lang))
-                    .font(.subheadline.bold())
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .tint(palette.accent)
-
-            if vm.membershipTier.isPaidTier {
-                Button {
-                    showManageSubscriptions = true
-                } label: {
-                    Text(L10n.tr("elite_manage_subs", lang: lang))
-                        .font(.subheadline.bold())
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .tint(palette.textSecondary)
-            }
-
+        VStack(alignment: .leading, spacing: 8) {
             Text(L10n.tr("elite_legal_note", lang: lang))
                 .font(.caption2)
-                .foregroundStyle(palette.textSecondary)
+                .foregroundStyle(palette.textSecondary.opacity(0.75))
 
-            HStack(spacing: 16) {
+            HStack(spacing: 14) {
+                Button(L10n.tr("elite_restore", lang: lang)) {
+                    Task {
+                        await vm.storeKit.restorePurchases { tier, _, _ in
+                            vm.membershipTier = tier
+                            Task { await vm.syncConnectedAppleAccount() }
+                        }
+                    }
+                }
                 Link(L10n.tr("settings_privacy", lang: lang), destination: privacyURL)
                 Link(L10n.tr("settings_terms", lang: lang), destination: termsURL)
+                if vm.membershipTier.isPaidTier {
+                    Button(L10n.tr("elite_manage_subs", lang: lang)) {
+                        showManageSubscriptions = true
+                    }
+                }
             }
-            .font(.caption.bold())
-            .foregroundStyle(palette.accent)
+            .font(.caption2)
+            .foregroundStyle(palette.textSecondary)
         }
-        .padding(14)
-        .background(palette.surface, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(palette.border, lineWidth: 1))
+        .padding(.horizontal, 4)
+        .padding(.top, 4)
     }
 
     private func planTitle(_ plan: IosProPlanCatalog, lang: String) -> String {

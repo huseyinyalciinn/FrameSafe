@@ -19,8 +19,8 @@
    ```
    - *Not:* Kapalı test döneminde Gmail bağlayan tüm `user_accounts` kayıtları D1'de `founder_tester = 1` olduğu için açık yayında otomatik **`FOUNDER_TESTER_LIFETIME`** olarak ücretsiz Pro kalmaya devam eder.
 4. **5 Taslak SKU'yu Tek Tıkla Etkinleştir (`Play Console → Para kazanın`):**
-   - Abonelikler: `fpspal_pro_monthly` (`49,99 TL/ay`), `fpspal_pro_season_3m` (`119,99 TL/3 ay`), `fpspal_beast_pro_season_3m` (`149,99 TL/3 ay`)
-   - Tek Seferlik Ürünler: `fpspal_pro_lifetime` (`249,99 TL`), `fpspal_beast_pro_lifetime` (`349,99 TL`)
+   - Abonelikler (**her birinde İlk 3 Gün Ücretsiz Deneme — `P3D` teklifi etkin**): `fpspal_pro_monthly` (`49,99 TL/ay`), `fpspal_pro_season_3m` (`119,99 TL/3 ay`), `fpspal_beast_pro_season_3m` (`149,99 TL/3 ay`)
+   - Tek Seferlik Ürünler (denemesiz, yenilenmez): `fpspal_pro_lifetime` (`249,99 TL`), `fpspal_beast_pro_lifetime` (`349,99 TL`)
 5. **Üretim AAB Yüklemesi:**
    - İmzalı `release_upload/FpsPal-0.6.0-vc10.aab` (`-PallowClosedTestPreview=false`, `ALLOW_CLOSED_TEST_PREVIEW = false`, `jar verified.`, `C1` PASSED) paketini *Üretim* kanalına yükle ve `docs/PRODUCTION_ACCESS_KIT.md` yanıtlarıyla başvuruyu gönder.
 

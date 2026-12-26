@@ -28,6 +28,7 @@ jobs:
       - name: Run Strings, Metadata, Site & Worker Tests
         run: |
           node tools/check_strings_xml.mjs
+          node tools/check_ui_typography_budgets.mjs
           node tools/check_store_metadata.mjs
           node tools/check_ios_metadata.mjs
           node tools/build_site.mjs --check

@@ -1,0 +1,1 @@
+v0.8.0: Thêm đồng hồ nhiệt OLED 240°, công suất pin trực tiếp (W/mA), cụm nhân CPU và đo độ mượt màn hình. Thiết kế lại bảng Câu lạc bộ Elite và Studio Biểu tượng 2x2 gọn gàng.

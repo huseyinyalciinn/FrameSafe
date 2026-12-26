@@ -274,7 +274,7 @@
     <string name="custom_game_badge">Senin eklediğin oyun · Hızlı Başlat &amp; Maç Karnesi</string>
     <string name="history_pro_chart_title">90 Günlük Isınma Grafiği (Pro)</string>
     <string name="elite_banner_free_title">Canavar Modu &amp; Elit Kulüp\'e Geç</string>
-    <string name="elite_banner_free_subtitle">Özel Elit temalar, 90 günlük grafik, Altın maç kartı ve sınırsız oyun ekleme.</string>
+    <string name="elite_banner_free_subtitle">Özel Elit temalar, 90 günlük grafik, Altın maç kartı ve 50\'ye kadar özel oyun.</string>
     <string name="elite_banner_active_beast">Canavar Modu Pro Aktif</string>
     <string name="elite_banner_active_pro">FpsPal Elit Pro Aktif</string>
     <string name="elite_banner_active_subtitle">Aşağıdan tek dokunuşla tüm uygulamanın görünümünü değiştir:</string>
@@ -291,7 +291,7 @@
     <string name="elite_perk_beast_exclusive">Canavar Modu derin bakım rehberi ve yeni oyun ayarlarına öncelikli erişim</string>
     <string name="elite_perk_themes">Özel Canavar Ateşi, Şampiyon Altını ve Siber Zümrüt uygulama + widget temaları</string>
     <string name="elite_perk_90d_chart">90 günlük maç geçmişi ve renkli ısınma grafiği</string>
-    <string name="elite_perk_unlimited_games">Telefonundaki tüm oyunları sınırsız ekleme</string>
+    <string name="elite_perk_unlimited_games">Telefonundaki 50\'ye kadar oyunu özel olarak ekleme</string>
     <string name="elite_perk_gold_card">Paylaştığın maç karnelerinde Altın Şampiyon çerçevesi</string>
     <string name="elite_buy_lifetime_format">Ömür Boyu Aç · %1$s</string>
     <string name="elite_buy_season_format">3 Aylık Sezon · %1$s</string>
@@ -305,7 +305,7 @@
     <string name="elite_early_access_confirm">Elit Sürümü Şimdi Aç</string>
     <string name="elite_default_member_name">Şampiyon</string>
     <string name="elite_welcome_title">Teşekkürler %1$s! Elit Kulübe Hoş Geldin</string>
-    <string name="elite_welcome_body_beast">Canavar Modu Pro artık aktif! Yeni Elit görünümün, Altın maç kartların, 90 günlük grafiğin ve sınırsız oyun ekleme açıldı.</string>
+    <string name="elite_welcome_body_beast">Canavar Modu Pro artık aktif! Yeni Elit görünümün, Altın maç kartların, 90 günlük grafiğin ve 50\'ye kadar özel oyun ekleme açıldı.</string>
     <string name="elite_welcome_body_pro">FpsPal Elit Pro artık aktif! Yeni lüks temanın, 90 günlük grafiğinin ve Altın maç kartlarının tadını çıkar.</string>
     <string name="elite_theme_picker_title">Elit Görünümünü Seç</string>
     <string name="elite_welcome_receipt_note">✔ Üyelik onayın ve teşekkür makbuzun %1$s hesabına işlendi</string>
@@ -341,7 +341,7 @@
     <string name="fun_nudge_8_body">Maçtan çıkınca Bende Stabil mi Isındı mı oyla canlar; ortamın tadını çıkarın, byesss! 🚀</string>
     <string name="settings_terms_action">Koşullar &amp; İptal</string>
     <string name="settings_support_action">Destek &amp; İade</string>
-    <string name="elite_manage_play_subs_action">Google Play Aboneliğini Yönet / İptal Et</string>
+    <string name="elite_manage_play_subs_action">Abonelik yönetimi</string>
 
     <!-- v0.6.0 Üst Lig Sürümü: Etkileşimli Rehber, 4 Sekmeli Elit Kulüp, Dinamik Logo & Global Ayarlar -->
     <string name="nav_elite_club">Elit Kulüp</string>
@@ -452,4 +452,41 @@
     <string name="history_empty_state">Henüz tamamlanmış maç kaydı yok. Oyunu FpsPal üzerinden başlattığında termal karnen ve maç geçmişin burada görünür.</string>
     <string name="action_close">Kapat</string>
     <string name="custom_game_remove_desc">%1$s oyununu kaldır</string>
+    <!-- v0.8.0 Taşmasız Kokpit & Canlı Donanım/Güç Telemetrisi -->
+    <string name="elite_active_col_pill">AKTİF</string>
+    <string name="health_cooldown_est_format">~%1$d dk soğuma</string>
+    <string name="health_power_wireless">Kablosuz ısı</string>
+    <string name="health_power_sensor_note">Anlık yük</string>
+    <string name="health_tile_power">Canlı Güç</string>
+    <string name="health_tile_display_fps">Canlı Ekran</string>
+    <string name="health_hz_capped_short">Kısıt (%1$d Hz)</string>
+    <string name="health_tile_cpu">İşlemci</string>
+    <string name="health_cores_format">%1$d Çekirdek</string>
+    <string name="hw_cpu_clusters">Çekirdek Kümesi</string>
+    <!-- Progresif Lüks Elit Kulüp (A -> B -> C), 3 Gün Ücretsiz Deneme & VIP Alanı -->
+    <string name="elite_tab_my_vip">VIP Üyelik</string>
+    <string name="elite_trial_badge_format">İLK %1$d GÜN ÜCRETSİZ</string>
+    <string name="elite_trial_cta_format">%1$d Gün Ücretsiz Dene</string>
+    <string name="elite_trial_sub_caption_format">İlk %1$d gün 0 TL · Sonra %2$s · Dilediğin zaman iptal edebilirsin</string>
+    <string name="elite_cancel_anytime_reassurance">Dilediğin zaman iptal edebilirsin</string>
+    <string name="elite_lifetime_reassurance">Tek seferlik ödeme · Otomatik yenilenmez</string>
+    <string name="elite_trial_timeline_title">%1$d günlük ücretsiz deneme nasıl işler?</string>
+    <string name="elite_trial_step_today">Bugün: 0 TL · Tüm Elit &amp; Canavar özellikler anında açılır</string>
+    <string name="elite_trial_step_days">1–%1$d. Gün: Özgürce dene, dilediğin an tek dokunuşla iptal et</string>
+    <string name="elite_trial_step_after">%1$d. Gün: Memnun kalırsan seçtiğin paket (%2$s) başlar</string>
+    <string name="elite_upgrade_to_beast_cta">Canavar Pro\'ya Yükselt</string>
+    <string name="elite_pro_to_beast_kicker">ELİT PRO ÜYELERİNE ÖZEL YÜKSELTME</string>
+    <string name="elite_pro_to_beast_keeps_note">Tüm Elit Pro hakların korunur — üstüne Canavar Röntgeni, 4. logo ve Holo S+ kart eklenir.</string>
+    <string name="elite_your_active_membership">Aktif Üyeliğin</string>
+    <string name="elite_compare_pro_vs_beast_title">Mevcut Paketin · Canavar Pro</string>
+    <string name="elite_vip_sanctuary_title">Canavar Pro VIP Alanı</string>
+    <string name="elite_vip_sanctuary_subtitle">En üst seviye aktif. Tüm temalar, 4 logo, termal koç ve Holo S+ kartı kalabalıksız şekilde elinin altında.</string>
+    <string name="elite_vip_unlocked_perks_title">Aktif VIP Ayrıcalıkların</string>
+    <string name="elite_vip_quick_studio">Görünüm Stüdyosu</string>
+    <string name="elite_vip_quick_card">Holo S+ Kartım</string>
+    <string name="elite_plan_label_monthly">Aylık Plan</string>
+    <string name="elite_plan_label_season">3 Aylık Sezon</string>
+    <string name="elite_plan_label_lifetime">Ömür Boyu VIP</string>
+    <string name="elite_lifetime_sub_warning">Not: Ömür Boyu paket, mevcut Google Play aboneliğini otomatik kapatmaz; geçiş sonrası alttan iptal edebilirsin.</string>
+    <string name="elite_preview_stage_label">Önizleme:</string>
 </resources>

@@ -1,0 +1,1 @@
+v0.8.0: Added 240° OLED radial thermal gauge, live battery power (W/mA), CPU core cluster topology, and live display frame-pacing probe. Redesigned Elite Club matrix and 2x2 Icon Studio for zero text wrapping at any font scale.

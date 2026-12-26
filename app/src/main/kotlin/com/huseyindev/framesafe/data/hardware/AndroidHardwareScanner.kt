@@ -33,6 +33,9 @@ class AndroidHardwareScanner(
     @Volatile
     private var cachedCpuInfo: CpuInfoData? = null
 
+    @Volatile
+    private var cachedCpuMaxFreqKhz: Map<Int, Long>? = null
+
     override suspend fun scan(): HardwareScanResult = withContext(Dispatchers.IO) {
         val identity = DeviceIdentity(
             manufacturer = Build.MANUFACTURER.orEmpty(),
@@ -45,6 +48,7 @@ class AndroidHardwareScanner(
 
         val gpu = cachedGpuInfo ?: EglGpuProbe.probe().also { cachedGpuInfo = it }
         val cpuInfo = cachedCpuInfo ?: readCpuInfo().also { cachedCpuInfo = it }
+        val cpuTopology = readCpuTopology(fallbackCoreCount = cpuInfo.coreCount)
 
         val socModel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             Build.SOC_MODEL
@@ -88,8 +92,40 @@ class AndroidHardwareScanner(
             battery = battery,
             thermal = thermal,
             preFlight = preFlight,
-            scannedAtEpochMs = System.currentTimeMillis()
+            scannedAtEpochMs = System.currentTimeMillis(),
+            cpuTopology = cpuTopology
         )
+    }
+
+    private fun readCpuTopology(fallbackCoreCount: Int): CpuTopologySnapshot {
+        val coreLimit = Runtime.getRuntime().availableProcessors().coerceIn(1, 16)
+        val maxMap = cachedCpuMaxFreqKhz ?: buildMap {
+            for (core in 0 until coreLimit) {
+                val freq = readSysfsLong("/sys/devices/system/cpu/cpu$core/cpufreq/cpuinfo_max_freq")
+                if (freq != null) put(core, freq)
+            }
+        }.also { if (it.isNotEmpty()) cachedCpuMaxFreqKhz = it }
+
+        if (maxMap.isEmpty()) {
+            return CpuTopologySnapshot(totalCores = fallbackCoreCount.coerceAtLeast(coreLimit))
+        }
+
+        val curMap = buildMap {
+            for (core in maxMap.keys) {
+                val freq = readSysfsLong("/sys/devices/system/cpu/cpu$core/cpufreq/scaling_cur_freq")
+                if (freq != null) put(core, freq)
+            }
+        }
+        return CpuTopologyParser.parseFromSysfsMap(maxMap, curMap)
+    }
+
+    private fun readSysfsLong(path: String): Long? {
+        return try {
+            val file = File(path)
+            if (file.canRead()) file.readText().trim().toLongOrNull() else null
+        } catch (_: Throwable) {
+            null
+        }
     }
 
     private fun readCpuInfo(): CpuInfoData {
@@ -171,10 +207,29 @@ class AndroidHardwareScanner(
             status == BatteryManager.BATTERY_STATUS_CHARGING ||
             status == BatteryManager.BATTERY_STATUS_FULL
 
+        val plugType = when {
+            (plugged and BatteryManager.BATTERY_PLUGGED_WIRELESS) != 0 -> ChargingPlugType.WIRELESS
+            (plugged and BatteryManager.BATTERY_PLUGGED_AC) != 0 -> ChargingPlugType.AC
+            (plugged and BatteryManager.BATTERY_PLUGGED_USB) != 0 -> ChargingPlugType.USB
+            else -> ChargingPlugType.NONE
+        }
+
+        val rawVoltage = intent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1) ?: -1
+        val voltageMv = BatteryPowerNormalizer.normalizeVoltageMillivolts(rawVoltage)
+
+        val bm = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+        val rawCurrent = runCatching {
+            bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) ?: Int.MIN_VALUE
+        }.getOrDefault(Int.MIN_VALUE)
+        val currentMa = BatteryPowerNormalizer.normalizeCurrentMilliamps(rawCurrent)
+
         return BatterySnapshot(
             levelPercent = percent,
             temperatureCelsius = tempC,
-            isCharging = isCharging
+            isCharging = isCharging,
+            voltageMillivolts = voltageMv,
+            currentNowMilliamps = currentMa,
+            chargingPlugType = plugType
         )
     }
 

@@ -1,0 +1,1 @@
+v0.8.0: Nagdagdag ng 240° OLED thermal gauge, live na lakas ng baterya (W/mA), CPU core clusters, at live display smoothness monitor. Inayos ang Elite Club table at 2x2 Icon Studio.

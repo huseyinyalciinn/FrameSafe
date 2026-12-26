@@ -61,7 +61,8 @@ enum class ProPlanCatalog(
     val targetTier: MembershipTier,
     val defaultTheme: EliteTheme,
     val fallbackPriceTr: String,
-    val fallbackPriceUsd: String
+    val fallbackPriceUsd: String,
+    val defaultFreeTrialDays: Int
 ) {
     PRO_MONTHLY(
         skuId = "fpspal_pro_monthly",
@@ -69,7 +70,8 @@ enum class ProPlanCatalog(
         targetTier = MembershipTier.PRO,
         defaultTheme = EliteTheme.ELITE_GOLD,
         fallbackPriceTr = "49,99 TL / ay",
-        fallbackPriceUsd = "$2.99 / mo"
+        fallbackPriceUsd = "$2.99 / mo",
+        defaultFreeTrialDays = 3
     ),
     PRO_SEASON_3M(
         skuId = "fpspal_pro_season_3m",
@@ -77,7 +79,8 @@ enum class ProPlanCatalog(
         targetTier = MembershipTier.PRO,
         defaultTheme = EliteTheme.ELITE_GOLD,
         fallbackPriceTr = "119,99 TL / 3 ay",
-        fallbackPriceUsd = "$3.99 / 3 mo"
+        fallbackPriceUsd = "$3.99 / 3 mo",
+        defaultFreeTrialDays = 3
     ),
     PRO_LIFETIME(
         skuId = "fpspal_pro_lifetime",
@@ -85,7 +88,8 @@ enum class ProPlanCatalog(
         targetTier = MembershipTier.PRO,
         defaultTheme = EliteTheme.ELITE_GOLD,
         fallbackPriceTr = "249,99 TL",
-        fallbackPriceUsd = "$7.99"
+        fallbackPriceUsd = "$7.99",
+        defaultFreeTrialDays = 0
     ),
     BEAST_SEASON_3M(
         skuId = "fpspal_beast_pro_season_3m",
@@ -93,7 +97,8 @@ enum class ProPlanCatalog(
         targetTier = MembershipTier.BEAST_PRO,
         defaultTheme = EliteTheme.BEAST_CRIMSON,
         fallbackPriceTr = "149,99 TL / 3 ay",
-        fallbackPriceUsd = "$4.99 / 3 mo"
+        fallbackPriceUsd = "$4.99 / 3 mo",
+        defaultFreeTrialDays = 3
     ),
     BEAST_LIFETIME(
         skuId = "fpspal_beast_pro_lifetime",
@@ -101,8 +106,11 @@ enum class ProPlanCatalog(
         targetTier = MembershipTier.BEAST_PRO,
         defaultTheme = EliteTheme.BEAST_CRIMSON,
         fallbackPriceTr = "349,99 TL",
-        fallbackPriceUsd = "$11.99"
+        fallbackPriceUsd = "$11.99",
+        defaultFreeTrialDays = 0
     );
+
+    val isSubscription: Boolean get() = productType == "subs"
 
     fun fallbackPriceForLocale(languageCode: String): String {
         return if (languageCode == "tr") fallbackPriceTr else fallbackPriceUsd
@@ -110,6 +118,75 @@ enum class ProPlanCatalog(
 
     companion object {
         fun fromSkuId(skuId: String): ProPlanCatalog? = entries.firstOrNull { it.skuId == skuId }
+    }
+}
+
+object ProgressiveEliteCatalog {
+    private val periodPattern = Regex("P([0-9]+)([DWM])")
+
+    fun visibleTiersFor(currentTier: MembershipTier): List<MembershipTier> = when (currentTier) {
+        MembershipTier.FREE -> listOf(
+            MembershipTier.BEAST_PRO,
+            MembershipTier.PRO,
+            MembershipTier.FREE
+        )
+        MembershipTier.PRO -> listOf(MembershipTier.BEAST_PRO, MembershipTier.PRO)
+        MembershipTier.BEAST_PRO -> listOf(MembershipTier.BEAST_PRO)
+    }
+
+    fun showComparisonMatrix(currentTier: MembershipTier): Boolean {
+        return currentTier != MembershipTier.BEAST_PRO
+    }
+
+    fun comparisonColumnsFor(currentTier: MembershipTier): List<MembershipTier> = when (currentTier) {
+        MembershipTier.FREE -> listOf(
+            MembershipTier.FREE,
+            MembershipTier.PRO,
+            MembershipTier.BEAST_PRO
+        )
+        MembershipTier.PRO -> listOf(MembershipTier.PRO, MembershipTier.BEAST_PRO)
+        MembershipTier.BEAST_PRO -> emptyList()
+    }
+
+    fun upgradeSheetTiersFor(currentTier: MembershipTier): List<MembershipTier> = when (currentTier) {
+        MembershipTier.FREE -> listOf(MembershipTier.BEAST_PRO, MembershipTier.PRO)
+        MembershipTier.PRO -> listOf(MembershipTier.BEAST_PRO)
+        MembershipTier.BEAST_PRO -> emptyList()
+    }
+
+    fun highestTierOf(tiers: Collection<MembershipTier>): MembershipTier = when {
+        MembershipTier.BEAST_PRO in tiers -> MembershipTier.BEAST_PRO
+        MembershipTier.PRO in tiers -> MembershipTier.PRO
+        else -> MembershipTier.FREE
+    }
+
+    fun parseIso8601PeriodDays(period: String?): Int? {
+        val match = periodPattern.matchEntire(period ?: return null) ?: return null
+        val amount = match.groupValues[1].toIntOrNull()?.takeIf { it > 0 } ?: return null
+        val multiplier = when (match.groupValues[2]) {
+            "D" -> 1
+            "W" -> 7
+            "M" -> 30
+            else -> return null
+        }
+        if (amount > Int.MAX_VALUE / multiplier) return null
+        return amount * multiplier
+    }
+
+    fun resolveTrialDaysForDisplay(
+        plan: ProPlanCatalog,
+        currentTier: MembershipTier,
+        isPlayStoreReady: Boolean,
+        liveTrialDays: Int?,
+        allowPreviewFallback: Boolean
+    ): Int {
+        if (!plan.isSubscription) return 0
+        if (isPlayStoreReady) return liveTrialDays?.takeIf { it > 0 } ?: 0
+        return if (allowPreviewFallback && currentTier == MembershipTier.FREE) {
+            plan.defaultFreeTrialDays
+        } else {
+            0
+        }
     }
 }
 

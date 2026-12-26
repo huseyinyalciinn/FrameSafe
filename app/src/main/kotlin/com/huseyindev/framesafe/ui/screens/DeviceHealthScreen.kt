@@ -47,12 +47,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.TextButton
 import com.huseyindev.framesafe.data.session.SessionReportLogic
 import com.huseyindev.framesafe.data.session.ThermalVerdict
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.core.os.ConfigurationCompat
+import com.huseyindev.framesafe.domain.pro.ThermalFpsStaminaEstimator
 import com.huseyindev.framesafe.ui.SessionHistoryUiState
 import com.huseyindev.framesafe.ui.common.formatAppTemp
 import com.huseyindev.framesafe.ui.common.formatAppTempDelta
-import com.huseyindev.framesafe.ui.common.formatTempDeltaCelsius
+import com.huseyindev.framesafe.ui.common.formatGiBFree
+import com.huseyindev.framesafe.ui.common.formatGiBRatio
+import com.huseyindev.framesafe.ui.common.formatLocalePercent
+import com.huseyindev.framesafe.ui.common.formatPowerWattsValue
+import com.huseyindev.framesafe.ui.common.formatThermalHeadroomValue
+import com.huseyindev.framesafe.ui.common.rememberLiveDisplayFramePacing
 import com.huseyindev.framesafe.ui.components.FpsPalAnimatedSectionHost
+import com.huseyindev.framesafe.ui.components.FpsPalAutoFitText
 import com.huseyindev.framesafe.ui.components.FpsPalSegmentedSubTabs
+import com.huseyindev.framesafe.ui.components.FpsPalThermalArcGauge
 import com.huseyindev.framesafe.ui.common.readableSocName
 import com.huseyindev.framesafe.ui.common.thermalLabel
 import com.huseyindev.framesafe.ui.common.thermalStatusColor
@@ -81,6 +91,10 @@ fun DeviceHealthScreen(
     val unknown = stringResource(R.string.hw_unknown)
     val socName = readableSocName(hardware, classification, unknown)
     val tempColor = thermalStatusColor(hardware.thermal.severity, hardware.battery.temperatureCelsius)
+    val activeLocale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    val liveTabActive = selectedSubTab.coerceIn(0, 2) == 0
+    val framePacing = rememberLiveDisplayFramePacing(enabled = liveTabActive)
+    val cooldownMin = ThermalFpsStaminaEstimator.estimateCooldownMinutes(hardware.battery.temperatureCelsius)
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -120,382 +134,484 @@ fun DeviceHealthScreen(
             )
         }
 
-        if (selectedSubTab.coerceIn(0, 2) == 0) {
-        item(key = "live_thermal_card") {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, tempColor.copy(alpha = 0.5f)),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_ui_thermostat),
-                            contentDescription = null,
-                            tint = tempColor
-                        )
-                        Text(
-                            text = stringResource(R.string.health_monitor_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = formatAppTemp(hardware.battery.temperatureCelsius),
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = tempColor
-                        )
-                        Surface(
-                            color = tempColor.copy(alpha = 0.16f),
-                            shape = RoundedCornerShape(10.dp)
-                        ) {
-                            Text(
-                                text = thermalLabel(hardware.thermal.severity),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = tempColor,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
-                        }
-                    }
-
-                    HorizontalDivider(color = FrameSafeColors.OutlineSubtle)
-
-                    val batteryText = if (hardware.battery.isCharging) {
-                        stringResource(R.string.hw_battery_charging, hardware.battery.levelPercent)
-                    } else {
-                        stringResource(R.string.hw_battery_discharging, hardware.battery.levelPercent)
-                    }
-                    HealthSpecRow(
-                        label = stringResource(R.string.hw_battery),
-                        value = batteryText
-                    )
-                    HealthSpecRow(
-                        label = stringResource(R.string.hw_ram),
-                        value = stringResource(
-                            R.string.hw_ram_format,
-                            hardware.memory.availableGb,
-                            hardware.memory.totalGb
-                        )
-                    )
-                    hardware.thermal.thermalHeadroom?.let { headroom ->
-                        HealthSpecRow(
-                            label = stringResource(R.string.hw_thermal_headroom),
-                            value = String.format(
-                                Locale.US,
-                                "%.2f (%ds)",
-                                headroom,
-                                hardware.thermal.headroomForecastSeconds
-                            )
-                        )
-                    }
-                }
-            }
-        }
-
-        beastDiagnostics?.let { diag ->
-            item(key = "beast_xray_card") {
-                BeastDiagnosticCard(
-                    diagnostics = diag,
-                    onOpenStorageSettings = onOpenStorageSettings,
-                    onOpenDeveloperSettings = onOpenDeveloperSettings,
-                    onOpenGeneralSettings = onOpenGeneralSettings,
-                    onOpenBeastCompanionGuide = onOpenBeastCompanionGuide
-                )
-            }
-        }
-
-        item(key = "system_shortcuts_live") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = stringResource(R.string.health_shortcuts_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                OutlinedButton(
-                    onClick = onOpenDisplaySettings,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_ui_brightness_6),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = stringResource(R.string.shortcut_display_settings))
-                }
-                OutlinedButton(
-                    onClick = onOpenBatterySettings,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_ui_battery_charging_full),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = stringResource(R.string.shortcut_battery_settings))
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-        }
-        }
-
-        if (selectedSubTab.coerceIn(0, 2) == 1) {
-        item(key = "hardware_identity_card") {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_ui_memory),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = stringResource(R.string.health_identity_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    HealthSpecRow(
-                        label = stringResource(R.string.hw_device),
-                        value = hardware.identity.displayTitle.ifBlank { unknown }
-                    )
-                    HealthSpecRow(
-                        label = stringResource(R.string.hw_codename),
-                        value = hardware.identity.deviceCodeName.ifBlank { unknown }
-                    )
-                    HealthSpecRow(
-                        label = stringResource(R.string.hw_soc),
-                        value = socName
-                    )
-                    HealthSpecRow(
-                        label = stringResource(R.string.hw_gpu),
-                        value = hardware.gpu.renderer.ifBlank { unknown }
-                    )
-                    HealthSpecRow(
-                        label = stringResource(R.string.hw_display),
-                        value = stringResource(
-                            R.string.hw_display_format,
-                            hardware.display.currentRefreshRateHz,
-                            hardware.display.widthPx,
-                            hardware.display.heightPx
-                        )
-                    )
-                    if (hardware.display.supportedRefreshRatesHz.isNotEmpty()) {
-                        HealthSpecRow(
-                            label = stringResource(R.string.hw_supported_hz),
-                            value = hardware.display.supportedRefreshRatesHz.joinToString(" / ") { "${it} Hz" }
-                        )
-                    }
-                    HealthSpecRow(
-                        label = stringResource(R.string.hw_android),
-                        value = "Android ${hardware.identity.androidRelease} (API ${hardware.identity.sdkInt})"
-                    )
-                    classification?.let { cls ->
-                        HealthSpecRow(
-                            label = stringResource(R.string.hw_tier),
-                            value = tierLabel(cls.effectiveTier)
-                        )
-                    }
-                }
-            }
-        }
-
-        item(key = "comfort_guide_card") {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_ui_health_and_safety),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary
-                        )
-                        Text(
-                            text = stringResource(R.string.health_guide_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    listOf(
-                        R.string.health_guide_tip_1,
-                        R.string.health_guide_tip_2,
-                        R.string.health_guide_tip_3,
-                        R.string.health_guide_tip_4
-                    ).forEach { tipRes ->
-                        Text(
-                            text = "• ${stringResource(tipRes)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
-
-        }
-
-        if (selectedSubTab.coerceIn(0, 2) == 2) {
-        if (sessionHistory.visible.isEmpty()) {
-            item(key = "session_history_empty") {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = stringResource(R.string.history_empty_state),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-            }
-        }
-        if (sessionHistory.visible.isNotEmpty()) {
-            item(key = "session_history_card") {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(R.string.history_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            TextButton(onClick = onClearSessionHistory) {
-                                Text(
-                                    text = stringResource(R.string.history_clear),
-                                    style = MaterialTheme.typography.labelMedium
-                                )
-                            }
-                        }
-
-                        sessionHistory.visible.take(5).forEach { entry ->
-                            val verdict = SessionReportLogic.verdict(entry)
-                            val dotColor = when (verdict) {
-                                ThermalVerdict.COOL -> FrameSafeColors.Success
-                                ThermalVerdict.WARM -> FrameSafeColors.Warning
-                                ThermalVerdict.HOT -> FrameSafeColors.Danger
-                                ThermalVerdict.UNKNOWN -> MaterialTheme.colorScheme.primary
-                            }
-                            val tempPart = if (entry.deltaTempCelsius != null) {
-                                formatAppTempDelta(entry.deltaTempCelsius)
-                            } else {
-                                stringResource(R.string.hw_unknown)
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+        item(key = "health_animated_section") {
+            FpsPalAnimatedSectionHost(selectedIndex = selectedSubTab.coerceIn(0, 2)) { page ->
+                when (page) {
+                    0 -> {
+                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, tempColor.copy(alpha = 0.55f)),
+                                shape = RoundedCornerShape(18.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(10.dp)
-                                        .background(dotColor, CircleShape)
-                                )
-                                Text(
-                                    text = stringResource(
-                                        R.string.history_row,
-                                        entry.gameTitle,
-                                        entry.durationMinutes,
-                                        tempPart
-                                    ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_ui_thermostat),
+                                            contentDescription = null,
+                                            tint = tempColor
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.health_monitor_title),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+
+                                    FpsPalThermalArcGauge(
+                                        tempCelsius = hardware.battery.temperatureCelsius,
+                                        formattedTemp = formatAppTemp(hardware.battery.temperatureCelsius),
+                                        statusLabel = thermalLabel(hardware.thermal.severity),
+                                        accentColor = tempColor,
+                                        subCaption = if (cooldownMin > 0) {
+                                            stringResource(R.string.health_cooldown_est_format, cooldownMin)
+                                        } else {
+                                            null
+                                        }
+                                    )
+
+                                    // Live 3-Tile Silicon, Electrical Power & Display Pacing Telemetry Row
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        val watts = hardware.battery.estimatedPowerWatts
+                                        val powerText = watts?.let { formatPowerWattsValue(it, activeLocale) }
+                                            ?: stringResource(R.string.hw_unknown)
+                                        val powerSub = if (hardware.battery.isWirelessCharging) {
+                                            stringResource(R.string.health_power_wireless)
+                                        } else if (hardware.battery.currentNowMilliamps != null) {
+                                            String.format(activeLocale, "%.0f mA", kotlin.math.abs(hardware.battery.currentNowMilliamps))
+                                        } else {
+                                            stringResource(R.string.health_power_sensor_note)
+                                        }
+                                        LiveTelemetryMiniTile(
+                                            label = stringResource(R.string.health_tile_power),
+                                            value = powerText,
+                                            sub = powerSub,
+                                            accent = if (watts != null && watts >= 5.5f) FrameSafeColors.Warning else FrameSafeColors.Info,
+                                            modifier = Modifier.weight(1f)
+                                        )
+
+                                        val maxSupportedHz = hardware.display.supportedRefreshRatesHz.maxOrNull()
+                                            ?: hardware.display.currentRefreshRateHz
+                                        val isHzCapped = maxSupportedHz >= 90 && hardware.display.currentRefreshRateHz <= 60
+                                        val fpsVal = if (framePacing.sampleCount >= 12) {
+                                            "${framePacing.measuredFps} FPS"
+                                        } else {
+                                            "${hardware.display.currentRefreshRateHz} Hz"
+                                        }
+                                        val fpsSub = if (isHzCapped) {
+                                            stringResource(R.string.health_hz_capped_short, maxSupportedHz)
+                                        } else if (framePacing.sampleCount >= 12) {
+                                            formatLocalePercent(framePacing.smoothnessPercent, activeLocale)
+                                        } else {
+                                            "${hardware.display.currentRefreshRateHz} Hz"
+                                        }
+                                        LiveTelemetryMiniTile(
+                                            label = stringResource(R.string.health_tile_display_fps),
+                                            value = fpsVal,
+                                            sub = fpsSub,
+                                            accent = if (isHzCapped) FrameSafeColors.Warning else FrameSafeColors.Success,
+                                            modifier = Modifier.weight(1f)
+                                        )
+
+                                        val coresText = if (hardware.cpuTopology.totalCores > 0) {
+                                            stringResource(R.string.health_cores_format, hardware.cpuTopology.totalCores)
+                                        } else {
+                                            unknown
+                                        }
+                                        val topGhz = hardware.cpuTopology.clusters.firstOrNull()?.maxFreqMhz?.let {
+                                            String.format(activeLocale, "%.2f GHz", it / 1000f)
+                                        } ?: socName
+                                        LiveTelemetryMiniTile(
+                                            label = stringResource(R.string.health_tile_cpu),
+                                            value = coresText,
+                                            sub = topGhz,
+                                            accent = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+
+                                    HorizontalDivider(color = FrameSafeColors.OutlineSubtle)
+
+                                    val batteryText = if (hardware.battery.isCharging) {
+                                        stringResource(R.string.hw_battery_charging, hardware.battery.levelPercent)
+                                    } else {
+                                        stringResource(R.string.hw_battery_discharging, hardware.battery.levelPercent)
+                                    }
+                                    HealthSpecRow(
+                                        label = stringResource(R.string.hw_battery),
+                                        value = batteryText
+                                    )
+                                    HealthSpecRow(
+                                        label = stringResource(R.string.hw_ram),
+                                        value = stringResource(
+                                            R.string.hw_ram_format,
+                                            hardware.memory.availableGb,
+                                            hardware.memory.totalGb
+                                        )
+                                    )
+                                    val clusterLine = hardware.cpuTopology.formatSummary(activeLocale)
+                                    if (clusterLine.isNotBlank()) {
+                                        HealthSpecRow(
+                                            label = stringResource(R.string.hw_cpu_clusters),
+                                            value = clusterLine
+                                        )
+                                    }
+                                    hardware.thermal.thermalHeadroom?.let { headroom ->
+                                        HealthSpecRow(
+                                            label = stringResource(R.string.hw_thermal_headroom),
+                                            value = formatThermalHeadroomValue(
+                                                headroom = headroom,
+                                                forecastSeconds = hardware.thermal.headroomForecastSeconds,
+                                                locale = activeLocale
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+
+                            beastDiagnostics?.let { diag ->
+                                BeastDiagnosticCard(
+                                    diagnostics = diag,
+                                    locale = activeLocale,
+                                    onOpenStorageSettings = onOpenStorageSettings,
+                                    onOpenDeveloperSettings = onOpenDeveloperSettings,
+                                    onOpenGeneralSettings = onOpenGeneralSettings,
+                                    onOpenBeastCompanionGuide = onOpenBeastCompanionGuide
                                 )
                             }
+
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = stringResource(R.string.health_shortcuts_title),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                OutlinedButton(
+                                    onClick = onOpenDisplaySettings,
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_ui_brightness_6),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(text = stringResource(R.string.shortcut_display_settings))
+                                }
+                                OutlinedButton(
+                                    onClick = onOpenBatterySettings,
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_ui_battery_charging_full),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(text = stringResource(R.string.shortcut_battery_settings))
+                                }
+                                Spacer(modifier = Modifier.height(12.dp))
+                            }
                         }
+                    }
 
-                        sessionHistory.stats.take(3).forEach { stat ->
-                            val avgStr = stat.avgDeltaCelsius?.let { formatAppTempDelta(it) }
-                                ?: stringResource(R.string.hw_unknown)
-                            Text(
-                                text = stringResource(
-                                    R.string.history_game_stats,
-                                    stat.gameTitle,
-                                    stat.sessions,
-                                    avgStr
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                    1 -> {
+                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
+                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_ui_memory),
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.health_identity_title),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+
+                                    HealthSpecRow(
+                                        label = stringResource(R.string.hw_device),
+                                        value = hardware.identity.displayTitle.ifBlank { unknown }
+                                    )
+                                    HealthSpecRow(
+                                        label = stringResource(R.string.hw_codename),
+                                        value = hardware.identity.deviceCodeName.ifBlank { unknown }
+                                    )
+                                    HealthSpecRow(
+                                        label = stringResource(R.string.hw_soc),
+                                        value = socName
+                                    )
+                                    val clusterSummary = hardware.cpuTopology.formatSummary(activeLocale)
+                                    if (clusterSummary.isNotBlank()) {
+                                        HealthSpecRow(
+                                            label = stringResource(R.string.hw_cpu_clusters),
+                                            value = clusterSummary
+                                        )
+                                    }
+                                    HealthSpecRow(
+                                        label = stringResource(R.string.hw_gpu),
+                                        value = hardware.gpu.renderer.ifBlank { unknown }
+                                    )
+                                    HealthSpecRow(
+                                        label = stringResource(R.string.hw_display),
+                                        value = stringResource(
+                                            R.string.hw_display_format,
+                                            hardware.display.currentRefreshRateHz,
+                                            hardware.display.widthPx,
+                                            hardware.display.heightPx
+                                        )
+                                    )
+                                    if (hardware.display.supportedRefreshRatesHz.isNotEmpty()) {
+                                        HealthSpecRow(
+                                            label = stringResource(R.string.hw_supported_hz),
+                                            value = hardware.display.supportedRefreshRatesHz.joinToString(" / ") { "${it} Hz" }
+                                        )
+                                    }
+                                    HealthSpecRow(
+                                        label = stringResource(R.string.hw_android),
+                                        value = "Android ${hardware.identity.androidRelease} (API ${hardware.identity.sdkInt})"
+                                    )
+                                    classification?.let { cls ->
+                                        HealthSpecRow(
+                                            label = stringResource(R.string.hw_tier),
+                                            value = tierLabel(cls.effectiveTier)
+                                        )
+                                    }
+                                }
+                            }
+
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
+                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_ui_health_and_safety),
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.secondary
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.health_guide_title),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                    listOf(
+                                        R.string.health_guide_tip_1,
+                                        R.string.health_guide_tip_2,
+                                        R.string.health_guide_tip_3,
+                                        R.string.health_guide_tip_4
+                                    ).forEach { tipRes ->
+                                        Text(
+                                            text = "• ${stringResource(tipRes)}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
                         }
+                    }
 
-                        Text(
-                            text = stringResource(R.string.history_window_note, sessionHistory.windowDays),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    else -> {
+                        if (sessionHistory.visible.isEmpty()) {
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
+                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.history_empty_state),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
+                        } else {
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.history_title),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        TextButton(onClick = onClearSessionHistory) {
+                                            Text(
+                                                text = stringResource(R.string.history_clear),
+                                                style = MaterialTheme.typography.labelMedium
+                                            )
+                                        }
+                                    }
 
-                        if (!sessionHistory.isPro) {
-                            Text(
-                                text = stringResource(R.string.history_pro_teaser),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        } else if (sessionHistory.visible.isNotEmpty()) {
-                            ProHeatTrendBarChart(entries = sessionHistory.visible.take(12).reversed())
+                                    sessionHistory.visible.take(5).forEach { entry ->
+                                        val verdict = SessionReportLogic.verdict(entry)
+                                        val dotColor = when (verdict) {
+                                            ThermalVerdict.COOL -> FrameSafeColors.Success
+                                            ThermalVerdict.WARM -> FrameSafeColors.Warning
+                                            ThermalVerdict.HOT -> FrameSafeColors.Danger
+                                            ThermalVerdict.UNKNOWN -> MaterialTheme.colorScheme.primary
+                                        }
+                                        val tempPart = if (entry.deltaTempCelsius != null) {
+                                            formatAppTempDelta(entry.deltaTempCelsius)
+                                        } else {
+                                            stringResource(R.string.hw_unknown)
+                                        }
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(10.dp)
+                                                    .background(dotColor, CircleShape)
+                                            )
+                                            Text(
+                                                text = stringResource(
+                                                    R.string.history_row,
+                                                    entry.gameTitle,
+                                                    entry.durationMinutes,
+                                                    tempPart
+                                                ),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
+                                    }
+
+                                    sessionHistory.stats.take(3).forEach { stat ->
+                                        val avgStr = stat.avgDeltaCelsius?.let { formatAppTempDelta(it) }
+                                            ?: stringResource(R.string.hw_unknown)
+                                        Text(
+                                            text = stringResource(
+                                                R.string.history_game_stats,
+                                                stat.gameTitle,
+                                                stat.sessions,
+                                                avgStr
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+
+                                    Text(
+                                        text = stringResource(R.string.history_window_note, sessionHistory.windowDays),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+
+                                    if (!sessionHistory.isPro) {
+                                        Text(
+                                            text = stringResource(R.string.history_pro_teaser),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    } else if (sessionHistory.visible.isNotEmpty()) {
+                                        ProHeatTrendBarChart(entries = sessionHistory.visible.take(12).reversed())
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LiveTelemetryMiniTile(
+    label: String,
+    value: String,
+    sub: String,
+    accent: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.background,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
+        shape = RoundedCornerShape(12.dp),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 9.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            FpsPalAutoFitText(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+            FpsPalAutoFitText(
+                text = value,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.ExtraBold,
+                color = accent,
+                textAlign = TextAlign.Center
+            )
+            FpsPalAutoFitText(
+                text = sub,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
@@ -503,6 +619,7 @@ fun DeviceHealthScreen(
 @Composable
 private fun BeastDiagnosticCard(
     diagnostics: BeastDiagnosticSnapshot,
+    locale: Locale,
     onOpenStorageSettings: () -> Unit,
     onOpenDeveloperSettings: () -> Unit,
     onOpenGeneralSettings: () -> Unit,
@@ -576,16 +693,15 @@ private fun BeastDiagnosticCard(
             val ramTotalGb = diagnostics.memInfo.memTotalMb / 1024f
             HealthSpecRow(
                 label = stringResource(R.string.beast_xray_metric_ram),
-                value = String.format(Locale.US, "%.1f / %.1f GiB", ramAvailGb, ramTotalGb)
+                value = formatGiBRatio(ramAvailGb, ramTotalGb, locale = locale)
             )
 
             val swapText = if (diagnostics.memInfo.swapTotalKb > 0L) {
-                String.format(
-                    Locale.US,
-                    "%.1f / %.1f GiB (%d%%)",
-                    diagnostics.memInfo.swapUsedMb / 1024f,
-                    diagnostics.memInfo.swapTotalMb / 1024f,
-                    (diagnostics.memInfo.swapUsedRatio * 100f).toInt()
+                formatGiBRatio(
+                    usedOrAvailGb = diagnostics.memInfo.swapUsedMb / 1024f,
+                    totalGb = diagnostics.memInfo.swapTotalMb / 1024f,
+                    percent = (diagnostics.memInfo.swapUsedRatio * 100f).toInt(),
+                    locale = locale
                 )
             } else {
                 stringResource(R.string.beast_xray_swap_off)
@@ -598,7 +714,7 @@ private fun BeastDiagnosticCard(
             val storageFreePct = (diagnostics.storage.freeRatio * 100f).toInt()
             HealthSpecRow(
                 label = stringResource(R.string.beast_xray_metric_storage),
-                value = String.format(Locale.US, "%.1f GiB (%d%%)", diagnostics.storage.availableGb, storageFreePct)
+                value = formatGiBFree(diagnostics.storage.availableGb, storageFreePct, locale = locale)
             )
 
             if (!hasIssues) {

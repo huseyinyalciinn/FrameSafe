@@ -234,7 +234,7 @@ function baseStyle(w, h) {
     overflow: hidden; background: #0B1017;
   }
   .phone-screen img {
-    width: 101.4%; height: auto; display: block; object-fit: cover; object-position: left top;
+    width: 102.4%; height: auto; display: block; object-fit: cover; object-position: left top;
   }
   `;
 }
@@ -363,6 +363,11 @@ function buildFeatureGraphicHtml(locale, heroImg) {
     ? "PUBG, MLBB, Genshin, CoD Mobile ve 13 oyunda işlemcine özel adım adım FPS ayar reçetesi."
     : "Chipset-matched FPS & thermal guides for PUBG, MLBB, Genshin, CoD Mobile & 13 games.";
   const pills = tr ? ["60 / 90 / 120 FPS", "Dosyaya Dokunmaz", "Reklamsız"] : ["60 / 90 / 120 FPS", "Zero File Edits", "No Ads"];
+  const featureGames = [
+    { name: "PUBG Mobile", mode: tr ? "Dengeli · 90 FPS" : "Balanced · 90 FPS", color: "#38BDF8", glyph: SVG_IC.target },
+    { name: "Mobile Legends", mode: tr ? "Maks Stabil · 60 FPS" : "Max Stable · 60 FPS", color: "#A78BFA", glyph: SVG_IC.shield },
+    { name: "Genshin Impact", mode: tr ? "Serin · 60 FPS" : "Cool · 60 FPS", color: "#4ADE80", glyph: SVG_IC.spark },
+  ];
 
   return `<!doctype html><html><head><meta charset="utf-8" /><style>
     ${baseStyle(1024, 500)}
@@ -383,10 +388,10 @@ function buildFeatureGraphicHtml(locale, heroImg) {
       background: rgba(63,185,80,0.14); border: 1px solid rgba(74,222,128,0.45); color: #86EFAC;
     }
     .phone-wrap {
-      position: absolute; right: 44px; top: 24px; width: 348px; height: 520px;
-      border-radius: 34px; padding: 9px; z-index: 2;
+      position: absolute; right: 42px; top: 22px; width: 356px; height: 456px;
+      border-radius: 30px; padding: 8px; z-index: 2;
     }
-    .phone-screen { width: 100%; height: 100%; border-radius: 26px; }
+    .phone-screen { width: 100%; height: 100%; border-radius: 22px; }
   </style></head><body>
     <div class="stage">
       <div class="orb" style="width:380px;height:380px;right:-40px;top:-60px;background:rgba(56,189,248,0.22);"></div>
@@ -400,7 +405,43 @@ function buildFeatureGraphicHtml(locale, heroImg) {
         <div class="pills">${pills.map((p) => `<span class="pill">✓ ${p}</span>`).join("")}</div>
       </div>
       <div class="phone-shell phone-wrap">
-        <div class="phone-screen">${buildMultiGameCockpitMockup(tr)}</div>
+        <div class="phone-screen">
+          <div style="width:100%;height:100%;background:#0B1017;padding:16px 14px;display:flex;flex-direction:column;gap:10px;color:#E6EDF3;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                ${SHARED_LOGO_SVG(28)}
+                <div>
+                  <div style="font-size:16px;font-weight:900;line-height:1.1;">FpsPal</div>
+                  <div style="font-size:10px;color:#8B949E;font-weight:600;">${tr ? "13 Oyun · 76 İşlemci" : "13 Games · 76 Chips"}</div>
+                </div>
+              </div>
+              <div style="padding:4px 10px;border-radius:999px;background:rgba(63,185,80,0.16);border:1px solid rgba(63,185,80,0.5);font-size:11px;font-weight:800;color:#7EE787;">● ${tr ? "33,4°C" : "33.4°C"}</div>
+            </div>
+            <div style="background:#161B22;border:1px solid #30363D;border-radius:12px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:12px;font-weight:800;">Snapdragon · Exynos · Apple</div>
+                <div style="font-size:10px;color:#8B949E;">${tr ? "Canlı Güç · Çekirdek Kümesi · 120 Hz" : "Live Power · CPU Clusters · 120 Hz"}</div>
+              </div>
+              <div style="padding:3px 8px;border-radius:6px;background:rgba(56,189,248,0.15);color:#7DD3FC;font-size:10.5px;font-weight:800;">90–120 FPS</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${featureGames.map((g) => `
+                <div style="background:#161B22;border:1px solid #30363D;border-radius:13px;padding:9px 10px;display:flex;align-items:center;gap:10px;">
+                  <div style="width:34px;height:34px;border-radius:10px;background:#0F172A;border:1.5px solid ${g.color};display:flex;align-items:center;justify-content:center;color:${g.color};flex-shrink:0;">${g.glyph}</div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-size:13.5px;font-weight:800;color:#F8FAFC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.name}</div>
+                    <div style="font-size:10.5px;font-weight:700;color:${g.color};white-space:nowrap;">${g.mode}</div>
+                  </div>
+                  <div style="padding:6px 10px;border-radius:8px;background:#3FB950;color:#041D0B;font-size:11px;font-weight:900;white-space:nowrap;">▶ ${tr ? "Oyna" : "Play"}</div>
+                </div>
+              `).join("")}
+            </div>
+            <div style="margin-top:auto;background:rgba(16,42,38,0.85);border:1px solid rgba(74,222,128,0.45);border-radius:11px;padding:8px 11px;display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:11.5px;font-weight:800;color:#86EFAC;">${tr ? "✓ ~45 dk Sabit FPS Penceresi" : "✓ ~45 min Steady FPS Window"}</div>
+              <div style="font-size:13px;font-weight:900;color:#86EFAC;">S+</div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </body></html>`;
@@ -542,97 +583,100 @@ function buildAllSlides(locale, raw) {
     `,
   });
 
-  // SLIDE 2 — INTERACTIVE CHECKED SETTINGS + HIGH FPS READY (REAL SM-G975F SCREENSHOT!)
+  // SLIDE 2 — INTERACTIVE CHECKED SETTINGS + HIGH FPS READY (ZERO-OVERLAP TOP BAR)
   const s2 = slideShell({
     theme: "emerald",
     kicker: tr ? "DOKUN · İŞARETLE · YÜKSEK FPS" : "TAP · CHECK OFF · HIGH FPS",
     title: tr ? `Ayarları İşaretle,<br/><span class="grad-text">Yüksek FPS'ye Hazırlan</span>` : `Check Off Settings,<br/><span class="grad-text">Lock In High FPS</span>`,
     sub: tr ? "Önerilen oyun ayarlarına dokunup işaretledikçe canlı FPS hazırlık durumunu anında gör." : "Tick each recommended in-game setting to track your live high-FPS readiness.",
     bodyHtml: `
-      <div class="phone-shell" style="width:760px;height:1320px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:164px;transform:rotate(1.1deg);">
+      <div style="position:absolute;top:0;left:0;right:0;display:flex;gap:16px;justify-content:center;z-index:11;">
+        <div class="glass" style="flex:1.25;padding:16px 20px;border-radius:20px;border-color:rgba(74,222,128,0.75);">
+          <div style="font-size:22px;font-weight:900;color:#86EFAC;">✓ ${tr ? "Yenileme Hızı → Yüksek (60 FPS)" : "Refresh Rate → High (60 FPS)"}</div>
+          <div style="font-size:16px;color:#CBD5E1;margin-top:3px;">${tr ? "Tıklanabilir liste · Hedef FPS hazırlığı" : "Tappable checklist · Target FPS setup"}</div>
+        </div>
+        <div class="glass" style="flex:0.85;padding:16px 20px;border-radius:20px;border-color:rgba(56,189,248,0.72);">
+          <div style="font-size:22px;font-weight:900;color:#7DD3FC;">${tr ? "3 Akıllı Mod" : "3 Smart Modes"}</div>
+          <div style="font-size:16px;color:#CBD5E1;margin-top:3px;">${tr ? "Serin · Dengeli · Maks FPS" : "Cool · Balanced · Max FPS"}</div>
+        </div>
+      </div>
+      <div class="phone-shell" style="width:760px;height:1320px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:138px;">
         <div class="phone-screen" style="width:100%;height:100%;border-radius:42px 42px 0 0;"><img src="${raw.s02}"/></div>
-      </div>
-      <div class="glass" style="position:absolute;left:-6px;top:16px;padding:18px 24px;border-radius:22px;border-color:rgba(74,222,128,0.75);transform:rotate(-2deg);z-index:11;">
-        <div style="font-size:26px;font-weight:900;color:#86EFAC;">✓ ${tr ? "Yenileme Hızı → Yüksek (60 FPS)" : "Refresh Rate → High (60 FPS)"}</div>
-        <div style="font-size:18px;color:#CBD5E1;margin-top:3px;">${tr ? "Tıklanabilir liste · Hedef FPS hazırlığı" : "Tappable checklist · Target FPS setup"}</div>
-      </div>
-      <div class="glass" style="position:absolute;right:-6px;top:16px;padding:18px 24px;border-radius:22px;border-color:rgba(56,189,248,0.72);transform:rotate(2deg);z-index:11;">
-        <div style="font-size:26px;font-weight:900;color:#7DD3FC;">${tr ? "3 Akıllı Mod" : "3 Smart Modes"}</div>
-        <div style="font-size:18px;color:#CBD5E1;margin-top:3px;">${tr ? "Serin · Dengeli · Maks Stabil FPS" : "Cool · Balanced · Max Stable FPS"}</div>
-      </div>
-      <div class="glass" style="position:absolute;left:50%;transform:translateX(-50%);bottom:66px;padding:18px 34px;border-radius:999px;border-color:rgba(74,222,128,0.78);z-index:11;white-space:nowrap;">
-        <span style="font-size:26px;font-weight:900;color:#86EFAC;">✓ ${tr ? "Yüksek FPS Profili Aktif" : "High-FPS Profile Active"} · </span>
-        <span style="font-size:22px;color:#E2E8F0;font-weight:700;">${tr ? "Oyunun kendi menüsünde güvenli" : "Safe inside the game's own menu"}</span>
       </div>
     `,
   });
 
-  // SLIDE 3 — WHY EVERY SETTING? ZOOM CALLOUTS
+  // SLIDE 3 — WHY EVERY SETTING? ZERO-OVERLAP HEADER CALLOUTS
   const s3 = slideShell({
     theme: "cyan",
     kicker: tr ? "ŞEFFAF AYAR MANTIĞI" : "TRANSPARENT SETTINGS",
     title: tr ? `Her Ayarın<br/><span class="grad-text">Açık Bir Nedeni Var</span>` : `Every Setting<br/><span class="grad-text">Clearly Explained</span>`,
     sub: tr ? "Körlemesine kopyala-yapıştır yok: her seçeneğin ısıya ve FPS'ye etkisini gör." : "No blind copying: see how each option affects GPU heat and stability.",
     bodyHtml: `
-      <div class="phone-shell" style="width:760px;height:1420px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:68px;">
+      <div style="position:absolute;top:0;left:0;right:0;display:flex;gap:16px;justify-content:center;z-index:12;">
+        <div class="glass" style="flex:1;padding:16px 20px;border-radius:20px;border-color:rgba(74,222,128,0.65);">
+          <div style="font-size:15px;font-weight:800;color:#86EFAC;letter-spacing:1px;">${tr ? "NEDEN KAPALI?" : "WHY DISABLE?"}</div>
+          <div style="font-size:24px;font-weight:900;margin:4px 0;">${tr ? "Gölgeler → Kapalı" : "Shadows → Disable"}</div>
+          <div style="font-size:16px;color:#CBD5E1;line-height:1.3;">${tr ? "Ani GPU sıçramasını ve kasa ısısını azaltır." : "Prevents sudden GPU spikes in team fights."}</div>
+        </div>
+        <div class="glass" style="flex:1;padding:16px 20px;border-radius:20px;border-color:rgba(56,189,248,0.65);">
+          <div style="font-size:15px;font-weight:800;color:#7DD3FC;letter-spacing:1px;">${tr ? "SICAKLIK ETKİSİ" : "THERMAL IMPACT"}</div>
+          <div style="font-size:24px;font-weight:900;margin:4px 0;">${tr ? "HD Modu → Kapalı" : "HD Mode → Off"}</div>
+          <div style="font-size:16px;color:#CBD5E1;line-height:1.3;">${tr ? "Uzun maçlarda kare hızını daha düz tutar." : "Keeps frame pacing flatter in long matches."}</div>
+        </div>
+      </div>
+      <div class="phone-shell" style="width:760px;height:1290px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:164px;">
         <div class="phone-screen" style="width:100%;height:100%;border-radius:42px 42px 0 0;"><img src="${raw.s03}"/></div>
-      </div>
-      <div class="glass" style="position:absolute;right:-10px;top:315px;width:410px;padding:20px 24px;border-radius:24px;border-color:rgba(74,222,128,0.65);z-index:12;">
-        <div style="font-size:19px;font-weight:800;color:#86EFAC;letter-spacing:1px;">${tr ? "NEDEN KAPALI?" : "WHY DISABLE?"}</div>
-        <div style="font-size:32px;font-weight:900;margin:6px 0;">${tr ? "Gölgeler → Kapalı" : "Shadows → Disable"}</div>
-        <div style="font-size:21px;color:#CBD5E1;line-height:1.35;">${tr ? "Kalabalık çatışma anlarında ani GPU sıçramasını ve kasa ısısını azaltır." : "Prevents sudden GPU spikes and chassis heat in heavy team fights."}</div>
-      </div>
-      <div class="glass" style="position:absolute;left:-10px;bottom:76px;width:410px;padding:20px 24px;border-radius:24px;border-color:rgba(56,189,248,0.65);z-index:12;">
-        <div style="font-size:19px;font-weight:800;color:#7DD3FC;letter-spacing:1px;">${tr ? "SICAKLIK ETKİSİ" : "THERMAL IMPACT"}</div>
-        <div style="font-size:30px;font-weight:900;margin:6px 0;">${tr ? "HD Modu → Kapalı" : "HD Mode → Off"}</div>
-        <div style="font-size:21px;color:#CBD5E1;line-height:1.35;">${tr ? "Orta sınıf telefonlarda uzun maç boyunca kare hızını daha düz tutar." : "Keeps frame pacing flatter across long matches on midrange chips."}</div>
       </div>
     `,
   });
 
-  // SLIDE 4 — PRE-MATCH CHECK + LIVE TEMPERATURE RING + COMMUNITY
+  // SLIDE 4 — PRE-MATCH CHECK + COMMUNITY (ZERO-OVERLAP TOP STRIP)
   const s4 = slideShell({
     theme: "amber",
     kicker: tr ? "MAÇ ÖNCESİ KONTROL & TOPLULUK" : "PRE-MATCH & COMMUNITY",
     title: tr ? `Isınmadan Önce<br/><span class="grad-text">Durumu Gör, Oyla</span>` : `Check Heat First,<br/><span class="grad-text">Rate With Peers</span>`,
     sub: tr ? "Canlı pil sıcaklığı, şarj uyarısı, DND ve aynı işlemcili oyuncu oyları." : "Live battery heat, charging alert, DND & anonymous same-chip votes.",
     bodyHtml: `
-      <div class="phone-shell" style="width:760px;height:1420px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:84px;transform:rotate(-1.2deg);">
+      <div style="position:absolute;top:0;left:0;right:0;display:flex;gap:14px;justify-content:center;z-index:12;">
+        <div class="glass" style="padding:14px 22px;border-radius:20px;border-color:rgba(74,222,128,0.75);text-align:center;">
+          <div style="font-size:30px;font-weight:900;color:#86EFAC;">${tr ? "35,0°C" : "35.0°C"}</div>
+          <div style="font-size:15px;font-weight:700;color:#CBD5E1;">${tr ? "Serin · Hazır" : "Cool · Ready"}</div>
+        </div>
+        <div class="glass" style="flex:1;padding:14px 20px;border-radius:20px;border-color:rgba(245,158,11,0.70);display:flex;flex-direction:column;justify-content:center;">
+          <div style="font-size:21px;font-weight:900;color:#FCD34D;">⚡ ${tr ? "Şarjda Oynama Uyarısı" : "Charging Heat Alert"}</div>
+          <div style="font-size:15px;color:#CBD5E1;margin-top:3px;">${tr ? "Tek dokunuş DND + Bende Stabil / Isındı" : "1-tap DND + Runs Smooth / Ran Hot"}</div>
+        </div>
+      </div>
+      <div class="phone-shell" style="width:760px;height:1310px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:138px;">
         <div class="phone-screen" style="width:100%;height:100%;border-radius:42px 42px 0 0;"><img src="${raw.s04}"/></div>
-      </div>
-      <div class="glass" style="position:absolute;right:0;top:24px;width:236px;height:236px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid rgba(74,222,128,0.75);box-shadow:0 0 55px rgba(74,222,128,0.28);z-index:12;">
-        <div style="font-size:54px;font-weight:900;color:#86EFAC;line-height:1;">${tr ? "35,0°C" : "35.0°C"}</div>
-        <div style="font-size:21px;font-weight:800;color:#E2E8F0;margin-top:8px;">${tr ? "Serin · Hazır" : "Cool · Ready"}</div>
-      </div>
-      <div class="glass" style="position:absolute;left:-4px;bottom:235px;padding:18px 26px;border-radius:22px;border-color:rgba(245,158,11,0.70);z-index:12;">
-        <div style="font-size:25px;font-weight:900;color:#FCD34D;">⚡ ${tr ? "Şarjda Oynama Uyarısı" : "Charging Heat Alert"}</div>
-      </div>
-      <div class="glass" style="position:absolute;right:-4px;bottom:130px;padding:18px 26px;border-radius:22px;border-color:rgba(56,189,248,0.65);z-index:12;">
-        <div style="font-size:24px;font-weight:900;color:#7DD3FC;">👍 ${tr ? "Bende Stabil / Isındı" : "Runs Smooth / Ran Hot"}</div>
       </div>
     `,
   });
 
-  // SLIDE 5 — LIVE DEVICE HEALTH & REAL RAM/STORAGE (NO FAKE CLEANERS)
+  // SLIDE 5 — LIVE DEVICE HEALTH & REAL RAM/STORAGE (ZERO-OVERLAP TOP TELEMETRY BAR)
   const s5 = slideShell({
     theme: "emerald",
     kicker: tr ? "GERÇEK DONANIM TARAMASI" : "REAL HARDWARE SCAN",
     title: tr ? `Sahte Skor Yok,<br/><span class="grad-text">Gerçek Veriler Var</span>` : `No Fake Scores,<br/><span class="grad-text">Real Hardware Data</span>`,
-    sub: tr ? "İşlemci, GPU, boş RAM, depolama ve termal pay tek temiz ekranda." : "Chipset, GPU, free RAM, storage headroom & thermal status at a glance.",
+    sub: tr ? "240° OLED kadran, canlı güç (W), çekirdek kümesi ve boş RAM tek ekranda." : "240° OLED dial, live power (W), CPU clusters & free RAM at a glance.",
     bodyHtml: `
-      <div class="phone-shell" style="width:760px;height:1420px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:86px;">
+      <div style="position:absolute;top:0;left:0;right:0;display:flex;gap:14px;justify-content:center;z-index:12;">
+        <div class="glass" style="flex:1;padding:14px 16px;border-radius:20px;text-align:center;">
+          <div style="font-size:15px;font-weight:800;color:#7DD3FC;">${tr ? "CANLI GÜÇ" : "LIVE POWER"}</div>
+          <div style="font-size:26px;font-weight:900;margin-top:2px;">W / mA</div>
+        </div>
+        <div class="glass" style="flex:1;padding:14px 16px;border-radius:20px;text-align:center;border-color:rgba(74,222,128,0.68);">
+          <div style="font-size:15px;font-weight:800;color:#86EFAC;">${tr ? "ÇEKİRDEK" : "CPU CORES"}</div>
+          <div style="font-size:26px;font-weight:900;margin-top:2px;">2+2+4 GHz</div>
+        </div>
+        <div class="glass" style="flex:1;padding:14px 16px;border-radius:20px;text-align:center;border-color:rgba(245,158,11,0.65);">
+          <div style="font-size:15px;font-weight:800;color:#FCD34D;">${tr ? "SIFIR ŞOV" : "ZERO BLOAT"}</div>
+          <div style="font-size:26px;font-weight:900;margin-top:2px;">${tr ? "Gerçek Veri" : "Real Data"}</div>
+        </div>
+      </div>
+      <div class="phone-shell" style="width:760px;height:1320px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:128px;">
         <div class="phone-screen" style="width:100%;height:100%;border-radius:42px 42px 0 0;"><img src="${raw.s06}"/></div>
-      </div>
-      <div class="glass" style="position:absolute;left:-8px;top:315px;width:214px;padding:18px 14px;border-radius:22px;text-align:center;z-index:12;">
-        <div style="font-size:18px;font-weight:800;color:#7DD3FC;">RAM</div>
-        <div style="font-size:30px;font-weight:900;margin-top:3px;">${tr ? "7,2 GB" : "7.2 GB"}</div>
-      </div>
-      <div class="glass" style="position:absolute;right:-8px;top:528px;width:236px;padding:18px 14px;border-radius:22px;text-align:center;border-color:rgba(74,222,128,0.68);z-index:12;">
-        <div style="font-size:18px;font-weight:800;color:#86EFAC;">${tr ? "DEPOLAMA" : "STORAGE"}</div>
-        <div style="font-size:30px;font-weight:900;margin-top:3px;">${tr ? "187 GB Boş" : "187 GB Free"}</div>
-      </div>
-      <div class="glass" style="position:absolute;left:50%;transform:translateX(-50%);bottom:130px;padding:20px 36px;border-radius:999px;border-color:rgba(74,222,128,0.72);z-index:13;white-space:nowrap;">
-        <span style="font-size:26px;font-weight:900;color:#DCFCE7;">✓ ${tr ? "Canavar Modu Kontrolü · Sıfır Şov" : "Beast Readiness Check · Zero Bloat"}</span>
       </div>
     `,
   });

@@ -1,6 +1,7 @@
 package com.huseyindev.framesafe.data.hardware
 
 import java.util.Locale
+import kotlin.math.abs
 
 /**
  * Complete, immutable hardware and thermal snapshot of the current Android device.
@@ -14,8 +15,36 @@ data class HardwareScanResult(
     val battery: BatterySnapshot,
     val thermal: ThermalSnapshot,
     val preFlight: PreFlightAssessment,
-    val scannedAtEpochMs: Long
+    val scannedAtEpochMs: Long,
+    val cpuTopology: CpuTopologySnapshot = CpuTopologySnapshot()
 )
+
+data class CpuClusterInfo(
+    val coreCount: Int,
+    val maxFreqMhz: Int,
+    val currentAvgFreqMhz: Int? = null
+)
+
+data class CpuTopologySnapshot(
+    val totalCores: Int = 0,
+    val clusters: List<CpuClusterInfo> = emptyList()
+) {
+    fun formatSummary(locale: Locale = Locale.US): String {
+        if (clusters.isEmpty()) return ""
+        val parts = clusters.joinToString(" + ") { cluster ->
+            val ghz = cluster.maxFreqMhz / 1000f
+            String.format(locale, "%d×%.2f", cluster.coreCount, ghz)
+        }
+        return "$parts GHz"
+    }
+}
+
+enum class ChargingPlugType {
+    NONE,
+    AC,
+    USB,
+    WIRELESS
+}
 
 data class DeviceIdentity(
     val manufacturer: String,
@@ -85,8 +114,23 @@ data class DisplaySnapshot(
 data class BatterySnapshot(
     val levelPercent: Int,
     val temperatureCelsius: Float?,
-    val isCharging: Boolean
-)
+    val isCharging: Boolean,
+    val voltageMillivolts: Int? = null,
+    val currentNowMilliamps: Float? = null,
+    val chargingPlugType: ChargingPlugType = ChargingPlugType.NONE
+) {
+    val estimatedPowerWatts: Float?
+        get() {
+            val mv = voltageMillivolts ?: return null
+            val ma = currentNowMilliamps ?: return null
+            if (mv !in 2500..6000) return null
+            val watts = (mv / 1000f) * (abs(ma) / 1000f)
+            return if (watts in 0.1f..25.0f) watts else null
+        }
+
+    val isWirelessCharging: Boolean
+        get() = chargingPlugType == ChargingPlugType.WIRELESS
+}
 
 enum class ThermalSeverity(val level: Int) {
     UNSUPPORTED(-1),

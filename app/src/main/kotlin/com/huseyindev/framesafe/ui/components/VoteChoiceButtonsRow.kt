@@ -79,11 +79,9 @@ fun VoteChoiceButtonsRow(
                     )
                 }
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(
+                FpsPalAutoFitText(
                     text = stringResource(labelRes),
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
         }

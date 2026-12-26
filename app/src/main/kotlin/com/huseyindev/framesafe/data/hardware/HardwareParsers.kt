@@ -163,3 +163,55 @@ object ThermalMapper {
         )
     }
 }
+
+object CpuTopologyParser {
+    fun parseFromSysfsMap(
+        maxFreqKhzByCore: Map<Int, Long>,
+        curFreqKhzByCore: Map<Int, Long> = emptyMap()
+    ): CpuTopologySnapshot {
+        val validMax = maxFreqKhzByCore.filterValues { it in 100_000L..6_000_000L }
+        if (validMax.isEmpty()) return CpuTopologySnapshot()
+
+        // Group cores by rounded 25 MHz buckets so minor kernel rounding stays in one cluster
+        val grouped = validMax.entries.groupBy { (_, khz) ->
+            ((khz / 1000L) / 25L) * 25L
+        }
+
+        val clusters = grouped.values.map { entries ->
+            val maxMhz = entries.maxOf { (it.value / 1000L).toInt() }
+            val curValues = entries.mapNotNull { (coreIdx, _) ->
+                curFreqKhzByCore[coreIdx]?.takeIf { it in 50_000L..6_000_000L }?.let { (it / 1000L).toInt() }
+            }
+            val avgCur = if (curValues.isNotEmpty()) curValues.sum() / curValues.size else null
+            CpuClusterInfo(
+                coreCount = entries.size,
+                maxFreqMhz = maxMhz,
+                currentAvgFreqMhz = avgCur
+            )
+        }.sortedByDescending { it.maxFreqMhz }
+
+        return CpuTopologySnapshot(
+            totalCores = validMax.size,
+            clusters = clusters
+        )
+    }
+}
+
+object BatteryPowerNormalizer {
+    /**
+     * Android OEMs vary between reporting BATTERY_PROPERTY_CURRENT_NOW in microamps (µA)
+     * or milliamps (mA). Values with magnitude >= 20,000 are normalized from µA to mA.
+     */
+    fun normalizeCurrentMilliamps(rawCurrent: Int): Float? {
+        if (rawCurrent == Int.MIN_VALUE || rawCurrent == Int.MAX_VALUE || rawCurrent == 0) return null
+        val absVal = kotlin.math.abs(rawCurrent.toLong())
+        val ma = if (absVal >= 20_000L) rawCurrent / 1000f else rawCurrent.toFloat()
+        return if (kotlin.math.abs(ma) in 15f..10_000f) ma else null
+    }
+
+    fun normalizeVoltageMillivolts(rawVoltage: Int): Int? {
+        if (rawVoltage <= 0) return null
+        val mv = if (rawVoltage < 20) rawVoltage * 1000 else rawVoltage
+        return if (mv in 2500..6000) mv else null
+    }
+}

@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.style.TextOverflow
 import com.huseyindev.framesafe.ui.common.LocalHapticsEnabled
 import com.huseyindev.framesafe.ui.common.LocalUseFahrenheit
+import com.huseyindev.framesafe.ui.common.ObserveLiveThermalUpdates
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -63,6 +64,8 @@ import com.huseyindev.framesafe.data.session.GameSessionNotificationController
 import com.huseyindev.framesafe.data.session.TesterNudgeScheduler
 import com.huseyindev.framesafe.data.system.AppIconManager
 import com.huseyindev.framesafe.data.system.SystemShortcuts
+import com.huseyindev.framesafe.domain.pro.MembershipTier
+import com.huseyindev.framesafe.domain.pro.ProPlanCatalog
 import com.huseyindev.framesafe.ui.common.readableSocName
 import com.huseyindev.framesafe.ui.common.resolveLanguageCode
 import com.huseyindev.framesafe.ui.common.withAppLanguage
@@ -88,6 +91,8 @@ fun FrameSafeRoot(
 ) {
     val state by viewModel.uiState.collectAsState()
     val livePricesBySku by container.playBillingManager.livePricesBySku.collectAsState()
+    val liveOffersBySku by container.playBillingManager.liveOffersBySku.collectAsState()
+    val isPlayStoreReady by container.playBillingManager.isPlayStoreReady.collectAsState()
     val baseContext = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -230,6 +235,13 @@ fun FrameSafeRoot(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    // Live foreground thermal/battery reactive stream (throttled >= 4s, zero background drain)
+    ObserveLiveThermalUpdates {
+        if (!viewModel.uiState.value.isLoading) {
+            viewModel.refreshHardwareAndStatus()
+        }
+    }
+
     // Keep active notification localized whenever language changes (widget refresh runs after setLanguage finishes)
     LaunchedEffect(state.preferences.language) {
         state.preferences.activeSession?.let { active ->
@@ -350,6 +362,9 @@ fun FrameSafeRoot(
                 currentTier = state.preferences.membershipTier,
                 connectedAccount = state.preferences.connectedAccount,
                 livePricesBySku = livePricesBySku,
+                liveOffersBySku = liveOffersBySku,
+                isPlayStoreReady = isPlayStoreReady,
+                allowPreviewFallback = BuildConfig.ALLOW_CLOSED_TEST_PREVIEW,
                 pendingEarlyAccessPlan = state.pendingEarlyAccessPlan,
                 onSelectPlan = { plan ->
                     val activity = baseContext as? Activity
@@ -362,6 +377,7 @@ fun FrameSafeRoot(
                             )
                         ) {
                             BillingLaunchOutcome.LaunchedGooglePlaySheet,
+                            BillingLaunchOutcome.AlreadyOwned,
                             BillingLaunchOutcome.UserCanceled -> Unit
                             is BillingLaunchOutcome.EarlyAccessPreviewReady -> {
                                 viewModel.showEarlyAccessConfirmation(outcome.plan)
@@ -757,6 +773,31 @@ fun FrameSafeRoot(
                             connectedAccount = state.preferences.connectedAccount,
                             languageCode = languageCode,
                             livePricesBySku = livePricesBySku,
+                            activeSkuId = state.preferences.activeSkuId,
+                            liveOffersBySku = liveOffersBySku,
+                            isPlayStoreReady = isPlayStoreReady,
+                            allowPreviewStageSwitch = BuildConfig.DEBUG && BuildConfig.ALLOW_CLOSED_TEST_PREVIEW,
+                            onPreviewStageSelect = { targetTier ->
+                                if (BuildConfig.DEBUG && BuildConfig.ALLOW_CLOSED_TEST_PREVIEW) {
+                                    when (targetTier) {
+                                        MembershipTier.FREE -> viewModel.resetToFreePreview()
+                                        MembershipTier.PRO -> viewModel.activatePlan(
+                                            plan = ProPlanCatalog.PRO_SEASON_3M,
+                                            purchaseToken = "",
+                                            isPreview = true,
+                                            showCelebration = false
+                                        )
+                                        MembershipTier.BEAST_PRO -> viewModel.activatePlan(
+                                            plan = ProPlanCatalog.BEAST_SEASON_3M,
+                                            purchaseToken = "",
+                                            isPreview = true,
+                                            showCelebration = false
+                                        )
+                                    }
+                                }
+                            },
+                            onOpenPrivacyPolicy = { SystemShortcuts.openPrivacyPolicy(baseContext) },
+                            onOpenTermsOfUse = { SystemShortcuts.openTermsOfUse(baseContext) },
                             lastThermalSummary = state.preferences.lastThermalSummary,
                             deviceLabel = eliteDeviceLabel,
                             selectedSubTab = eliteSubTab,

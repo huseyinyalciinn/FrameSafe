@@ -92,6 +92,7 @@ import com.huseyindev.framesafe.ui.common.thermalLabel
 import com.huseyindev.framesafe.ui.common.thermalStatusColor
 import com.huseyindev.framesafe.ui.common.tierLabel
 import com.huseyindev.framesafe.ui.components.FpsPalAnimatedSectionHost
+import com.huseyindev.framesafe.ui.components.FpsPalAutoFitText
 import com.huseyindev.framesafe.ui.components.FpsPalSegmentedSubTabs
 import com.huseyindev.framesafe.ui.components.FpsPalVectors
 import com.huseyindev.framesafe.ui.components.VoteChoiceButtonsRow
@@ -244,7 +245,7 @@ fun GameProfileScreen(
                                 },
                                 modifier = Modifier.size(18.dp)
                             )
-                            Text(
+                            FpsPalAutoFitText(
                                 text = if (isDndActive) {
                                     stringResource(R.string.profile_dnd_short_on)
                                 } else {
@@ -256,8 +257,7 @@ fun GameProfileScreen(
                                     MaterialTheme.colorScheme.onSecondaryContainer
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                                maxLines = 1
+                                }
                             )
                         }
                     }
@@ -419,12 +419,11 @@ fun GameProfileScreen(
                                             shape = RoundedCornerShape(10.dp),
                                             modifier = Modifier.heightIn(min = 38.dp)
                                         ) {
-                                            Text(
+                                            FpsPalAutoFitText(
                                                 text = stringResource(R.string.profile_checklist_mark_all),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.Bold,
                                                 color = FrameSafeColors.Success,
-                                                maxLines = 1,
                                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
                                             )
                                         }
@@ -440,12 +439,11 @@ fun GameProfileScreen(
                                             shape = RoundedCornerShape(10.dp),
                                             modifier = Modifier.heightIn(min = 38.dp)
                                         ) {
-                                            Text(
+                                            FpsPalAutoFitText(
                                                 text = stringResource(R.string.profile_checklist_reset),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1,
                                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
                                             )
                                         }
@@ -727,7 +725,9 @@ private fun CompatibilitySummaryCard(
         startTempC = hardware.battery.temperatureCelsius,
         severity = hardware.thermal.severity,
         tier = resolved.classification.effectiveTier,
-        mode = resolved.requestedMode
+        mode = resolved.requestedMode,
+        powerWatts = hardware.battery.estimatedPowerWatts,
+        isWirelessCharging = hardware.battery.isWirelessCharging
     )
 
     Card(
@@ -874,25 +874,21 @@ private fun ComfortModeSelector(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Text(
+                    FpsPalAutoFitText(
                         text = shortComfortModeLabel(mode),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        textAlign = TextAlign.Center
                     )
                     if (isRecommended) {
-                        Text(
+                        FpsPalAutoFitText(
                             text = stringResource(R.string.mode_recommended_badge),
                             style = MaterialTheme.typography.labelSmall,
                             color = if (selected) {
                                 MaterialTheme.colorScheme.primary
                             } else {
                                 FrameSafeColors.Success
-                            },
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            }
                         )
                     }
                 }

@@ -83,6 +83,7 @@ import com.huseyindev.framesafe.ui.common.formatAppTemp
 import com.huseyindev.framesafe.ui.common.formatAppTempDelta
 import com.huseyindev.framesafe.ui.common.formatTempDeltaCelsius
 import com.huseyindev.framesafe.ui.components.FpsPalAnimatedSectionHost
+import com.huseyindev.framesafe.ui.components.FpsPalAutoFitText
 import com.huseyindev.framesafe.ui.components.FpsPalSegmentedSubTabs
 import com.huseyindev.framesafe.ui.common.readableSocName
 import com.huseyindev.framesafe.ui.common.shortComfortModeLabel
@@ -174,13 +175,14 @@ fun GamesScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        FpsPalDynamicBrandCrest(icon = selectedAppIcon, size = 34.dp)
+                        FpsPalDynamicBrandCrest(icon = selectedAppIcon, size = 32.dp)
                         Text(
                             text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
                         )
                         if (membershipTier.isPaidTier) {
                             Surface(
@@ -191,25 +193,25 @@ fun GamesScreen(
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                                 ) {
                                     if (membershipTier.isBeast) {
                                         Icon(
                                             painter = painterResource(R.drawable.ic_ui_whatshot),
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(14.dp)
+                                            modifier = Modifier.size(13.dp)
                                         )
                                     } else {
                                         Icon(
                                             imageVector = FpsPalVectors.Crown,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(14.dp)
+                                            modifier = Modifier.size(13.dp)
                                         )
                                     }
-                                    Text(
+                                    FpsPalAutoFitText(
                                         text = if (membershipTier.isBeast) {
                                             stringResource(R.string.icon_label_beast).uppercase()
                                         } else {
@@ -238,15 +240,15 @@ fun GamesScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(
                         onClick = onOpenGuide,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Info,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp)
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
+                        Spacer(modifier = Modifier.width(3.dp))
+                        FpsPalAutoFitText(
                             text = stringResource(R.string.guide_toolbar_button),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold

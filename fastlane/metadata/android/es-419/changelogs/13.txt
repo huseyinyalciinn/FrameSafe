@@ -1,0 +1,1 @@
+v0.8.0: Nuevo medidor térmico OLED 240°, potencia en vivo (W/mA), clústeres de CPU y monitor de fluidez de pantalla. Tabla Club Élite y Estudio de Iconos 2x2 rediseñados sin cortes de texto.

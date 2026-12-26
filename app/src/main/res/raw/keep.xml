@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:shrinkMode="strict"
+    tools:keep="@drawable/ic_*,@layout/widget_*,@xml/*"
+    tools:discard="@drawable/googleg_*,@drawable/common_full_open_on_phone" />

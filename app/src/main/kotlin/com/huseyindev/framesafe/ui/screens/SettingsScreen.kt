@@ -207,21 +207,23 @@ fun SettingsScreen(
                         }
                     }
 
-                    Button(
-                        onClick = onOpenUpgradeSheet,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                    ) {
-                        Text(
-                            text = if (membershipTier.isPaidTier) {
-                                stringResource(R.string.elite_manage_plans)
-                            } else {
-                                stringResource(R.string.elite_banner_cta)
-                            },
-                            fontWeight = FontWeight.Bold
-                        )
+                    if (!membershipTier.isBeast) {
+                        Button(
+                            onClick = onOpenUpgradeSheet,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                        ) {
+                            Text(
+                                text = if (membershipTier.isPaidTier) {
+                                    stringResource(R.string.elite_upgrade_to_beast_cta)
+                                } else {
+                                    stringResource(R.string.elite_banner_cta)
+                                },
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
 
                     if (membershipTier.isPaidTier) {
@@ -244,18 +246,26 @@ fun SettingsScreen(
                                 )
                             }
                         }
-                        TextButton(onClick = onManageSubscriptions) {
-                            Text(
-                                text = stringResource(R.string.elite_manage_play_subs_action),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                        TextButton(onClick = onResetToFreePreview) {
-                            Text(
-                                text = stringResource(R.string.elite_reset_free_preview),
-                                style = MaterialTheme.typography.labelSmall
-                            )
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            TextButton(onClick = onManageSubscriptions) {
+                                Text(
+                                    text = stringResource(R.string.elite_manage_play_subs_action),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
+                                )
+                            }
+                            if (BuildConfig.DEBUG && BuildConfig.ALLOW_CLOSED_TEST_PREVIEW) {
+                                TextButton(onClick = onResetToFreePreview) {
+                                    Text(
+                                        text = stringResource(R.string.elite_reset_free_preview),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
+                                    )
+                                }
+                            }
                         }
                     }
 

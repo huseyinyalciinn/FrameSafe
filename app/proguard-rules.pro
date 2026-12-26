@@ -35,3 +35,13 @@
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
+
+# Strip debug-only Jetpack Compose Layout Inspector sourceInformation & Perfetto trace strings in Release
+-assumenosideeffects class androidx.compose.runtime.ComposerKt {
+    static void sourceInformation(androidx.compose.runtime.Composer, java.lang.String);
+    static void sourceInformationMarkerStart(androidx.compose.runtime.Composer, int, java.lang.String);
+    static void sourceInformationMarkerEnd(androidx.compose.runtime.Composer);
+    static void traceEventStart(int, int, int, java.lang.String);
+    static void traceEventStart(int, java.lang.String);
+    static void traceEventEnd();
+}

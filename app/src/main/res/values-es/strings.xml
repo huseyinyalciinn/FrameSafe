@@ -341,7 +341,7 @@
     <string name="fun_nudge_8_body">Al terminar tu partida, vota Fluido o Se Calentó — ¡disfruta el juego! 🚀</string>
     <string name="settings_terms_action">Términos y Baja</string>
     <string name="settings_support_action">Soporte y Reembolso</string>
-    <string name="elite_manage_play_subs_action">Gestionar Suscripción en Google Play</string>
+    <string name="elite_manage_play_subs_action">Gestionar suscripción</string>
     <!-- v0.6.0 Upper-League Edition -->
     <string name="nav_elite_club">Club Élite</string>
     <string name="guide_header_title">Guía Rápida del Cockpit</string>
@@ -451,4 +451,41 @@
     <string name="history_empty_state">Aún no hay sesiones completadas. Inicia un juego desde FpsPal para ver aquí tu boletín térmico e historial.</string>
     <string name="action_close">Cerrar</string>
     <string name="custom_game_remove_desc">Quitar %1$s</string>
+    <!-- v0.8.0 Cockpit de Precisión y Telemetría en Vivo -->
+    <string name="elite_active_col_pill">ACTIVO</string>
+    <string name="health_cooldown_est_format">~%1$d min enfriar</string>
+    <string name="health_power_wireless">Inalámbrico</string>
+    <string name="health_power_sensor_note">Consumo</string>
+    <string name="health_tile_power">Potencia</string>
+    <string name="health_tile_display_fps">Pantalla</string>
+    <string name="health_hz_capped_short">Tope (%1$d Hz)</string>
+    <string name="health_tile_cpu">Núcleos</string>
+    <string name="health_cores_format">%1$d Núcleos</string>
+    <string name="hw_cpu_clusters">Clústeres CPU</string>
+    <!-- Club Élite Progresivo (A -> B -> C), Prueba 3 Días y Zona VIP -->
+    <string name="elite_tab_my_vip">Mi VIP</string>
+    <string name="elite_trial_badge_format">%1$d DÍAS GRATIS</string>
+    <string name="elite_trial_cta_format">Probar %1$d Días Gratis</string>
+    <string name="elite_trial_sub_caption_format">Primeros %1$d días gratis · Luego %2$s · Cancela cuando quieras</string>
+    <string name="elite_cancel_anytime_reassurance">Cancela cuando quieras, sin compromiso</string>
+    <string name="elite_lifetime_reassurance">Pago único · No se renueva automáticamente</string>
+    <string name="elite_trial_timeline_title">Cómo funciona tu prueba gratis de %1$d días</string>
+    <string name="elite_trial_step_today">Hoy: $0 · Acceso total Élite y Bestia al instante</string>
+    <string name="elite_trial_step_days">Días 1–%1$d: Explora sin límites y cancela en 1 toque</string>
+    <string name="elite_trial_step_after">Día %1$d: Tu plan elegido (%2$s) comienza automáticamente</string>
+    <string name="elite_upgrade_to_beast_cta">Subir a Bestia Pro</string>
+    <string name="elite_pro_to_beast_kicker">EXCLUSIVO PARA MIEMBROS ÉLITE PRO</string>
+    <string name="elite_pro_to_beast_keeps_note">Conservas todo Élite Pro — más Rayos-X Bestia, 4.º ícono y tarjeta Holo S+.</string>
+    <string name="elite_your_active_membership">Tu Membresía Activa</string>
+    <string name="elite_compare_pro_vs_beast_title">Tu Plan vs Bestia Pro</string>
+    <string name="elite_vip_sanctuary_title">Zona VIP Bestia Pro</string>
+    <string name="elite_vip_sanctuary_subtitle">Nivel máximo activo. Todos los temas, íconos, guía térmica y tarjeta Holo S+ sin ruido.</string>
+    <string name="elite_vip_unlocked_perks_title">Privilegios VIP Activos</string>
+    <string name="elite_vip_quick_studio">Estudio Visual</string>
+    <string name="elite_vip_quick_card">Tarjeta Holo S+</string>
+    <string name="elite_plan_label_monthly">Plan Mensual</string>
+    <string name="elite_plan_label_season">Temporada 3M</string>
+    <string name="elite_plan_label_lifetime">VIP Vitalicio</string>
+    <string name="elite_lifetime_sub_warning">Nota: El plan Vitalicio no cancela automáticamente una suscripción Play activa; gestiónala abajo tras actualizar.</string>
+    <string name="elite_preview_stage_label">Vista previa:</string>
 </resources>

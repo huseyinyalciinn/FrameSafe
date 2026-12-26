@@ -341,7 +341,7 @@
     <string name="fun_nudge_8_body">Selesai tanding, jangan lupa pilih Stabil atau Panas — selamat bermain! 🚀</string>
     <string name="settings_terms_action">Ketentuan &amp; Batal</string>
     <string name="settings_support_action">Bantuan &amp; Refund</string>
-    <string name="elite_manage_play_subs_action">Kelola Langganan di Google Play</string>
+    <string name="elite_manage_play_subs_action">Kelola langganan</string>
     <!-- v0.6.0 Upper-League Edition -->
     <string name="nav_elite_club">Klub Elit</string>
     <string name="guide_header_title">Panduan Cepat Kokpit</string>
@@ -451,4 +451,41 @@
     <string name="history_empty_state">Belum ada sesi selesai. Buka game lewat FpsPal untuk melihat rapor termal dan riwayat sesi di sini.</string>
     <string name="action_close">Tutup</string>
     <string name="custom_game_remove_desc">Hapus %1$s</string>
+    <!-- v0.8.0 Kokpit Presisi & Telemetri Perangkat Langsung -->
+    <string name="elite_active_col_pill">AKTIF</string>
+    <string name="health_cooldown_est_format">~%1$d mnt dingin</string>
+    <string name="health_power_wireless">Nirkabel</string>
+    <string name="health_power_sensor_note">Daya real</string>
+    <string name="health_tile_power">Daya Live</string>
+    <string name="health_tile_display_fps">Layar Live</string>
+    <string name="health_hz_capped_short">Batas (%1$d Hz)</string>
+    <string name="health_tile_cpu">Inti CPU</string>
+    <string name="health_cores_format">%1$d Inti</string>
+    <string name="hw_cpu_clusters">Klaster CPU</string>
+    <!-- Klub Elit Progresif (A -> B -> C), Uji Coba 3 Hari & Ruang VIP -->
+    <string name="elite_tab_my_vip">VIP Saya</string>
+    <string name="elite_trial_badge_format">GRATIS %1$d HARI</string>
+    <string name="elite_trial_cta_format">Coba Gratis %1$d Hari</string>
+    <string name="elite_trial_sub_caption_format">Gratis %1$d hari pertama · Lalu %2$s · Batalkan kapan saja</string>
+    <string name="elite_cancel_anytime_reassurance">Batalkan kapan saja tanpa komitmen</string>
+    <string name="elite_lifetime_reassurance">Sekali bayar · Tidak diperpanjang otomatis</string>
+    <string name="elite_trial_timeline_title">Cara kerja uji coba gratis %1$d hari</string>
+    <string name="elite_trial_step_today">Hari ini: Gratis · Semua fitur Elite &amp; Beast langsung terbuka</string>
+    <string name="elite_trial_step_days">Hari 1–%1$d: Coba bebas, batalkan kapan saja dalam 1 ketuk</string>
+    <string name="elite_trial_step_after">Hari ke-%1$d: Paket pilihanmu (%2$s) dimulai otomatis</string>
+    <string name="elite_upgrade_to_beast_cta">Upgrade ke Beast Pro</string>
+    <string name="elite_pro_to_beast_kicker">KHUSUS ANGGOTA ELITE PRO</string>
+    <string name="elite_pro_to_beast_keeps_note">Semua hak Elite Pro tetap aktif — ditambah X-Ray Beast, ikon ke-4 &amp; kartu Holo S+.</string>
+    <string name="elite_your_active_membership">Keanggotaan Aktif</string>
+    <string name="elite_compare_pro_vs_beast_title">Paketmu vs Beast Pro</string>
+    <string name="elite_vip_sanctuary_title">Ruang VIP Beast Pro</string>
+    <string name="elite_vip_sanctuary_subtitle">Level tertinggi aktif. Semua tema, ikon, pelatih termal &amp; kartu Holo S+ siap tanpa gangguan.</string>
+    <string name="elite_vip_unlocked_perks_title">Keistimewaan VIP Aktif</string>
+    <string name="elite_vip_quick_studio">Studio Tampilan</string>
+    <string name="elite_vip_quick_card">Kartu Holo S+</string>
+    <string name="elite_plan_label_monthly">Paket Bulanan</string>
+    <string name="elite_plan_label_season">Musim 3 Bulan</string>
+    <string name="elite_plan_label_lifetime">VIP Selamanya</string>
+    <string name="elite_lifetime_sub_warning">Catatan: Paket Selamanya tidak otomatis membatalkan langganan Play yang aktif; kelola di bawah setelah upgrade.</string>
+    <string name="elite_preview_stage_label">Pratinjau:</string>
 </resources>

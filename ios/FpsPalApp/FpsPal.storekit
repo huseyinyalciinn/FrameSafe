@@ -33,6 +33,12 @@
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "FPSPAL_MO_01",
+          "introductoryOffer" : {
+            "internalID" : "FPSPAL_MO_TRIAL_3D",
+            "numberOfPeriods" : 1,
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P3D"
+          },
           "localizations" : [
             {
               "description" : "Monthly FpsPal Elite Pro membership.",
@@ -51,6 +57,12 @@
           "familyShareable" : false,
           "groupNumber" : 2,
           "internalID" : "FPSPAL_3M_01",
+          "introductoryOffer" : {
+            "internalID" : "FPSPAL_3M_TRIAL_3D",
+            "numberOfPeriods" : 1,
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P3D"
+          },
           "localizations" : [
             {
               "description" : "3-Month Season FpsPal Elite Pro membership.",

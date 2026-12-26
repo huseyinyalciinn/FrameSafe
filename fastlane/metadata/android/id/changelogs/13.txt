@@ -1,0 +1,1 @@
+v0.8.0: Menambahkan pengukur termal OLED 240°, daya baterai langsung (W/mA), klaster inti CPU, dan pemantau kelancaran layar. Tabel Klub Elit dan Studio Ikon 2x2 diperbarui agar teks selalu rapi.

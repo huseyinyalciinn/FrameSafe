@@ -1,0 +1,1 @@
+v0.8.0: 240° OLED termal kadran, canlı pil gücü (W/mA), işlemci çekirdek kümesi ve ekran kare akıcılığı telemetrisi eklendi. Elit Kulüp tablosu ve 2x2 İkon Stüdyosu tüm ekranlarda sıfır kelime kırılmasıyla yenilendi.
