@@ -1,0 +1,3 @@
+• Giao diện cockpit mới chuyển mượt giữa Cài đặt, Chuẩn bị và Cộng đồng
+• Thanh Mở Game và DND cố định ở cạnh dưới
+• Sửa lỗi tràn nút Đặt lại và hỗ trợ đầy đủ độ F (°F)

@@ -1,0 +1,4 @@
+• Yeni tek-ekran animasyonlu kokpit: Ayarlar, Hazırlık ve Topluluk bölümleri arasında hızlı geçiş
+• Her oyun profilinde altta sabit Oyunu Başlat + hızlı DND çubuğu
+• Sıfırla ve Tümünü İşaretle satır taşması giderildi, açılır bilgi notları eklendi
+• Tüm ekranlarda Fahrenheit (°F) ve dokunsal titreşim desteği

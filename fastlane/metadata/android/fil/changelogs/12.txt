@@ -1,0 +1,3 @@
+• Bagong animated cockpit tabs para sa Settings, Pre-Flight, at Community
+• Nakapirming Launch Game at DND bar sa ibaba
+• Inayos ang Reset button layout at kumpletong suporta sa Fahrenheit (°F)

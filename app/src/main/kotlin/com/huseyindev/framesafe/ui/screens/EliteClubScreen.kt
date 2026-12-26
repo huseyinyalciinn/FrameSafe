@@ -60,8 +60,10 @@ import com.huseyindev.framesafe.domain.pro.AppLauncherIcon
 import com.huseyindev.framesafe.domain.pro.EliteTheme
 import com.huseyindev.framesafe.domain.pro.MembershipTier
 import com.huseyindev.framesafe.domain.pro.ProPlanCatalog
+import com.huseyindev.framesafe.ui.components.FpsPalAnimatedSectionHost
 import com.huseyindev.framesafe.ui.components.FpsPalChoiceChip
 import com.huseyindev.framesafe.ui.components.FpsPalDynamicBrandCrest
+import com.huseyindev.framesafe.ui.components.FpsPalSegmentedSubTabs
 import com.huseyindev.framesafe.ui.components.FpsPalVectors
 import com.huseyindev.framesafe.ui.share.SessionShareCardRenderer
 import com.huseyindev.framesafe.ui.theme.FrameSafeColors
@@ -91,7 +93,9 @@ fun EliteClubScreen(
     livePricesBySku: Map<String, String> = emptyMap(),
     lastThermalSummary: SessionThermalSummary? = null,
     deviceLabel: String = "",
-    onShareCard: (SessionThermalSummary) -> Unit = {}
+    selectedSubTab: Int = 0,
+    onSelectSubTab: (Int) -> Unit = {},
+    onShareCard: (SessionThermalSummary, MembershipTier) -> Unit = { _, _ -> }
 ) {
     val accent = when {
         membershipTier.isBeast -> FrameSafeColors.BeastOrange
@@ -163,285 +167,295 @@ fun EliteClubScreen(
             }
         }
 
-        // 3-Segment Package Cards (Standart · Orta Segment Elit Pro · Üst Segment Canavar Pro)
-        item(key = "three_segment_packages") {
-            val proSeasonPrice = livePricesBySku[ProPlanCatalog.PRO_SEASON_3M.skuId]
-                ?: ProPlanCatalog.PRO_SEASON_3M.fallbackPriceForLocale(languageCode)
-            val beastSeasonPrice = livePricesBySku[ProPlanCatalog.BEAST_SEASON_3M.skuId]
-                ?: ProPlanCatalog.BEAST_SEASON_3M.fallbackPriceForLocale(languageCode)
-
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = stringResource(R.string.elite_segments_section_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                SegmentTierCard(
-                    segmentBadge = stringResource(R.string.elite_segment_standard_badge),
-                    title = stringResource(R.string.elite_col_standard),
-                    priceText = stringResource(R.string.elite_price_free),
-                    summary = stringResource(R.string.elite_segment_standard_summary),
-                    accentColor = FrameSafeColors.Success,
-                    isCurrentTier = membershipTier == MembershipTier.FREE,
-                    bridgeNote = null,
-                    ctaText = null,
-                    onCtaClick = {}
-                )
-                SegmentTierCard(
-                    segmentBadge = stringResource(R.string.elite_segment_mid_badge),
-                    title = stringResource(R.string.elite_plan_pro_title),
-                    priceText = proSeasonPrice,
-                    summary = stringResource(R.string.elite_segment_mid_summary),
-                    accentColor = FrameSafeColors.EliteGold,
-                    isCurrentTier = membershipTier == MembershipTier.PRO,
-                    bridgeNote = null,
-                    ctaText = if (membershipTier == MembershipTier.FREE) {
-                        stringResource(R.string.elite_segment_choose_pro)
-                    } else {
-                        null
-                    },
-                    onCtaClick = onOpenUpgradeSheet
-                )
-                SegmentTierCard(
-                    segmentBadge = stringResource(R.string.elite_badge_most_popular),
-                    title = stringResource(R.string.elite_plan_beast_title),
-                    priceText = beastSeasonPrice,
-                    summary = stringResource(R.string.elite_segment_top_summary),
-                    accentColor = FrameSafeColors.BeastOrange,
-                    isCurrentTier = membershipTier == MembershipTier.BEAST_PRO,
-                    bridgeNote = stringResource(R.string.elite_beast_price_bridge_note),
-                    ctaText = if (membershipTier != MembershipTier.BEAST_PRO) {
-                        stringResource(R.string.elite_segment_choose_beast)
-                    } else {
-                        null
-                    },
-                    onCtaClick = onOpenUpgradeSheet
-                )
-            }
-        }
-
-        // Outlined 3-Column Comparison Matrix with Dynamic "Şu an buradasınız" Column Highlight
-        item(key = "comparison_table") {
-            OutlinedThreeTierComparisonCard(
-                membershipTier = membershipTier,
-                onOpenUpgradeSheet = onOpenUpgradeSheet
+        item(key = "elite_sub_tabs") {
+            FpsPalSegmentedSubTabs(
+                tabs = listOf(
+                    stringResource(R.string.elite_tab_plans),
+                    stringResource(R.string.elite_tab_card),
+                    stringResource(R.string.elite_tab_studio)
+                ),
+                selectedIndex = selectedSubTab.coerceIn(0, 2),
+                onSelect = onSelectSubTab,
+                accentColor = accent
             )
         }
 
-        // Live Interactive Esports S+ Share Card Preview
-        item(key = "share_card_showcase") {
-            ShareCardShowcaseCard(
-                membershipTier = membershipTier,
-                lastThermalSummary = lastThermalSummary,
-                deviceLabel = deviceLabel,
-                onShareCard = onShareCard,
-                onOpenUpgradeSheet = onOpenUpgradeSheet
-            )
-        }
+        item(key = "elite_animated_section") {
+            FpsPalAnimatedSectionHost(selectedIndex = selectedSubTab.coerceIn(0, 2)) { page ->
+                when (page) {
+                    0 -> {
+                        val proSeasonPrice = livePricesBySku[ProPlanCatalog.PRO_SEASON_3M.skuId]
+                            ?: ProPlanCatalog.PRO_SEASON_3M.fallbackPriceForLocale(languageCode)
+                        val beastSeasonPrice = livePricesBySku[ProPlanCatalog.BEAST_SEASON_3M.skuId]
+                            ?: ProPlanCatalog.BEAST_SEASON_3M.fallbackPriceForLocale(languageCode)
 
-        // Dynamic Home Screen App Icon Studio
-        item(key = "app_icon_studio") {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.elite_icon_studio_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = stringResource(R.string.elite_icon_studio_body),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        val iconChoices = listOf(
-                            AppLauncherIcon.DEFAULT to stringResource(R.string.icon_label_classic),
-                            AppLauncherIcon.ELITE_GOLD to stringResource(R.string.icon_label_gold),
-                            AppLauncherIcon.CYBER_EMERALD to stringResource(R.string.icon_label_cyber),
-                            AppLauncherIcon.BEAST_CRIMSON to stringResource(R.string.icon_label_beast)
-                        )
-                        iconChoices.forEach { (icon, label) ->
-                            val isSelected = selectedAppIcon == icon
-                            val isUnlocked = icon.isUnlockedFor(membershipTier)
-                            Surface(
-                                color = if (isSelected) {
-                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(
+                                text = stringResource(R.string.elite_segments_section_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            SegmentTierCard(
+                                segmentBadge = stringResource(R.string.elite_segment_standard_badge),
+                                title = stringResource(R.string.elite_col_standard),
+                                priceText = stringResource(R.string.elite_price_free),
+                                summary = stringResource(R.string.elite_segment_standard_summary),
+                                accentColor = FrameSafeColors.Success,
+                                isCurrentTier = membershipTier == MembershipTier.FREE,
+                                bridgeNote = null,
+                                ctaText = null,
+                                onCtaClick = {}
+                            )
+                            SegmentTierCard(
+                                segmentBadge = stringResource(R.string.elite_segment_mid_badge),
+                                title = stringResource(R.string.elite_plan_pro_title),
+                                priceText = proSeasonPrice,
+                                summary = stringResource(R.string.elite_segment_mid_summary),
+                                accentColor = FrameSafeColors.EliteGold,
+                                isCurrentTier = membershipTier == MembershipTier.PRO,
+                                bridgeNote = null,
+                                ctaText = if (membershipTier == MembershipTier.FREE) {
+                                    stringResource(R.string.elite_segment_choose_pro)
                                 } else {
-                                    MaterialTheme.colorScheme.background
+                                    null
                                 },
-                                border = BorderStroke(
-                                    width = if (isSelected) 2.dp else 1.dp,
-                                    color = if (isSelected) accent else FrameSafeColors.OutlineSubtle
-                                ),
-                                shape = RoundedCornerShape(14.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clickable {
-                                        if (isUnlocked) {
-                                            onSelectAppIcon(icon)
-                                        } else {
-                                            onOpenUpgradeSheet()
-                                        }
-                                    }
+                                onCtaClick = onOpenUpgradeSheet
+                            )
+                            SegmentTierCard(
+                                segmentBadge = stringResource(R.string.elite_badge_most_popular),
+                                title = stringResource(R.string.elite_plan_beast_title),
+                                priceText = beastSeasonPrice,
+                                summary = stringResource(R.string.elite_segment_top_summary),
+                                accentColor = FrameSafeColors.BeastOrange,
+                                isCurrentTier = membershipTier == MembershipTier.BEAST_PRO,
+                                bridgeNote = stringResource(R.string.elite_beast_price_bridge_note),
+                                ctaText = if (membershipTier != MembershipTier.BEAST_PRO) {
+                                    stringResource(R.string.elite_segment_choose_beast)
+                                } else {
+                                    null
+                                },
+                                onCtaClick = onOpenUpgradeSheet
+                            )
+
+                            OutlinedThreeTierComparisonCard(
+                                membershipTier = membershipTier,
+                                onOpenUpgradeSheet = onOpenUpgradeSheet
+                            )
+
+                            // Account, Restore & Subscription Management always accessible under Plans
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
+                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
-                                    FpsPalDynamicBrandCrest(icon = icon, size = 40.dp)
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(3.dp)
-                                    ) {
-                                        if (!isUnlocked) {
-                                            Icon(
-                                                imageVector = FpsPalVectors.Lock,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.size(12.dp)
-                                            )
+                                    if (connectedAccount == null) {
+                                        OutlinedButton(
+                                            onClick = onConnectGoogle,
+                                            shape = RoundedCornerShape(12.dp),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(48.dp)
+                                        ) {
+                                            Text(text = stringResource(R.string.account_connect_full))
                                         }
+                                    } else {
                                         Text(
-                                            text = label,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
-                                            textAlign = TextAlign.Center,
-                                            maxLines = 1
+                                            text = stringResource(R.string.elite_linked_account_note, connectedAccount.email),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = FrameSafeColors.Success
                                         )
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        OutlinedButton(
+                                            onClick = onRestorePurchases,
+                                            shape = RoundedCornerShape(12.dp),
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(48.dp)
+                                        ) {
+                                            Text(text = stringResource(R.string.elite_restore_action))
+                                        }
+                                        if (membershipTier.isPaidTier) {
+                                            TextButton(
+                                                onClick = onManageSubscriptions,
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Text(text = stringResource(R.string.elite_manage_play_subs_action))
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }
-            }
-        }
 
-        // AMOLED & 4x2 Widget Theme Studio
-        item(key = "theme_studio") {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.elite_theme_picker_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = stringResource(R.string.elite_widget_theme_sync_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    val themes = listOf(
-                        EliteTheme.CLASSIC to stringResource(R.string.theme_classic),
-                        EliteTheme.ELITE_GOLD to stringResource(R.string.theme_elite_gold),
-                        EliteTheme.CYBER_EMERALD to stringResource(R.string.theme_cyber_emerald),
-                        EliteTheme.BEAST_CRIMSON to stringResource(R.string.theme_beast_crimson)
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        themes.forEach { (theme, label) ->
-                            val allowed = theme == EliteTheme.CLASSIC || membershipTier.isPaidTier
-                            FpsPalChoiceChip(
-                                selected = selectedTheme == theme,
-                                onClick = {
-                                    if (allowed) onSelectTheme(theme) else onOpenUpgradeSheet()
-                                },
-                                label = {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        if (!allowed) {
-                                            Icon(
-                                                imageVector = FpsPalVectors.Lock,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.size(12.dp)
-                                            )
-                                        }
-                                        Text(
-                                            text = label,
-                                            style = MaterialTheme.typography.labelMedium
-                                        )
-                                    }
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // Account & Restore Footer
-        item(key = "elite_footer_actions") {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    if (connectedAccount == null) {
-                        OutlinedButton(
-                            onClick = onConnectGoogle,
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                        ) {
-                            Text(text = stringResource(R.string.account_connect_full))
-                        }
-                    } else {
-                        Text(
-                            text = stringResource(R.string.elite_linked_account_note, connectedAccount.email),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = FrameSafeColors.Success
+                    1 -> {
+                        ShareCardShowcaseCard(
+                            membershipTier = membershipTier,
+                            lastThermalSummary = lastThermalSummary,
+                            deviceLabel = deviceLabel,
+                            onShareCard = onShareCard,
+                            onOpenUpgradeSheet = onOpenUpgradeSheet
                         )
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = onRestorePurchases,
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                        ) {
-                            Text(text = stringResource(R.string.elite_restore_action))
-                        }
-                        if (membershipTier.isPaidTier) {
-                            TextButton(
-                                onClick = onManageSubscriptions,
-                                modifier = Modifier.weight(1f)
+
+                    else -> {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
+                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text(text = stringResource(R.string.elite_manage_play_subs_action))
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.elite_icon_studio_title),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.elite_icon_studio_body),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        val iconChoices = listOf(
+                                            AppLauncherIcon.DEFAULT to stringResource(R.string.icon_label_classic),
+                                            AppLauncherIcon.ELITE_GOLD to stringResource(R.string.icon_label_gold),
+                                            AppLauncherIcon.CYBER_EMERALD to stringResource(R.string.icon_label_cyber),
+                                            AppLauncherIcon.BEAST_CRIMSON to stringResource(R.string.icon_label_beast)
+                                        )
+                                        iconChoices.forEach { (icon, label) ->
+                                            val isSelected = selectedAppIcon == icon
+                                            val isUnlocked = icon.isUnlockedFor(membershipTier)
+                                            Surface(
+                                                color = if (isSelected) {
+                                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                                                } else {
+                                                    MaterialTheme.colorScheme.background
+                                                },
+                                                border = BorderStroke(
+                                                    width = if (isSelected) 2.dp else 1.dp,
+                                                    color = if (isSelected) accent else FrameSafeColors.OutlineSubtle
+                                                ),
+                                                shape = RoundedCornerShape(14.dp),
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .clickable {
+                                                        if (isUnlocked) {
+                                                            onSelectAppIcon(icon)
+                                                        } else {
+                                                            onOpenUpgradeSheet()
+                                                        }
+                                                    }
+                                            ) {
+                                                Column(
+                                                    modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                                ) {
+                                                    FpsPalDynamicBrandCrest(icon = icon, size = 40.dp)
+                                                    Row(
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                                    ) {
+                                                        if (!isUnlocked) {
+                                                            Icon(
+                                                                imageVector = FpsPalVectors.Lock,
+                                                                contentDescription = null,
+                                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                modifier = Modifier.size(12.dp)
+                                                            )
+                                                        }
+                                                        Text(
+                                                            text = label,
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
+                                                            textAlign = TextAlign.Center,
+                                                            maxLines = 1
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
+                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.elite_theme_picker_title),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.elite_widget_theme_sync_note),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    val themes = listOf(
+                                        EliteTheme.CLASSIC to stringResource(R.string.theme_classic),
+                                        EliteTheme.ELITE_GOLD to stringResource(R.string.theme_elite_gold),
+                                        EliteTheme.CYBER_EMERALD to stringResource(R.string.theme_cyber_emerald),
+                                        EliteTheme.BEAST_CRIMSON to stringResource(R.string.theme_beast_crimson)
+                                    )
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        themes.forEach { (theme, label) ->
+                                            val allowed = theme == EliteTheme.CLASSIC || membershipTier.isPaidTier
+                                            FpsPalChoiceChip(
+                                                selected = selectedTheme == theme,
+                                                onClick = {
+                                                    if (allowed) onSelectTheme(theme) else onOpenUpgradeSheet()
+                                                },
+                                                label = {
+                                                    Row(
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                                    ) {
+                                                        if (!allowed) {
+                                                            Icon(
+                                                                imageVector = FpsPalVectors.Lock,
+                                                                contentDescription = null,
+                                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                modifier = Modifier.size(12.dp)
+                                                            )
+                                                        }
+                                                        Text(
+                                                            text = label,
+                                                            style = MaterialTheme.typography.labelMedium
+                                                        )
+                                                    }
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -807,12 +821,13 @@ private fun MatrixValueCell(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ShareCardShowcaseCard(
     membershipTier: MembershipTier,
     lastThermalSummary: SessionThermalSummary?,
     deviceLabel: String,
-    onShareCard: (SessionThermalSummary) -> Unit,
+    onShareCard: (SessionThermalSummary, MembershipTier) -> Unit,
     onOpenUpgradeSheet: () -> Unit
 ) {
     val localizedContext = LocalContext.current
@@ -865,20 +880,42 @@ private fun ShareCardShowcaseCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = stringResource(R.string.elite_share_showcase_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.elite_share_showcase_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                if (lastThermalSummary == null) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        shape = RoundedCornerShape(6.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.elite_card_sample_badge),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+            }
             Text(
                 text = stringResource(R.string.elite_share_showcase_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 val tiers = listOf(
                     MembershipTier.FREE to stringResource(R.string.elite_col_standard),
@@ -905,7 +942,7 @@ private fun ShareCardShowcaseCard(
                 contentDescription = stringResource(R.string.elite_share_showcase_title),
                 contentScale = ContentScale.FillWidth,
                 modifier = Modifier
-                    .fillMaxWidth(0.76f)
+                    .fillMaxWidth(0.68f)
                     .aspectRatio(1080f / 1350f)
                     .align(Alignment.CenterHorizontally)
                     .clip(RoundedCornerShape(18.dp))
@@ -913,7 +950,7 @@ private fun ShareCardShowcaseCard(
 
             if (isPreviewUnlocked) {
                 OutlinedButton(
-                    onClick = { lastThermalSummary?.let(onShareCard) },
+                    onClick = { lastThermalSummary?.let { onShareCard(it, previewTier) } },
                     enabled = lastThermalSummary != null,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier

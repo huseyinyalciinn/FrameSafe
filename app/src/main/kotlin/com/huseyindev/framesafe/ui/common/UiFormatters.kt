@@ -3,8 +3,13 @@ package com.huseyindev.framesafe.ui.common
 import android.content.Context
 import android.content.res.Configuration
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.core.os.ConfigurationCompat
 import com.huseyindev.framesafe.R
 import com.huseyindev.framesafe.data.hardware.HardwareScanResult
 import com.huseyindev.framesafe.data.hardware.ThermalSeverity
@@ -17,6 +22,77 @@ import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
+
+val LocalUseFahrenheit = compositionLocalOf { false }
+val LocalHapticsEnabled = compositionLocalOf { true }
+
+/**
+ * Pure Celsius -> Fahrenheit conversion for absolute temperatures.
+ */
+fun celsiusToFahrenheit(celsius: Float): Float = (celsius * 9f / 5f) + 32f
+
+/**
+ * Pure temperature formatter respecting user's °C / °F preference.
+ */
+fun formatTempValue(
+    celsius: Float,
+    useFahrenheit: Boolean = false,
+    locale: Locale = Locale.getDefault()
+): String {
+    return if (useFahrenheit) {
+        String.format(locale, "%.1f°F", celsiusToFahrenheit(celsius))
+    } else {
+        String.format(locale, "%.1f°C", celsius)
+    }
+}
+
+/**
+ * Pure temperature delta formatter. Note: delta conversion multiplies by 9/5 ONLY (no +32 offset).
+ */
+fun formatTempDeltaValue(
+    deltaCelsius: Float,
+    useFahrenheit: Boolean = false,
+    locale: Locale = Locale.getDefault()
+): String {
+    val displayDelta = if (useFahrenheit) deltaCelsius * 9f / 5f else deltaCelsius
+    val sign = when {
+        displayDelta > 0.05f -> "+"
+        displayDelta < -0.05f -> "-"
+        else -> "±"
+    }
+    return if (useFahrenheit) {
+        String.format(locale, "%s%.1f°F", sign, abs(displayDelta))
+    } else {
+        String.format(locale, "%s%.1f°C", sign, abs(displayDelta))
+    }
+}
+
+@Composable
+fun formatAppTemp(celsius: Float?): String {
+    val unknown = stringResource(R.string.hw_unknown)
+    if (celsius == null) return unknown
+    val useFahrenheit = LocalUseFahrenheit.current
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    return formatTempValue(celsius, useFahrenheit = useFahrenheit, locale = locale)
+}
+
+@Composable
+fun formatAppTempDelta(deltaCelsius: Float): String {
+    val useFahrenheit = LocalUseFahrenheit.current
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    return formatTempDeltaValue(deltaCelsius, useFahrenheit = useFahrenheit, locale = locale)
+}
+
+@Composable
+fun rememberCockpitHaptic(): () -> Unit {
+    val haptic = LocalHapticFeedback.current
+    val enabled = LocalHapticsEnabled.current
+    return {
+        if (enabled) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+    }
+}
 
 /**
  * Resolves the active UI language tag ("tr", "en", "id", "pt-BR", or "es") for localized
@@ -122,10 +198,5 @@ fun shortComfortModeLabel(mode: ComfortMode): String = when (mode) {
 }
 
 fun formatTempDeltaCelsius(deltaCelsius: Float, locale: Locale = Locale.getDefault()): String {
-    val sign = when {
-        deltaCelsius > 0.05f -> "+"
-        deltaCelsius < -0.05f -> "-"
-        else -> "±"
-    }
-    return String.format(locale, "%s%.1f°C", sign, abs(deltaCelsius))
+    return formatTempDeltaValue(deltaCelsius, useFahrenheit = false, locale = locale)
 }

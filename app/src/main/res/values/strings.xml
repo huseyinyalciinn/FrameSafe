@@ -71,7 +71,7 @@
     <string name="preflight_title">Pre-Flight Check</string>
     <string name="preflight_all_clear">Thermals, battery, and memory look good for a smooth session.</string>
     <string name="preflight_charging_warning">Playing while charging increases heat and thermal throttling.</string>
-    <string name="preflight_heat_warning">Device is currently warm (%1$.1f°C). Consider Cool &amp; Battery mode or resting 5 mins.</string>
+    <string name="preflight_heat_warning">Device is currently warm (%1$s). Consider Cool &amp; Battery mode or resting 5 mins.</string>
     <string name="preflight_low_ram_warning">Limited memory detected. Close heavy background apps before launching.</string>
     <string name="preflight_brightness_tip" formatted="false">Recommended brightness: 65–75% to limit screen heat.</string>
     <string name="action_toggle_dnd">Do Not Disturb (DND)</string>
@@ -432,4 +432,23 @@
     <string name="elite_share_showcase_body">Preview how your post-match FPS &amp; thermal stability card looks when shared on WhatsApp, Discord, or Stories.</string>
     <string name="elite_share_this_card_cta">Share My Match Card</string>
     <string name="elite_unlock_this_card_cta">Unlock This Card in Elite Club</string>
+    <!-- v0.7.1 Single-Viewport Animated Cockpit Sub-Tabs -->
+    <string name="profile_tab_settings_format">Settings %1$d/%2$d</string>
+    <string name="profile_tab_preflight">Pre-Flight</string>
+    <string name="profile_tab_community">Community</string>
+    <string name="profile_setting_why_desc">Why this setting?</string>
+    <string name="profile_dnd_short_on">DND On</string>
+    <string name="profile_dnd_short_off">DND</string>
+    <string name="games_tab_my_games_format">My Games (%1$d)</string>
+    <string name="games_tab_discover_format">Discover (%1$d)</string>
+    <string name="elite_tab_plans">Plans</string>
+    <string name="elite_tab_card">Match Card</string>
+    <string name="elite_tab_studio">Look</string>
+    <string name="elite_card_sample_badge">SAMPLE PREVIEW</string>
+    <string name="health_tab_live">Live</string>
+    <string name="health_tab_specs">Hardware</string>
+    <string name="health_tab_history">History</string>
+    <string name="history_empty_state">No completed sessions yet. Launch a game through FpsPal to see your thermal report card and history here.</string>
+    <string name="action_close">Close</string>
+    <string name="custom_game_remove_desc">Remove %1$s</string>
 </resources>

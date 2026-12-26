@@ -1,0 +1,3 @@
+• Novo cockpit animado em tela única: alterne entre Ajustes, Pré-Jogo e Comunidade
+• Barra inferior fixa com Iniciar Jogo + DND rápido
+• Correção do botão Redefinir em telas compactas e suporte completo a Fahrenheit (°F)

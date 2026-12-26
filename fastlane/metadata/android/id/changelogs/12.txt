@@ -1,0 +1,3 @@
+• Kokpit animasi satu layar baru: pindah mulus antara tab Setelan, Persiapan, dan Komunitas
+• Tombol Mulai Game + DND cepat selalu siap di bagian bawah
+• Perbaikan tata letak tombol Reset & dukungan penuh Fahrenheit (°F) serta getaran

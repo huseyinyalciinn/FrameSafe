@@ -48,7 +48,11 @@ import androidx.compose.material3.TextButton
 import com.huseyindev.framesafe.data.session.SessionReportLogic
 import com.huseyindev.framesafe.data.session.ThermalVerdict
 import com.huseyindev.framesafe.ui.SessionHistoryUiState
+import com.huseyindev.framesafe.ui.common.formatAppTemp
+import com.huseyindev.framesafe.ui.common.formatAppTempDelta
 import com.huseyindev.framesafe.ui.common.formatTempDeltaCelsius
+import com.huseyindev.framesafe.ui.components.FpsPalAnimatedSectionHost
+import com.huseyindev.framesafe.ui.components.FpsPalSegmentedSubTabs
 import com.huseyindev.framesafe.ui.common.readableSocName
 import com.huseyindev.framesafe.ui.common.thermalLabel
 import com.huseyindev.framesafe.ui.common.thermalStatusColor
@@ -70,7 +74,9 @@ fun DeviceHealthScreen(
     onOpenStorageSettings: () -> Unit = {},
     onOpenDeveloperSettings: () -> Unit = {},
     onOpenGeneralSettings: () -> Unit = {},
-    onOpenBeastCompanionGuide: () -> Unit = {}
+    onOpenBeastCompanionGuide: () -> Unit = {},
+    selectedSubTab: Int = 0,
+    onSelectSubTab: (Int) -> Unit = {}
 ) {
     val unknown = stringResource(R.string.hw_unknown)
     val socName = readableSocName(hardware, classification, unknown)
@@ -102,6 +108,19 @@ fun DeviceHealthScreen(
             }
         }
 
+        item(key = "health_sub_tabs") {
+            FpsPalSegmentedSubTabs(
+                tabs = listOf(
+                    stringResource(R.string.health_tab_live),
+                    stringResource(R.string.health_tab_specs),
+                    stringResource(R.string.health_tab_history)
+                ),
+                selectedIndex = selectedSubTab.coerceIn(0, 2),
+                onSelect = onSelectSubTab
+            )
+        }
+
+        if (selectedSubTab.coerceIn(0, 2) == 0) {
         item(key = "live_thermal_card") {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -135,9 +154,7 @@ fun DeviceHealthScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = hardware.battery.temperatureCelsius?.let {
-                                stringResource(R.string.hw_temp_format, it)
-                            } ?: unknown,
+                            text = formatAppTemp(hardware.battery.temperatureCelsius),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = tempColor
@@ -202,6 +219,49 @@ fun DeviceHealthScreen(
             }
         }
 
+        item(key = "system_shortcuts_live") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.health_shortcuts_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                OutlinedButton(
+                    onClick = onOpenDisplaySettings,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_ui_brightness_6),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = stringResource(R.string.shortcut_display_settings))
+                }
+                OutlinedButton(
+                    onClick = onOpenBatterySettings,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_ui_battery_charging_full),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = stringResource(R.string.shortcut_battery_settings))
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
+        }
+
+        if (selectedSubTab.coerceIn(0, 2) == 1) {
         item(key = "hardware_identity_card") {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -316,47 +376,26 @@ fun DeviceHealthScreen(
             }
         }
 
-        item(key = "system_shortcuts") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = stringResource(R.string.health_shortcuts_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                OutlinedButton(
-                    onClick = onOpenDisplaySettings,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_ui_brightness_6),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = stringResource(R.string.shortcut_display_settings))
-                }
-                OutlinedButton(
-                    onClick = onOpenBatterySettings,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_ui_battery_charging_full),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = stringResource(R.string.shortcut_battery_settings))
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-            }
         }
 
+        if (selectedSubTab.coerceIn(0, 2) == 2) {
+        if (sessionHistory.visible.isEmpty()) {
+            item(key = "session_history_empty") {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = stringResource(R.string.history_empty_state),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            }
+        }
         if (sessionHistory.visible.isNotEmpty()) {
             item(key = "session_history_card") {
                 Card(
@@ -396,7 +435,7 @@ fun DeviceHealthScreen(
                                 ThermalVerdict.UNKNOWN -> MaterialTheme.colorScheme.primary
                             }
                             val tempPart = if (entry.deltaTempCelsius != null) {
-                                formatTempDeltaCelsius(entry.deltaTempCelsius)
+                                formatAppTempDelta(entry.deltaTempCelsius)
                             } else {
                                 stringResource(R.string.hw_unknown)
                             }
@@ -424,7 +463,7 @@ fun DeviceHealthScreen(
                         }
 
                         sessionHistory.stats.take(3).forEach { stat ->
-                            val avgStr = stat.avgDeltaCelsius?.let { formatTempDeltaCelsius(it) }
+                            val avgStr = stat.avgDeltaCelsius?.let { formatAppTempDelta(it) }
                                 ?: stringResource(R.string.hw_unknown)
                             Text(
                                 text = stringResource(
@@ -456,6 +495,7 @@ fun DeviceHealthScreen(
                     }
                 }
             }
+        }
         }
     }
 }

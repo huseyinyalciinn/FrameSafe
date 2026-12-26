@@ -1,9 +1,12 @@
 package com.huseyindev.framesafe.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,11 +14,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -45,9 +51,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
 import com.huseyindev.framesafe.domain.pro.MembershipTier
 import com.huseyindev.framesafe.domain.pro.ProCompetitiveAdvisor
 import com.huseyindev.framesafe.domain.pro.ThermalFpsStaminaEstimator
@@ -60,7 +69,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.huseyindev.framesafe.R
@@ -76,15 +84,20 @@ import com.huseyindev.framesafe.domain.resolver.ResolvedGameProfile
 import com.huseyindev.framesafe.domain.resolver.RuntimeAdjustmentType
 import com.huseyindev.framesafe.ui.CommunityVoteUiState
 import com.huseyindev.framesafe.ui.common.comfortModeLabel
+import com.huseyindev.framesafe.ui.common.formatAppTemp
 import com.huseyindev.framesafe.ui.common.readableSocName
+import com.huseyindev.framesafe.ui.common.rememberCockpitHaptic
+import com.huseyindev.framesafe.ui.common.shortComfortModeLabel
 import com.huseyindev.framesafe.ui.common.thermalLabel
 import com.huseyindev.framesafe.ui.common.thermalStatusColor
 import com.huseyindev.framesafe.ui.common.tierLabel
+import com.huseyindev.framesafe.ui.components.FpsPalAnimatedSectionHost
+import com.huseyindev.framesafe.ui.components.FpsPalSegmentedSubTabs
 import com.huseyindev.framesafe.ui.components.FpsPalVectors
 import com.huseyindev.framesafe.ui.components.VoteChoiceButtonsRow
 import com.huseyindev.framesafe.ui.theme.FrameSafeColors
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun GameProfileScreen(
     resolved: ResolvedGameProfile,
@@ -118,6 +131,11 @@ fun GameProfileScreen(
         settingKeys = settingKeys
     )
     val totalSettings = profile.settings.size
+    var selectedSection by rememberSaveable(resolved.game.id) { mutableIntStateOf(0) }
+    var showHowToApply by rememberSaveable(resolved.game.id) { mutableStateOf(false) }
+    val performHaptic = rememberCockpitHaptic()
+    val primaryPackage = installedPackageName ?: resolved.game.packageNames.firstOrNull().orEmpty()
+    val isDndActive = dndStatus.hasPolicyAccess && dndStatus.isDndEnabled
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -127,7 +145,7 @@ fun GameProfileScreen(
                     Column {
                         Text(
                             text = resolved.game.title,
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -135,7 +153,9 @@ fun GameProfileScreen(
                         Text(
                             text = resolved.game.genre,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 },
@@ -167,14 +187,143 @@ fun GameProfileScreen(
                     containerColor = MaterialTheme.colorScheme.background
                 )
             )
+        },
+        bottomBar = {
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 3.dp,
+                border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        color = if (isDndActive) {
+                            MaterialTheme.colorScheme.secondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.background
+                        },
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = if (isDndActive) {
+                                MaterialTheme.colorScheme.secondary
+                            } else {
+                                FrameSafeColors.OutlineSubtle
+                            }
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .toggleable(
+                                value = isDndActive,
+                                role = Role.Switch,
+                                onValueChange = {
+                                    performHaptic()
+                                    onToggleDnd(!isDndActive)
+                                }
+                            )
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_ui_do_not_disturb_on),
+                                contentDescription = null,
+                                tint = if (isDndActive) {
+                                    MaterialTheme.colorScheme.secondary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = if (isDndActive) {
+                                    stringResource(R.string.profile_dnd_short_on)
+                                } else {
+                                    stringResource(R.string.profile_dnd_short_off)
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isDndActive) {
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                maxLines = 1
+                            )
+                        }
+                    }
+
+                    if (installedPackageName != null) {
+                        Button(
+                            onClick = {
+                                performHaptic()
+                                onLaunchGame(installedPackageName)
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.PlayArrow,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.action_launch_game),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = { onOpenPlayStore(primaryPackage) },
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.secondary
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_ui_shop),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.action_view_play_store),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
         }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (dndEnabledByFrameSafe && dndStatus.isDndEnabled) {
                 item(key = "dnd_return_banner") {
@@ -182,11 +331,10 @@ fun GameProfileScreen(
                 }
             }
 
-            item(key = "compatibility_summary") {
+            item(key = "compact_cockpit_hero") {
                 CompatibilitySummaryCard(
                     resolved = resolved,
-                    hardware = hardware,
-                    languageCode = languageCode
+                    hardware = hardware
                 )
             }
 
@@ -194,237 +342,329 @@ fun GameProfileScreen(
                 ComfortModeSelector(
                     selectedMode = resolved.requestedMode,
                     recommendedMode = resolved.recommendedMode,
-                    onSelectMode = onSelectMode
+                    onSelectMode = { mode ->
+                        performHaptic()
+                        onSelectMode(mode)
+                    }
                 )
             }
 
             if (resolved.adjustments.isNotEmpty()) {
-                item(key = "runtime_adjustments") {
-                    RuntimeAdjustmentsCard(
-                        resolved = resolved,
-                        languageCode = languageCode
-                    )
-                }
-            }
-
-            item(key = "how_to_apply_mini_guide") {
-                var expanded by remember { mutableStateOf(false) }
-                Surface(
-                    onClick = { expanded = !expanded },
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                item(key = "top_thermal_alert_strip") {
+                    val firstAdj = resolved.adjustments.first()
+                    Surface(
+                        color = FrameSafeColors.Warning.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, FrameSafeColors.Warning.copy(alpha = 0.55f)),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { selectedSection = 1 }
                     ) {
                         Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
-                                painter = painterResource(R.drawable.ic_ui_lightbulb),
+                                imageVector = Icons.Rounded.Warning,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(18.dp)
+                                tint = FrameSafeColors.Warning,
+                                modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = stringResource(R.string.profile_how_to_apply_toggle),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.secondary
-                            )
-                        }
-                        if (expanded) {
-                            Text(
-                                text = stringResource(R.string.profile_how_to_apply_steps),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = firstAdj.message.resolve(languageCode),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
                             )
                         }
                     }
                 }
             }
 
-            item(key = "recipe_header") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.profile_recipe_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = stringResource(
-                                    R.string.profile_checklist_progress,
-                                    checkedCount,
-                                    totalSettings
-                                ),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = if (checkedCount == totalSettings && totalSettings > 0) {
-                                    FrameSafeColors.Success
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-                            )
-                            if (checkedCount < totalSettings && totalSettings > 0) {
-                                TextButton(onClick = { onMarkAllChecklist(profile.profileId, settingKeys) }) {
-                                    Text(
-                                        text = stringResource(R.string.profile_checklist_mark_all),
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-                            if (checkedCount > 0) {
-                                TextButton(onClick = { onResetChecklist(profile.profileId) }) {
-                                    Text(text = stringResource(R.string.profile_checklist_reset))
-                                }
-                            }
-                        }
-                    }
-                    if (totalSettings > 0) {
-                        LinearProgressIndicator(
-                            progress = { checkedCount.toFloat() / totalSettings.toFloat() },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(8.dp)
-                                .clip(RoundedCornerShape(4.dp)),
-                            color = FrameSafeColors.Success,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant
-                        )
-                        val isAllReady = checkedCount == totalSettings
-                        val readinessText = when {
-                            isAllReady -> stringResource(
-                                R.string.profile_fps_readiness_ready,
-                                resolved.effectiveTargetFps
-                            )
-                            checkedCount > 0 -> stringResource(
-                                R.string.profile_fps_readiness_partial,
-                                checkedCount,
-                                totalSettings,
-                                resolved.effectiveTargetFps
-                            )
-                            else -> stringResource(
-                                R.string.profile_fps_readiness_hint,
-                                resolved.effectiveTargetFps
-                            )
-                        }
-                        Surface(
-                            color = if (checkedCount > 0) {
-                                FrameSafeColors.Success.copy(alpha = 0.14f)
-                            } else {
-                                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)
-                            },
-                            border = BorderStroke(
-                                width = 1.dp,
-                                color = if (checkedCount > 0) {
-                                    FrameSafeColors.Success.copy(alpha = 0.65f)
-                                } else {
-                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)
-                                }
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = readinessText,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (checkedCount > 0) {
-                                    FrameSafeColors.Success
-                                } else {
-                                    MaterialTheme.colorScheme.onSecondaryContainer
-                                },
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
-                            )
-                        }
-                    }
-                }
-            }
-
-            items(profile.settings, key = { "${profile.profileId}_${it.key}" }) { setting ->
-                val isChecked = RecipeChecklistCodec.isChecked(
-                    checkedEntries = checkedRecipeEntries,
-                    profileId = profile.profileId,
-                    settingKey = setting.key
-                )
-                SettingChecklistCard(
-                    setting = setting,
-                    languageCode = languageCode,
-                    isChecked = isChecked,
-                    onToggle = { onToggleChecklistItem(profile.profileId, setting.key) }
+            item(key = "profile_sub_tabs") {
+                FpsPalSegmentedSubTabs(
+                    tabs = listOf(
+                        stringResource(R.string.profile_tab_settings_format, checkedCount, totalSettings),
+                        stringResource(R.string.profile_tab_preflight),
+                        stringResource(R.string.profile_tab_community)
+                    ),
+                    selectedIndex = selectedSection,
+                    onSelect = { selectedSection = it }
                 )
             }
 
-            val competitiveTips = ProCompetitiveAdvisor.tipsForGenre(resolved.game.genre)
-            if (competitiveTips.isNotEmpty()) {
-                val visibleTips = if (membershipTier.isPaidTier) competitiveTips else competitiveTips.take(1)
-                val lockedTipCount = (competitiveTips.size - visibleTips.size).coerceAtLeast(0)
-                item(key = "pro_competitive_advisor") {
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, FrameSafeColors.EliteGold.copy(alpha = 0.5f)),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = FpsPalVectors.Crown,
-                                    contentDescription = null,
-                                    tint = FrameSafeColors.EliteGold,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.profile_competitive_title),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = FrameSafeColors.EliteGold
-                                )
-                            }
-                            visibleTips.forEach { tip ->
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(
-                                        text = "• ${tip.title(languageCode)}",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.SemiBold
+            item(key = "profile_animated_section") {
+                FpsPalAnimatedSectionHost(selectedIndex = selectedSection) { page ->
+                    when (page) {
+                        0 -> {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                // Overflow-proof single-row/wrapping action bar (zero vertical crush!)
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    if (checkedCount < totalSettings && totalSettings > 0) {
+                                        Surface(
+                                            onClick = {
+                                                performHaptic()
+                                                onMarkAllChecklist(profile.profileId, settingKeys)
+                                            },
+                                            color = FrameSafeColors.Success.copy(alpha = 0.16f),
+                                            border = BorderStroke(1.dp, FrameSafeColors.Success.copy(alpha = 0.65f)),
+                                            shape = RoundedCornerShape(10.dp),
+                                            modifier = Modifier.heightIn(min = 38.dp)
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.profile_checklist_mark_all),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = FrameSafeColors.Success,
+                                                maxLines = 1,
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
+                                            )
+                                        }
+                                    }
+                                    if (checkedCount > 0) {
+                                        Surface(
+                                            onClick = {
+                                                performHaptic()
+                                                onResetChecklist(profile.profileId)
+                                            },
+                                            color = MaterialTheme.colorScheme.surface,
+                                            border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
+                                            shape = RoundedCornerShape(10.dp),
+                                            modifier = Modifier.heightIn(min = 38.dp)
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.profile_checklist_reset),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
+                                            )
+                                        }
+                                    }
+                                    Surface(
+                                        onClick = { showHowToApply = !showHowToApply },
+                                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f),
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)),
+                                        shape = RoundedCornerShape(10.dp),
+                                        modifier = Modifier.heightIn(min = 38.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Icon(
+                                                painter = painterResource(R.drawable.ic_ui_lightbulb),
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.secondary,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                            Text(
+                                                text = stringResource(R.string.profile_how_to_apply_toggle),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.secondary,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                }
+
+                                AnimatedVisibility(visible = showHowToApply) {
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.25f),
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)),
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.profile_how_to_apply_steps),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(10.dp)
+                                        )
+                                    }
+                                }
+
+                                if (totalSettings > 0) {
+                                    LinearProgressIndicator(
+                                        progress = { checkedCount.toFloat() / totalSettings.toFloat() },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(6.dp)
+                                            .clip(RoundedCornerShape(3.dp)),
+                                        color = FrameSafeColors.Success,
+                                        trackColor = MaterialTheme.colorScheme.surfaceVariant
                                     )
+                                    val readinessText = when {
+                                        checkedCount == totalSettings -> stringResource(
+                                            R.string.profile_fps_readiness_ready,
+                                            resolved.effectiveTargetFps
+                                        )
+                                        checkedCount > 0 -> stringResource(
+                                            R.string.profile_fps_readiness_partial,
+                                            checkedCount,
+                                            totalSettings,
+                                            resolved.effectiveTargetFps
+                                        )
+                                        else -> stringResource(
+                                            R.string.profile_fps_readiness_hint,
+                                            resolved.effectiveTargetFps
+                                        )
+                                    }
                                     Text(
-                                        text = tip.detail(languageCode),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        text = readinessText,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (checkedCount > 0) {
+                                            FrameSafeColors.Success
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
+                                    )
+                                }
+
+                                profile.settings.forEach { setting ->
+                                    val isChecked = RecipeChecklistCodec.isChecked(
+                                        checkedEntries = checkedRecipeEntries,
+                                        profileId = profile.profileId,
+                                        settingKey = setting.key
+                                    )
+                                    SettingChecklistCard(
+                                        setting = setting,
+                                        profileId = profile.profileId,
+                                        languageCode = languageCode,
+                                        isChecked = isChecked,
+                                        onToggle = {
+                                            performHaptic()
+                                            onToggleChecklistItem(profile.profileId, setting.key)
+                                        }
                                     )
                                 }
                             }
-                            if (lockedTipCount > 0) {
+                        }
+
+                        1 -> {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                if (resolved.adjustments.isNotEmpty()) {
+                                    RuntimeAdjustmentsCard(
+                                        resolved = resolved,
+                                        languageCode = languageCode
+                                    )
+                                }
+                                PreFlightCheckCard(
+                                    hardware = hardware,
+                                    dndStatus = dndStatus,
+                                    onToggleDnd = onToggleDnd
+                                )
+                                val competitiveTips = ProCompetitiveAdvisor.tipsForGenre(resolved.game.genre)
+                                if (competitiveTips.isNotEmpty()) {
+                                    val visibleTips = if (membershipTier.isPaidTier) competitiveTips else competitiveTips.take(1)
+                                    val lockedTipCount = (competitiveTips.size - visibleTips.size).coerceAtLeast(0)
+                                    Card(
+                                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                        border = BorderStroke(1.dp, FrameSafeColors.EliteGold.copy(alpha = 0.5f)),
+                                        shape = RoundedCornerShape(16.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(14.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = FpsPalVectors.Crown,
+                                                    contentDescription = null,
+                                                    tint = FrameSafeColors.EliteGold,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                                Text(
+                                                    text = stringResource(R.string.profile_competitive_title),
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = FrameSafeColors.EliteGold
+                                                )
+                                            }
+                                            visibleTips.forEach { tip ->
+                                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                    Text(
+                                                        text = "• ${tip.title(languageCode)}",
+                                                        style = MaterialTheme.typography.labelLarge,
+                                                        fontWeight = FontWeight.SemiBold
+                                                    )
+                                                    Text(
+                                                        text = tip.detail(languageCode),
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                            }
+                                            if (lockedTipCount > 0) {
+                                                OutlinedButton(
+                                                    onClick = onOpenUpgradeSheet,
+                                                    border = BorderStroke(1.dp, FrameSafeColors.EliteGold.copy(alpha = 0.65f)),
+                                                    shape = RoundedCornerShape(12.dp),
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .heightIn(min = 48.dp)
+                                                ) {
+                                                    Text(
+                                                        text = stringResource(
+                                                            R.string.profile_competitive_unlock_cta,
+                                                            lockedTipCount
+                                                        ),
+                                                        color = FrameSafeColors.EliteGold,
+                                                        fontWeight = FontWeight.SemiBold
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                val tips = profile.tips.resolve(languageCode)
+                                if (tips.isNotEmpty()) {
+                                    ProfileTipsCard(tips = tips)
+                                }
+                            }
+                        }
+
+                        else -> {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                CommunityFeedbackCard(
+                                    resolved = resolved,
+                                    hardware = hardware,
+                                    communityVote = communityVote,
+                                    onVote = onVoteProfile
+                                )
                                 OutlinedButton(
-                                    onClick = onOpenUpgradeSheet,
-                                    border = BorderStroke(1.dp, FrameSafeColors.EliteGold.copy(alpha = 0.65f)),
+                                    onClick = onOpenFeedback,
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .heightIn(min = 48.dp)
+                                        .height(48.dp)
                                 ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_ui_feedback),
+                                        contentDescription = null,
+                                        tint = FrameSafeColors.Warning,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = stringResource(
-                                            R.string.profile_competitive_unlock_cta,
-                                            lockedTipCount
-                                        ),
-                                        color = FrameSafeColors.EliteGold,
+                                        text = stringResource(R.string.feedback_sheet_title),
                                         fontWeight = FontWeight.SemiBold
                                     )
                                 }
@@ -432,80 +672,6 @@ fun GameProfileScreen(
                         }
                     }
                 }
-            }
-
-            val tips = profile.tips.resolve(languageCode)
-            if (tips.isNotEmpty()) {
-                item(key = "profile_tips") {
-                    ProfileTipsCard(tips = tips)
-                }
-            }
-
-            item(key = "community_feedback") {
-                CommunityFeedbackCard(
-                    resolved = resolved,
-                    hardware = hardware,
-                    communityVote = communityVote,
-                    onVote = onVoteProfile
-                )
-            }
-
-            item(key = "preflight_check") {
-                PreFlightCheckCard(
-                    hardware = hardware,
-                    dndStatus = dndStatus,
-                    onToggleDnd = onToggleDnd
-                )
-            }
-
-            item(key = "primary_cta") {
-                val primaryPackage = installedPackageName ?: resolved.game.packageNames.firstOrNull().orEmpty()
-                if (installedPackageName != null) {
-                    Button(
-                        onClick = { onLaunchGame(installedPackageName) },
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(54.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.PlayArrow,
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.action_launch_game),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                } else {
-                    OutlinedButton(
-                        onClick = { onOpenPlayStore(primaryPackage) },
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.secondary
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(54.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_ui_shop),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.action_view_play_store),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(16.dp))
             }
         }
     }
@@ -551,69 +717,85 @@ private fun DndReturnBanner(onTurnOff: () -> Unit) {
 @Composable
 private fun CompatibilitySummaryCard(
     resolved: ResolvedGameProfile,
-    hardware: HardwareScanResult,
-    languageCode: String
+    hardware: HardwareScanResult
 ) {
     val unknown = stringResource(R.string.hw_unknown)
     val socName = readableSocName(hardware, resolved.classification, unknown)
+    val tempText = formatAppTemp(hardware.battery.temperatureCelsius)
+    val tempColor = thermalStatusColor(hardware.thermal.severity, hardware.battery.temperatureCelsius)
+    val staminaMinutes = ThermalFpsStaminaEstimator.estimateMinutes(
+        startTempC = hardware.battery.temperatureCelsius,
+        severity = hardware.thermal.severity,
+        tier = resolved.classification.effectiveTier,
+        mode = resolved.requestedMode
+    )
 
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
         border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(14.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Surface(
+                        color = FrameSafeColors.Success.copy(alpha = 0.18f),
+                        border = BorderStroke(1.dp, FrameSafeColors.Success.copy(alpha = 0.7f)),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.target_fps_format, resolved.effectiveTargetFps),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = FrameSafeColors.Success,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                        )
+                    }
+                    Surface(
+                        color = tempColor.copy(alpha = 0.15f),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = tempText,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = tempColor,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                }
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer,
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
                         text = tierLabel(resolved.classification.effectiveTier),
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
-                }
-
-                Surface(
-                    color = FrameSafeColors.Success.copy(alpha = 0.18f),
-                    border = BorderStroke(1.dp, FrameSafeColors.Success.copy(alpha = 0.7f)),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.target_fps_format, resolved.effectiveTargetFps),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = FrameSafeColors.Success,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
             }
 
-            Text(
-                text = resolved.profile.summary.resolve(languageCode),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium
-            )
-
-            val staminaMinutes = ThermalFpsStaminaEstimator.estimateMinutes(
-                startTempC = hardware.battery.temperatureCelsius,
-                severity = hardware.thermal.severity,
-                tier = resolved.classification.effectiveTier,
-                mode = resolved.requestedMode
-            )
             if (staminaMinutes > 0) {
                 Text(
                     text = stringResource(
@@ -621,16 +803,20 @@ private fun CompatibilitySummaryCard(
                         staminaMinutes,
                         resolved.effectiveTargetFps
                     ),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = FrameSafeColors.Info
+                    color = FrameSafeColors.Info,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
             Text(
                 text = "${hardware.identity.displayTitle.ifBlank { unknown }} · $socName",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -648,69 +834,64 @@ private fun ComfortModeSelector(
         ComfortMode.MAX_STABLE
     )
 
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.mode_selector_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "${stringResource(R.string.mode_recommended_badge)}: ${comfortModeLabel(recommendedMode)}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            modes.forEach { mode ->
-                val selected = selectedMode == mode
-                Surface(
-                    selected = selected,
-                    onClick = { onSelectMode(mode) },
-                    shape = RoundedCornerShape(10.dp),
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        modes.forEach { mode ->
+            val selected = selectedMode == mode
+            val isRecommended = recommendedMode == mode
+            Surface(
+                selected = selected,
+                onClick = { onSelectMode(mode) },
+                shape = RoundedCornerShape(10.dp),
+                color = if (selected) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surface
+                },
+                contentColor = if (selected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+                border = BorderStroke(
+                    width = if (selected) 1.5.dp else 1.dp,
                     color = if (selected) {
-                        MaterialTheme.colorScheme.primaryContainer
+                        MaterialTheme.colorScheme.primary
                     } else {
-                        MaterialTheme.colorScheme.surface
-                    },
-                    contentColor = if (selected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = if (selected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            FrameSafeColors.OutlineSubtle
-                        }
-                    ),
+                        FrameSafeColors.OutlineSubtle
+                    }
+                ),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+            ) {
+                Column(
                     modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 6.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Text(
+                        text = shortComfortModeLabel(mode),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (isRecommended) {
                         Text(
-                            text = comfortModeLabel(mode),
+                            text = stringResource(R.string.mode_recommended_badge),
                             style = MaterialTheme.typography.labelSmall,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                FrameSafeColors.Success
+                            },
+                            maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
@@ -775,10 +956,13 @@ private fun RuntimeAdjustmentsCard(
 @Composable
 private fun SettingChecklistCard(
     setting: SettingRecommendation,
+    profileId: String,
     languageCode: String,
     isChecked: Boolean,
     onToggle: () -> Unit
 ) {
+    var showReason by rememberSaveable(profileId, setting.key) { mutableStateOf(false) }
+
     Card(
         colors = CardDefaults.cardColors(
             containerColor = if (isChecked) {
@@ -795,40 +979,44 @@ private fun SettingChecklistCard(
                 FrameSafeColors.OutlineSubtle
             }
         ),
-        shape = RoundedCornerShape(14.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onToggle)
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            Checkbox(
-                checked = isChecked,
-                onCheckedChange = { onToggle() }
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .toggleable(
+                            value = isChecked,
+                            role = Role.Checkbox,
+                            onValueChange = { onToggle() }
+                        )
+                        .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = setting.label.resolve(languageCode),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = if (isChecked) FontWeight.Bold else FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f)
+                    Checkbox(
+                        checked = isChecked,
+                        onCheckedChange = null
                     )
                     Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = setting.label.resolve(languageCode),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (isChecked) FontWeight.Bold else FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
                     Surface(
                         color = if (isChecked) {
                             FrameSafeColors.Success.copy(alpha = 0.22f)
@@ -840,26 +1028,47 @@ private fun SettingChecklistCard(
                         } else {
                             null
                         },
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.widthIn(max = 152.dp)
                     ) {
                         val rawVal = setting.value.resolve(languageCode)
                         Text(
                             text = if (isChecked) "✓ $rawVal" else rawVal,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = if (isChecked) {
                                 FrameSafeColors.Success
                             } else {
                                 MaterialTheme.colorScheme.onSecondaryContainer
                             },
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
                 }
+                IconButton(
+                    onClick = { showReason = !showReason },
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Info,
+                        contentDescription = "${setting.label.resolve(languageCode)}: ${stringResource(R.string.profile_setting_why_desc)}",
+                        tint = if (showReason) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+            AnimatedVisibility(visible = showReason) {
                 Text(
                     text = setting.reason.resolve(languageCode),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp)
                 )
             }
         }
@@ -1058,11 +1267,8 @@ private fun PreFlightCheckCard(
     onToggleDnd: (Boolean) -> Unit
 ) {
     val preFlight = hardware.preFlight
-    val unknown = stringResource(R.string.hw_unknown)
     val tempColor = thermalStatusColor(hardware.thermal.severity, hardware.battery.temperatureCelsius)
-    val tempText = hardware.battery.temperatureCelsius?.let {
-        stringResource(R.string.hw_temp_format, it)
-    } ?: unknown
+    val tempText = formatAppTemp(hardware.battery.temperatureCelsius)
 
     Card(
         colors = CardDefaults.cardColors(
@@ -1136,7 +1342,7 @@ private fun PreFlightCheckCard(
                     WarningLine(
                         text = stringResource(
                             R.string.preflight_heat_warning,
-                            hardware.battery.temperatureCelsius ?: 40f
+                            formatAppTemp(hardware.battery.temperatureCelsius)
                         ),
                         color = FrameSafeColors.Danger
                     )
@@ -1164,10 +1370,15 @@ private fun PreFlightCheckCard(
             HorizontalDivider(color = FrameSafeColors.OutlineSubtle)
 
             // Optional DND switch
+            val isDndOn = dndStatus.hasPolicyAccess && dndStatus.isDndEnabled
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onToggleDnd(!dndStatus.isDndEnabled) }
+                    .toggleable(
+                        value = isDndOn,
+                        role = Role.Switch,
+                        onValueChange = { enable -> onToggleDnd(enable) }
+                    )
                     .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -1190,8 +1401,8 @@ private fun PreFlightCheckCard(
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Switch(
-                    checked = dndStatus.hasPolicyAccess && dndStatus.isDndEnabled,
-                    onCheckedChange = { enable -> onToggleDnd(enable) }
+                    checked = isDndOn,
+                    onCheckedChange = null
                 )
             }
         }

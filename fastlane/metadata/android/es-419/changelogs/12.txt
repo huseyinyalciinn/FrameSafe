@@ -1,0 +1,3 @@
+• Nuevo cockpit animado de una pantalla: cambia entre Ajustes, Previo y Comunidad
+• Barra inferior fija con Iniciar Juego + DND rápido
+• Corrección del botón Restablecer y soporte completo de Fahrenheit (°F) y vibración

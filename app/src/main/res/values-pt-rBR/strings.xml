@@ -71,7 +71,7 @@
     <string name="preflight_title">Checagem Pré-Jogo</string>
     <string name="preflight_all_clear">Temperatura, bateria e memória estão boas para uma partida fluida.</string>
     <string name="preflight_charging_warning">Jogar carregando aumenta o calor e acelera a queda de desempenho (throttling).</string>
-    <string name="preflight_heat_warning">O aparelho está quente (%1$.1f°C). Considere o modo Frio e Bateria ou aguarde 5 min.</string>
+    <string name="preflight_heat_warning">O aparelho está quente (%1$s). Considere o modo Frio e Bateria ou aguarde 5 min.</string>
     <string name="preflight_low_ram_warning">Pouca memória livre. Feche apps pesados em segundo plano antes de abrir o jogo.</string>
     <string name="preflight_brightness_tip" formatted="false">Brilho recomendado: 65–75% para reduzir o calor da tela.</string>
     <string name="action_toggle_dnd">Não Perturbe (DND)</string>
@@ -432,4 +432,23 @@
     <string name="elite_share_showcase_body">Veja ao vivo como seu cartão de FPS e estabilidade térmica fica ao compartilhar no WhatsApp ou Discord.</string>
     <string name="elite_share_this_card_cta">Compartilhar Meu Cartão</string>
     <string name="elite_unlock_this_card_cta">Desbloquear Este Cartão</string>
+    <!-- v0.7.1 Sub-abas Animadas do Cockpit -->
+    <string name="profile_tab_settings_format">Ajustes %1$d/%2$d</string>
+    <string name="profile_tab_preflight">Pré-Jogo</string>
+    <string name="profile_tab_community">Comunidade</string>
+    <string name="profile_setting_why_desc">Por que este ajuste?</string>
+    <string name="profile_dnd_short_on">DND Ativo</string>
+    <string name="profile_dnd_short_off">DND</string>
+    <string name="games_tab_my_games_format">Meus Jogos (%1$d)</string>
+    <string name="games_tab_discover_format">Explorar (%1$d)</string>
+    <string name="elite_tab_plans">Planos</string>
+    <string name="elite_tab_card">Cartão</string>
+    <string name="elite_tab_studio">Visual</string>
+    <string name="elite_card_sample_badge">PRÉVIA DE EXEMPLO</string>
+    <string name="health_tab_live">Ao Vivo</string>
+    <string name="health_tab_specs">Hardware</string>
+    <string name="health_tab_history">Histórico</string>
+    <string name="history_empty_state">Nenhuma sessão concluída ainda. Inicie um jogo pelo FpsPal para ver seu boletim térmico e histórico aqui.</string>
+    <string name="action_close">Fechar</string>
+    <string name="custom_game_remove_desc">Remover %1$s</string>
 </resources>
