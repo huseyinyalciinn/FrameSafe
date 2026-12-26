@@ -185,3 +185,15 @@ Kırmızı çizgiye %100 uyumlu (*Booster, Lag Fix, FPS Boost, ban* içermeyen),
 
 ## 2026-12-19 — v0.4.0 Maç Sonu Termal Seans Karnesi & Özel Oyun Ekleme EAÜ
 - **Tam Raporlar:** `docs/EAU_V040_SESSION_REPORT.md` (8 boyutlu analiz, Samsung Game Booster vs Xiaomi Game Turbo kıyaslaması, `FileProvider` + `ClipData` paylaşım standardı, S6 hedefleri: karne→oy ≥%35, paylaşım ≥%3) ve `docs/EAU_CUSTOM_GAME_DOCK.md` (`ACTION_PICK_ACTIVITY` vs `MAIN/LAUNCHER` `<queries>` Karar Kapısı — kodlama yok).
+
+## 2026-12-26 — TechRadar Mod A Instagram Kaydedilenler (`@huseyinyallcin0`) Ürün & Büyüme Dersleri
+1. **Zorunlu Reklam Tepkisi & Uçtan Uca Adım QA Kanıtı — `@dev.mahmut` (`Sanayi Tostçusu`, `DgQLEZnA31u`):**
+   - **Kaynak:** https://www.instagram.com/p/DgQLEZnA31u/ (`inbox/RAPOR-MOD-A-2026-12-26.md`).
+   - **Saha Bulgusu:** Yorumlarda onlarca Türk oyuncu *"9. günde kare tost yapılmıyor / takılıyor"* (orta/uzun oturumda kırılan temel akış hatası) ve *"reklamları kökten sil"* tepkisi veriyor.
+   - **FpsPal Ürün & QA Çıkarımı:**
+     - **%0 Reklam SDK Duruşunun TR Kanıtı:** Zorunlu video reklamlar Türk mobil oyuncularında anında 1★ ve silme sebebi; FpsPal'ın *"oyuna girerken sıfır reklam, basamaklı saf Pro"* modeli doğrudan bu rahatsızlığı tersine çeviren marka kalkanıdır.
+     - **Uçtan Uca İleri-Gün QA Kapısı:** Sadece ilk açılış ekranını değil, tekrarlı kullanım akışlarını (ardışık oyun başlatma, widget + bildirim geçişi, çok günlü seans geçmişi, `Elit Kulüp` kilidi, oy geri çekme) `.mp4` video ve birim testleriyle doğrulamaya devam etmeliyiz ki "9. günde takılan kritik akış" riski sıfır kalsın.
+2. **Sıfır Bütçeli Komik Kısa Video Viralleşmesi — `@ataritacom` & `@akmanlogs` (`Peak / AggroCrab`, `Dd3cStdFJKm`):**
+   - **Kaynak:** https://www.instagram.com/p/Dd3cStdFJKm/ (`inbox/RAPOR-MOD-A-2026-12-26.md`).
+   - **Saha Bulgusu:** Reklam bütçesi harcamadan, oyuncuların kendi yaşadığı absürt/komik anlara dayalı kısa videolarla yüksek organik viralleşme (`Peak / AggroCrab` vakası).
+   - **FpsPal Lansman & Büyüme Çıkarımı:** Erken ücretli reklam yasağı (`Dg714QqhCXQ`: `500 TL → 6 TL`) aktifken **organik lansman Shorts/Reels/TikTok kurgularında** (`$0` bütçe) kuru özellik listesi yerine oyuncuların gerçekte güldüğü/dertleştiği kısa skeçler üretilmelidir (ör. *"Son çatışmada telefon 43°C olunca 12 FPS slayt gösterisi → üst bildirimden tek dokunuşla Serin moda geçiş → soğuk telefon + akıcı zafer"*, *"200 MB 'RAM Booster' reklamı izlerken maça geç kalmak vs 1,5 MB reklamsız FpsPal widget'ı"*). *(Not: Hüseyin Yalçın üslubuyla doğal, abartısız ve yapay jargon/sahte FPS vaadi olmadan.)*
