@@ -6,19 +6,79 @@ on:
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      run_macos_simulator:
+        description: "Run macOS XcodeGen + Simulator QA job even if no iOS files changed"
+        type: boolean
+        required: false
+        default: true
 
 concurrency:
   group: ios-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  ios-build-and-qa:
-    name: Swift Test, XcodeGen, iPhone/iPad Simulator Build & MP4 QA
-    runs-on: macos-15
+  # Fast $0 Ubuntu gate: always finishes in ~20s even when macOS arm64 runners are congested.
+  ios-metadata-and-worker:
+    name: iOS Metadata, Privacy, C1 & Worker Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ios_changed: ${{ steps.filter.outputs.ios_changed }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect iOS-relevant changes for macOS Simulator job
+        id: filter
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_MACOS_INPUT: ${{ inputs.run_macos_simulator }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "$RUN_MACOS_INPUT" = "false" ]; then
+              echo "ios_changed=false" >> "$GITHUB_OUTPUT"
+              echo "Manual dispatch requested metadata/worker checks only."
+            else
+              echo "ios_changed=true" >> "$GITHUB_OUTPUT"
+              echo "Manual dispatch enabled macOS Simulator QA job."
+            fi
+            exit 0
+          fi
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            BASE_SHA="$PR_BASE_SHA"
+            HEAD_SHA="$PR_HEAD_SHA"
+          else
+            BASE_SHA="$PUSH_BEFORE_SHA"
+            HEAD_SHA="$CURRENT_SHA"
+          fi
+
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            echo "ios_changed=true" >> "$GITHUB_OUTPUT"
+            echo "Base commit unavailable; defaulting to run macOS Simulator QA job."
+            exit 0
+          fi
+
+          CHANGED_FILES="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")"
+          echo "Changed files between $BASE_SHA and $HEAD_SHA:"
+          echo "$CHANGED_FILES"
+
+          if echo "$CHANGED_FILES" | grep -Eq '^(ios/|tools/check_ios_metadata\.mjs$|app/src/main/assets/profiles_v1\.json$|\.github/workflows/ios-ci\.yml$)'; then
+            echo "ios_changed=true" >> "$GITHUB_OUTPUT"
+            echo "Matched iOS CI path filter -> macOS Simulator QA job will run."
+          else
+            echo "ios_changed=false" >> "$GITHUB_OUTPUT"
+            echo "No iOS/catalog/workflow changes -> skipping macOS Simulator QA job."
+          fi
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
@@ -29,6 +89,21 @@ jobs:
         run: |
           node tools/check_ios_metadata.mjs
           node --test backend/framesafe-worker/test/worker.test.mjs
+
+  # Runner policy ($0 standard GitHub-hosted only — never use paid *-large / *-xlarge labels):
+  # - `macos-14` was retired by GitHub on 2026-11-02 (do not use).
+  # - `macos-15` (Apple Silicon arm64) is the active free standard runner for public repos (supported until 2027-11-29).
+  # - If arm64 queue experiences an extended outage, `macos-15-intel` is the free standard x86_64 fallback label.
+  ios-build-and-qa:
+    name: Swift Test, XcodeGen, iPhone/iPad Simulator Build & MP4 QA
+    needs: ios-metadata-and-worker
+    if: needs.ios-metadata-and-worker.outputs.ios_changed == 'true'
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Run FpsPalCore Swift Package Unit Tests
         working-directory: ios/Packages/FpsPalCore
