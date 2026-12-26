@@ -7,9 +7,11 @@ import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.huseyindev.framesafe.R
+import com.huseyindev.framesafe.data.analytics.SessionAnalytics
 import com.huseyindev.framesafe.data.session.SessionThermalSummary
 import com.huseyindev.framesafe.domain.pro.MembershipTier
 import com.huseyindev.framesafe.ui.common.formatTempDeltaCelsius
+import com.posthog.PostHog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -106,6 +108,14 @@ object SessionShareLauncher {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(chooser)
+            PostHog.capture(
+                event = "session_report_shared",
+                properties = mapOf(
+                    "game_id" to SessionAnalytics.gameId(summary.gameId),
+                    "duration_minutes" to summary.durationMinutes,
+                    "card_tier" to membershipTier.name
+                )
+            )
         }.onFailure {
             Toast.makeText(
                 context,

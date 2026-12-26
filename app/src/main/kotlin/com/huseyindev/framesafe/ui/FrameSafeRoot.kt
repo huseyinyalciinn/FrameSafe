@@ -79,6 +79,7 @@ import com.huseyindev.framesafe.ui.screens.GameProfileScreen
 import com.huseyindev.framesafe.ui.screens.GamesScreen
 import com.huseyindev.framesafe.ui.screens.SettingsScreen
 import com.huseyindev.framesafe.ui.share.SessionShareLauncher
+import com.posthog.PostHog
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 
@@ -105,6 +106,14 @@ fun FrameSafeRoot(
                 showCelebration = fromPlay
             )
             if (fromPlay) {
+                PostHog.capture(
+                    event = "membership_purchased",
+                    properties = mapOf(
+                        "sku_id" to plan.skuId,
+                        "membership_tier" to plan.targetTier.name,
+                        "product_type" to plan.productType
+                    )
+                )
                 GameSessionNotificationController.showEliteWelcomeNotification(
                     context = baseContext,
                     tier = plan.targetTier,
@@ -376,7 +385,16 @@ fun FrameSafeRoot(
                                 obfuscatedAccountId = viewModel.currentObfuscatedAccountId()
                             )
                         ) {
-                            BillingLaunchOutcome.LaunchedGooglePlaySheet,
+                            BillingLaunchOutcome.LaunchedGooglePlaySheet -> {
+                                PostHog.capture(
+                                    event = "purchase_flow_started",
+                                    properties = mapOf(
+                                        "sku_id" to plan.skuId,
+                                        "membership_tier" to plan.targetTier.name,
+                                        "product_type" to plan.productType
+                                    )
+                                )
+                            }
                             BillingLaunchOutcome.AlreadyOwned,
                             BillingLaunchOutcome.UserCanceled -> Unit
                             is BillingLaunchOutcome.EarlyAccessPreviewReady -> {
@@ -402,6 +420,13 @@ fun FrameSafeRoot(
                 },
                 onConfirmEarlyAccess = { plan ->
                     viewModel.activatePlan(plan, purchaseToken = "", isPreview = true, showCelebration = true)
+                    PostHog.capture(
+                        event = "membership_preview_activated",
+                        properties = mapOf(
+                            "sku_id" to plan.skuId,
+                            "membership_tier" to plan.targetTier.name
+                        )
+                    )
                     GameSessionNotificationController.showEliteWelcomeNotification(
                         context = baseContext,
                         tier = plan.targetTier,

@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.huseyindev.framesafe.FrameSafeApp
+import com.huseyindev.framesafe.data.analytics.SessionAnalytics
 import com.huseyindev.framesafe.data.model.ComfortMode
 import com.huseyindev.framesafe.data.prefs.CockpitSyncStore
 import com.huseyindev.framesafe.data.system.BatteryTempQuickReader
@@ -31,6 +32,9 @@ class GameSessionActionReceiver : BroadcastReceiver() {
                 val current = syncStore.readActiveSession() ?: return
                 val updated = current.withMode(targetMode)
 
+                if (targetMode != current.mode) {
+                    SessionAnalytics.comfortModeSelected(updated.gameId, targetMode, source = "notification")
+                }
                 syncStore.writeActiveSession(updated)
                 syncStore.updateSavedModeForGame(updated.gameId, targetMode)
                 GameSessionNotificationController.showOrUpdate(appContext, updated)
@@ -48,6 +52,10 @@ class GameSessionActionReceiver : BroadcastReceiver() {
                     )
                     syncStore.writeLastThermalSummary(summary)
                     if (summary != null) {
+                        SessionAnalytics.sessionEnded(
+                            summary,
+                            source = if (intent.action == ACTION_END_SESSION) "notification" else "notification_dismissed"
+                        )
                         SharedPrefsSessionHistoryStore(appContext).upsert(summary)
                         if (intent.action == ACTION_END_SESSION) {
                             GameSessionNotificationController.showSessionReport(appContext, summary)
