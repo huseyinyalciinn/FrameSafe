@@ -433,4 +433,21 @@
     <string name="elite_share_showcase_body">WhatsApp, Discord veya Hikayelerde paylaştığında maç sonu FPS &amp; kararlılık kartının nasıl görüneceğini canlı incele.</string>
     <string name="elite_share_this_card_cta">Maç Kartımı Paylaş</string>
     <string name="elite_unlock_this_card_cta">Bu Kartı Elit Kulüp ile Aç</string>
+    <!-- v0.7.1 Tek-Ekran Animasyonlu Kokpit Bölümleri -->
+    <string name="profile_tab_settings_format">Ayarlar %1$d/%2$d</string>
+    <string name="profile_tab_preflight">Hazırlık</string>
+    <string name="profile_tab_community">Topluluk</string>
+    <string name="profile_setting_why_desc">Bu ayar neden?</string>
+    <string name="profile_dnd_short_on">DND Açık</string>
+    <string name="profile_dnd_short_off">DND</string>
+    <string name="games_tab_my_games_format">Oyunlarım (%1$d)</string>
+    <string name="games_tab_discover_format">Keşfet (%1$d)</string>
+    <string name="elite_tab_plans">Paketler</string>
+    <string name="elite_tab_card">Maç Kartı</string>
+    <string name="elite_tab_studio">Görünüm</string>
+    <string name="elite_card_sample_badge">ÖRNEK ÖNİZLEME</string>
+    <string name="health_tab_live">Canlı</string>
+    <string name="health_tab_specs">Donanım</string>
+    <string name="health_tab_history">Geçmiş</string>
+    <string name="history_empty_state">Henüz tamamlanmış maç kaydı yok. Oyunu FpsPal üzerinden başlattığında termal karnen ve maç geçmişin burada görünür.</string>
 </resources>

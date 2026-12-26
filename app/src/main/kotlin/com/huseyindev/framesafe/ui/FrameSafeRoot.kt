@@ -32,10 +32,14 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.style.TextOverflow
+import com.huseyindev.framesafe.ui.common.LocalHapticsEnabled
+import com.huseyindev.framesafe.ui.common.LocalUseFahrenheit
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -157,6 +161,9 @@ fun FrameSafeRoot(
     }
 
     var askedNotificationPermissionOnce by rememberSaveable { mutableStateOf(false) }
+    var gamesSubTab by rememberSaveable { mutableIntStateOf(0) }
+    var healthSubTab by rememberSaveable { mutableIntStateOf(0) }
+    var eliteSubTab by rememberSaveable { mutableIntStateOf(0) }
     var pendingSessionAfterPerm by remember { mutableStateOf<ActiveGameSession?>(null) }
     var hasHomeWidgetInstalled by remember {
         mutableStateOf(SystemShortcuts.hasInstalledQuickLaunchWidget(baseContext))
@@ -266,7 +273,9 @@ fun FrameSafeRoot(
 
     CompositionLocalProvider(
         LocalContext provides localizedContext,
-        LocalConfiguration provides localizedContext.resources.configuration
+        LocalConfiguration provides localizedContext.resources.configuration,
+        LocalUseFahrenheit provides state.preferences.useFahrenheit,
+        LocalHapticsEnabled provides state.preferences.hapticsEnabled
     ) {
         val launchErrorMsg = stringResource(R.string.launch_error_message)
         val widgetPinHintMsg = stringResource(R.string.widget_pin_unsupported_toast)
@@ -537,25 +546,25 @@ fun FrameSafeRoot(
                         selected = state.selectedTab == BottomNavTab.GAMES,
                         onClick = { viewModel.selectTab(BottomNavTab.GAMES) },
                         icon = { Icon(painterResource(R.drawable.ic_ui_sports_esports), contentDescription = null) },
-                        label = { Text(text = stringResource(R.string.nav_games)) }
+                        label = { Text(text = stringResource(R.string.nav_games), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     )
                     NavigationBarItem(
                         selected = state.selectedTab == BottomNavTab.DEVICE_HEALTH,
                         onClick = { viewModel.selectTab(BottomNavTab.DEVICE_HEALTH) },
                         icon = { Icon(painterResource(R.drawable.ic_ui_monitor_heart), contentDescription = null) },
-                        label = { Text(text = stringResource(R.string.nav_device_health)) }
+                        label = { Text(text = stringResource(R.string.nav_device_health), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     )
                     NavigationBarItem(
                         selected = state.selectedTab == BottomNavTab.ELITE_CLUB,
                         onClick = { viewModel.selectTab(BottomNavTab.ELITE_CLUB) },
                         icon = { Icon(painterResource(R.drawable.ic_ui_verified_user), contentDescription = null) },
-                        label = { Text(text = stringResource(R.string.nav_elite_club)) }
+                        label = { Text(text = stringResource(R.string.nav_elite_club), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     )
                     NavigationBarItem(
                         selected = state.selectedTab == BottomNavTab.SETTINGS,
                         onClick = { viewModel.selectTab(BottomNavTab.SETTINGS) },
                         icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
-                        label = { Text(text = stringResource(R.string.nav_settings)) }
+                        label = { Text(text = stringResource(R.string.nav_settings), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     )
                 }
             }
@@ -697,7 +706,9 @@ fun FrameSafeRoot(
                             },
                             onRefreshClick = {
                                 viewModel.refreshHardwareAndStatus(alsoRefreshWidget = true)
-                            }
+                            },
+                            selectedSubTab = gamesSubTab,
+                            onSelectSubTab = { gamesSubTab = it }
                         )
                     }
 
@@ -726,7 +737,9 @@ fun FrameSafeRoot(
                             },
                             onOpenBeastCompanionGuide = {
                                 SystemShortcuts.openBeastCompanionGuide(baseContext)
-                            }
+                            },
+                            selectedSubTab = healthSubTab,
+                            onSelectSubTab = { healthSubTab = it }
                         )
                     }
 
@@ -742,14 +755,16 @@ fun FrameSafeRoot(
                             livePricesBySku = livePricesBySku,
                             lastThermalSummary = state.preferences.lastThermalSummary,
                             deviceLabel = eliteDeviceLabel,
-                            onShareCard = { summary ->
+                            selectedSubTab = eliteSubTab,
+                            onSelectSubTab = { eliteSubTab = it },
+                            onShareCard = { summary, chosenTier ->
                                 eliteShareScope.launch {
                                     SessionShareLauncher.share(
                                         context = baseContext,
                                         localizedContext = localizedContext,
                                         summary = summary,
                                         deviceLabel = eliteDeviceLabel,
-                                        membershipTier = state.preferences.membershipTier
+                                        membershipTier = chosenTier
                                     )
                                 }
                             },

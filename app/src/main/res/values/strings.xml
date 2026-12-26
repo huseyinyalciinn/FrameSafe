@@ -432,4 +432,21 @@
     <string name="elite_share_showcase_body">Preview how your post-match FPS &amp; thermal stability card looks when shared on WhatsApp, Discord, or Stories.</string>
     <string name="elite_share_this_card_cta">Share My Match Card</string>
     <string name="elite_unlock_this_card_cta">Unlock This Card in Elite Club</string>
+    <!-- v0.7.1 Single-Viewport Animated Cockpit Sub-Tabs -->
+    <string name="profile_tab_settings_format">Settings %1$d/%2$d</string>
+    <string name="profile_tab_preflight">Pre-Flight</string>
+    <string name="profile_tab_community">Community</string>
+    <string name="profile_setting_why_desc">Why this setting?</string>
+    <string name="profile_dnd_short_on">DND On</string>
+    <string name="profile_dnd_short_off">DND</string>
+    <string name="games_tab_my_games_format">My Games (%1$d)</string>
+    <string name="games_tab_discover_format">Discover (%1$d)</string>
+    <string name="elite_tab_plans">Plans</string>
+    <string name="elite_tab_card">Match Card</string>
+    <string name="elite_tab_studio">Look</string>
+    <string name="elite_card_sample_badge">SAMPLE PREVIEW</string>
+    <string name="health_tab_live">Live</string>
+    <string name="health_tab_specs">Hardware</string>
+    <string name="health_tab_history">History</string>
+    <string name="history_empty_state">No completed sessions yet. Launch a game through FpsPal to see your thermal report card and history here.</string>
 </resources>

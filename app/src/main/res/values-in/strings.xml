@@ -432,4 +432,21 @@
     <string name="elite_share_showcase_body">Lihat tampilan kartu FPS &amp; stabilitas termal Anda saat dibagikan ke WhatsApp atau Discord.</string>
     <string name="elite_share_this_card_cta">Bagikan Kartu Saya</string>
     <string name="elite_unlock_this_card_cta">Buka Kartu Ini di Klub Elit</string>
+    <!-- v0.7.1 Sub-Tab Kokpit Animasi -->
+    <string name="profile_tab_settings_format">Setelan %1$d/%2$d</string>
+    <string name="profile_tab_preflight">Persiapan</string>
+    <string name="profile_tab_community">Komunitas</string>
+    <string name="profile_setting_why_desc">Kenapa setelan ini?</string>
+    <string name="profile_dnd_short_on">DND Aktif</string>
+    <string name="profile_dnd_short_off">DND</string>
+    <string name="games_tab_my_games_format">Game Saya (%1$d)</string>
+    <string name="games_tab_discover_format">Jelajah (%1$d)</string>
+    <string name="elite_tab_plans">Paket</string>
+    <string name="elite_tab_card">Kartu Match</string>
+    <string name="elite_tab_studio">Tampilan</string>
+    <string name="elite_card_sample_badge">PRATINJAU CONTOH</string>
+    <string name="health_tab_live">Langsung</string>
+    <string name="health_tab_specs">Perangkat</string>
+    <string name="health_tab_history">Riwayat</string>
+    <string name="history_empty_state">Belum ada sesi selesai. Buka game lewat FpsPal untuk melihat rapor termal dan riwayat sesi di sini.</string>
 </resources>

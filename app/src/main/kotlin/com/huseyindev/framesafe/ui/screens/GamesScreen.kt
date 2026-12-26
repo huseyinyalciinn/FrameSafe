@@ -77,7 +77,11 @@ import com.huseyindev.framesafe.data.session.ThermalVerdict
 import com.huseyindev.framesafe.data.voting.VoteChoice
 import com.huseyindev.framesafe.domain.resolver.DeviceClassification
 import com.huseyindev.framesafe.domain.resolver.ProfileResolver
+import com.huseyindev.framesafe.ui.common.formatAppTemp
+import com.huseyindev.framesafe.ui.common.formatAppTempDelta
 import com.huseyindev.framesafe.ui.common.formatTempDeltaCelsius
+import com.huseyindev.framesafe.ui.components.FpsPalAnimatedSectionHost
+import com.huseyindev.framesafe.ui.components.FpsPalSegmentedSubTabs
 import com.huseyindev.framesafe.ui.common.readableSocName
 import com.huseyindev.framesafe.ui.common.shortComfortModeLabel
 import com.huseyindev.framesafe.ui.common.thermalLabel
@@ -126,7 +130,9 @@ fun GamesScreen(
     onSelectEliteTheme: (EliteTheme) -> Unit = {},
     onAddCustomGame: () -> Unit = {},
     onRemoveCustomGame: (String) -> Unit = {},
-    onLaunchCustomGame: (CustomDockGame) -> Unit = {}
+    onLaunchCustomGame: (CustomDockGame) -> Unit = {},
+    selectedSubTab: Int = 0,
+    onSelectSubTab: (Int) -> Unit = {}
 ) {
     val resolver = remember { ProfileResolver() }
     val defaultMode = if (
@@ -337,240 +343,241 @@ fun GamesScreen(
             }
         }
 
-        item(key = "device_chip") {
-            CompactDeviceSummaryCard(
-                hardware = hardware,
-                classification = classification
+        item(key = "games_sub_tabs") {
+            val myGamesCount = installedGames.size + customDockGames.size
+            FpsPalSegmentedSubTabs(
+                tabs = listOf(
+                    stringResource(R.string.games_tab_my_games_format, myGamesCount),
+                    stringResource(R.string.games_tab_discover_format, otherGames.size)
+                ),
+                selectedIndex = selectedSubTab.coerceIn(0, 1),
+                onSelect = onSelectSubTab
             )
         }
 
-        item(key = "installed_section_title") {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (installedGames.isNotEmpty() || customDockGames.isNotEmpty()) {
-                            stringResource(R.string.quick_launch_headline)
-                        } else {
-                            stringResource(R.string.section_installed_games)
-                        },
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.weight(1f)
-                    )
-                    TextButton(
-                        onClick = onAddCustomGame,
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.custom_game_add_action),
-                            fontWeight = FontWeight.Bold
+        item(key = "games_animated_section") {
+            FpsPalAnimatedSectionHost(selectedIndex = selectedSubTab.coerceIn(0, 1)) { page ->
+                if (page == 0) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CompactDeviceSummaryCard(
+                            hardware = hardware,
+                            classification = classification
                         )
-                    }
-                }
-                if (installedGames.isNotEmpty() || customDockGames.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.quick_launch_subtitle),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = if (installedGames.isNotEmpty() || customDockGames.isNotEmpty()) {
+                                        stringResource(R.string.quick_launch_headline)
+                                    } else {
+                                        stringResource(R.string.section_installed_games)
+                                    },
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                TextButton(
+                                    onClick = onAddCustomGame,
+                                    modifier = Modifier.heightIn(min = 48.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.custom_game_add_action),
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                            if (installedGames.isNotEmpty() || customDockGames.isNotEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.quick_launch_subtitle),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
 
-        if (customDockGames.isNotEmpty()) {
-            items(customDockGames, key = { "custom_${it.packageName}" }) { customGame ->
-                val iconBitmap = remember(customGame.packageName) {
-                    installedGamesChecker.loadAppIconBitmap(customGame.packageName, sizePx = 112)?.asImageBitmap()
-                }
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (iconBitmap != null) {
-                            Image(
-                                bitmap = iconBitmap,
-                                contentDescription = customGame.label,
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                            )
+                        customDockGames.forEach { customGame ->
+                            val iconBitmap = remember(customGame.packageName) {
+                                installedGamesChecker.loadAppIconBitmap(customGame.packageName, sizePx = 112)?.asImageBitmap()
+                            }
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    if (iconBitmap != null) {
+                                        Image(
+                                            bitmap = iconBitmap,
+                                            contentDescription = customGame.label,
+                                            modifier = Modifier
+                                                .size(44.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                        )
+                                    } else {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_ui_sports_esports),
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(36.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = customGame.label,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.custom_game_badge),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = { onRemoveCustomGame(customGame.packageName) },
+                                        modifier = Modifier.size(48.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Close,
+                                            contentDescription = stringResource(R.string.profile_back),
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                    Button(
+                                        onClick = { onLaunchCustomGame(customGame) },
+                                        shape = RoundedCornerShape(12.dp),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                                        modifier = Modifier.heightIn(min = 48.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.PlayArrow,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(text = stringResource(R.string.action_quick_play), fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                        }
+
+                        if (installedGames.isEmpty() && customDockGames.isEmpty()) {
+                            Card(
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surface
+                                ),
+                                border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.empty_installed_games),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
                         } else {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_ui_sports_esports),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(36.dp)
+                            installedGames.forEach { game ->
+                                val activeModeForCard = if (activeSession?.gameId == game.id) {
+                                    activeSession.mode
+                                } else {
+                                    savedModeByGameId[game.id] ?: defaultMode
+                                }
+                                val resolved = remember(catalog, game.id, hardware, activeModeForCard) {
+                                    resolver.resolveForGame(catalog, game, hardware, activeModeForCard)
+                                }
+                                val pkg = installedPackageByGameId[game.id].orEmpty()
+                                val iconBitmap = remember(pkg) {
+                                    if (pkg.isNotEmpty()) {
+                                        installedGamesChecker.loadAppIconBitmap(pkg, sizePx = 112)?.asImageBitmap()
+                                    } else {
+                                        null
+                                    }
+                                }
+                                QuickLaunchInstalledGameCard(
+                                    game = game,
+                                    iconBitmap = iconBitmap,
+                                    selectedMode = activeModeForCard,
+                                    targetFps = resolved?.effectiveTargetFps,
+                                    isCurrentlyRunning = activeSession?.gameId == game.id,
+                                    onOpenRecipe = { onGameClick(game.id) },
+                                    onCycleMode = { onCycleGameMode(game.id) },
+                                    onQuickPlay = { onQuickLaunchGame(game.id) }
+                                )
+                            }
+                        }
+
+                        if (showWidgetPinCard) {
+                            WidgetPinPromoCard(
+                                onAddWidget = onRequestPinWidget,
+                                onDismiss = onDismissWidgetPinCard
                             )
                         }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = customGame.label,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (otherGames.isNotEmpty()) {
+                            SectionTitle(
+                                title = stringResource(R.string.section_catalog_games),
+                                count = otherGames.size
                             )
+                            otherGames.forEach { game ->
+                                val resolved = remember(catalog, game.id, hardware) {
+                                    resolver.resolveForGame(catalog, game, hardware, ComfortMode.BALANCED)
+                                }
+                                CatalogGameListCard(
+                                    game = game,
+                                    targetFps = resolved?.effectiveTargetFps,
+                                    onClick = { onGameClick(game.id) }
+                                )
+                            }
+                        }
+                        QuickFeedbackPromptCard(
+                            onClick = { onOpenFeedback(FeedbackCategory.GAME_REQUEST) }
+                        )
+                        val sourceLabel = when (catalogSource) {
+                            CatalogSource.BUNDLED -> stringResource(R.string.catalog_source_bundled)
+                            CatalogSource.CACHED_CDN -> stringResource(R.string.catalog_source_cdn)
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp, bottom = 12.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_ui_verified_user),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = stringResource(R.string.custom_game_badge),
+                                text = stringResource(
+                                    R.string.catalog_footer_format,
+                                    catalog.catalogVersion,
+                                    sourceLabel
+                                ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        IconButton(
-                            onClick = { onRemoveCustomGame(customGame.packageName) },
-                            modifier = Modifier.size(48.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Close,
-                                contentDescription = stringResource(R.string.profile_back),
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                        Button(
-                            onClick = { onLaunchCustomGame(customGame) },
-                            shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                            modifier = Modifier.heightIn(min = 48.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.PlayArrow,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(text = stringResource(R.string.action_quick_play), fontWeight = FontWeight.Bold)
-                        }
                     }
                 }
-            }
-        }
-
-        if (installedGames.isEmpty()) {
-            item(key = "installed_empty") {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
-                    border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = stringResource(R.string.empty_installed_games),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-            }
-        } else {
-            items(installedGames, key = { "inst_${it.id}" }) { game ->
-                val activeModeForCard = if (activeSession?.gameId == game.id) {
-                    activeSession.mode
-                } else {
-                    savedModeByGameId[game.id] ?: defaultMode
-                }
-                val resolved = remember(catalog, game.id, hardware, activeModeForCard) {
-                    resolver.resolveForGame(catalog, game, hardware, activeModeForCard)
-                }
-                val pkg = installedPackageByGameId[game.id].orEmpty()
-                val iconBitmap = remember(pkg) {
-                    if (pkg.isNotEmpty()) {
-                        installedGamesChecker.loadAppIconBitmap(pkg, sizePx = 112)?.asImageBitmap()
-                    } else {
-                        null
-                    }
-                }
-                QuickLaunchInstalledGameCard(
-                    game = game,
-                    iconBitmap = iconBitmap,
-                    selectedMode = activeModeForCard,
-                    targetFps = resolved?.effectiveTargetFps,
-                    isCurrentlyRunning = activeSession?.gameId == game.id,
-                    onOpenRecipe = { onGameClick(game.id) },
-                    onCycleMode = { onCycleGameMode(game.id) },
-                    onQuickPlay = { onQuickLaunchGame(game.id) }
-                )
-            }
-        }
-
-        if (showWidgetPinCard) {
-            item(key = "widget_pin_promo") {
-                WidgetPinPromoCard(
-                    onAddWidget = onRequestPinWidget,
-                    onDismiss = onDismissWidgetPinCard
-                )
-            }
-        }
-
-        if (otherGames.isNotEmpty()) {
-            item(key = "catalog_section_title") {
-                Spacer(modifier = Modifier.height(4.dp))
-                SectionTitle(
-                    title = stringResource(R.string.section_catalog_games),
-                    count = otherGames.size
-                )
-            }
-
-            items(otherGames, key = { "cat_${it.id}" }) { game ->
-                val resolved = remember(catalog, game.id, hardware) {
-                    resolver.resolveForGame(catalog, game, hardware, ComfortMode.BALANCED)
-                }
-                CatalogGameListCard(
-                    game = game,
-                    targetFps = resolved?.effectiveTargetFps,
-                    onClick = { onGameClick(game.id) }
-                )
-            }
-        }
-
-        item(key = "quick_feedback_card") {
-            QuickFeedbackPromptCard(
-                onClick = { onOpenFeedback(FeedbackCategory.GAME_REQUEST) }
-            )
-        }
-
-        item(key = "catalog_footer") {
-            val sourceLabel = when (catalogSource) {
-                CatalogSource.BUNDLED -> stringResource(R.string.catalog_source_bundled)
-                CatalogSource.CACHED_CDN -> stringResource(R.string.catalog_source_cdn)
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp, bottom = 12.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_ui_verified_user),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(14.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = stringResource(
-                        R.string.catalog_footer_format,
-                        catalog.catalogVersion,
-                        sourceLabel
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
     }
@@ -793,9 +800,9 @@ private fun SessionThermalSummaryCard(
                     R.string.session_summary_meta_temp,
                     summary.durationMinutes,
                     shortComfortModeLabel(summary.mode),
-                    stringResource(R.string.hw_temp_format, summary.startTempCelsius),
-                    stringResource(R.string.hw_temp_format, summary.endTempCelsius),
-                    formatTempDeltaCelsius(summary.deltaTempCelsius)
+                    formatAppTemp(summary.startTempCelsius),
+                    formatAppTemp(summary.endTempCelsius),
+                    formatAppTempDelta(summary.deltaTempCelsius)
                 )
             } else {
                 stringResource(

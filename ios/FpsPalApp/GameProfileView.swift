@@ -4,6 +4,7 @@ import SwiftUI
 struct GameProfileView: View {
     @EnvironmentObject private var vm: AppViewModel
     let game: GameCatalogEntry
+    @State private var selectedSection: Int = 0
 
     var body: some View {
         let lang = vm.resolvedLanguage
@@ -12,7 +13,7 @@ struct GameProfileView: View {
         let resolved = vm.resolveProfile(for: game.id, mode: mode)
 
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 14) {
                 modePicker(mode: mode, recommended: resolved?.recommendedMode ?? .balanced, lang: lang, palette: palette)
 
                 if let resolved {
@@ -20,37 +21,53 @@ struct GameProfileView: View {
                     if !resolved.adjustments.isEmpty {
                         adjustmentsCard(resolved.adjustments, lang: lang, palette: palette)
                     }
-                    checklistCard(profile: resolved.profile, lang: lang, palette: palette)
-                    preFlightCard(lang: lang, palette: palette)
-                    shortcutsCard(lang: lang, palette: palette)
-                    communityVoteCard(profileId: resolved.profile.profileId, lang: lang, palette: palette)
-                    tipsCard(tips: resolved.profile.tips.resolve(languageCode: lang), lang: lang, palette: palette)
-                }
 
-                HStack(spacing: 10) {
-                    Button {
-                        vm.launchGame(game)
-                    } label: {
-                        Label(L10n.tr("action_play", lang: lang), systemImage: "play.fill")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
+                    Picker("", selection: $selectedSection) {
+                        Text(L10n.tr("recipe_title", lang: lang)).tag(0)
+                        Text(L10n.tr("preflight_title", lang: lang)).tag(1)
+                        Text(L10n.tr("community_title", lang: lang)).tag(2)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(palette.accent)
+                    .pickerStyle(.segmented)
 
-                    if let storeURL = game.appStoreURL {
-                        Link(destination: storeURL) {
-                            Label(L10n.tr("open_app_store", lang: lang), systemImage: "arrow.up.right.square")
-                                .font(.subheadline.bold())
-                                .padding(.vertical, 12)
-                        }
-                        .buttonStyle(.bordered)
+                    if selectedSection == 0 {
+                        checklistCard(profile: resolved.profile, lang: lang, palette: palette)
+                    } else if selectedSection == 1 {
+                        preFlightCard(lang: lang, palette: palette)
+                        shortcutsCard(lang: lang, palette: palette)
+                        tipsCard(tips: resolved.profile.tips.resolve(languageCode: lang), lang: lang, palette: palette)
+                    } else {
+                        communityVoteCard(profileId: resolved.profile.profileId, lang: lang, palette: palette)
                     }
                 }
             }
             .padding(16)
             .universalReadableWidth()
+        }
+        .safeAreaInset(edge: .bottom) {
+            HStack(spacing: 10) {
+                Button {
+                    vm.launchGame(game)
+                } label: {
+                    Label(L10n.tr("action_play", lang: lang), systemImage: "play.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(palette.accent)
+
+                if let storeURL = game.appStoreURL {
+                    Link(destination: storeURL) {
+                        Label(L10n.tr("open_app_store", lang: lang), systemImage: "arrow.up.right.square")
+                            .font(.subheadline.bold())
+                            .padding(.vertical, 12)
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(palette.surface.opacity(0.96))
         }
         .background(palette.background.ignoresSafeArea())
         .navigationTitle(game.title)
@@ -144,7 +161,8 @@ struct GameProfileView: View {
 
     @ViewBuilder
     private func checklistCard(profile: GameComfortProfile, lang: String, palette: FpsPalPalette) -> some View {
-        let checked = vm.checkedSettingsByProfile[profile.profileId] ?? []
+        let validKeys = Set(profile.settings.map(\.key))
+        let checked = (vm.checkedSettingsByProfile[profile.profileId] ?? []).intersection(validKeys)
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text(L10n.tr("recipe_title", lang: lang))

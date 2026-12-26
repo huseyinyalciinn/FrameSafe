@@ -432,4 +432,21 @@
     <string name="elite_share_showcase_body">Mira en vivo cómo luce tu tarjeta de FPS y estabilidad térmica al compartir en WhatsApp o Discord.</string>
     <string name="elite_share_this_card_cta">Compartir Mi Tarjeta</string>
     <string name="elite_unlock_this_card_cta">Desbloquear Esta Tarjeta</string>
+    <!-- v0.7.1 Subpestañas Animadas del Cockpit -->
+    <string name="profile_tab_settings_format">Ajustes %1$d/%2$d</string>
+    <string name="profile_tab_preflight">Previo</string>
+    <string name="profile_tab_community">Comunidad</string>
+    <string name="profile_setting_why_desc">¿Por qué este ajuste?</string>
+    <string name="profile_dnd_short_on">DND Activo</string>
+    <string name="profile_dnd_short_off">DND</string>
+    <string name="games_tab_my_games_format">Mis Juegos (%1$d)</string>
+    <string name="games_tab_discover_format">Explorar (%1$d)</string>
+    <string name="elite_tab_plans">Planes</string>
+    <string name="elite_tab_card">Tarjeta</string>
+    <string name="elite_tab_studio">Aspecto</string>
+    <string name="elite_card_sample_badge">VISTA DE EJEMPLO</string>
+    <string name="health_tab_live">En Vivo</string>
+    <string name="health_tab_specs">Hardware</string>
+    <string name="health_tab_history">Historial</string>
+    <string name="history_empty_state">Aún no hay sesiones completadas. Inicia un juego desde FpsPal para ver aquí tu boletín térmico e historial.</string>
 </resources>
