@@ -1,0 +1,5 @@
+FpsPal 0.6.0:
+- Panduan interaktif 3 langkah dan bantuan pengaturan cepat di setiap profil game
+- Tab Klub Elit ke-4 dengan ikon layar utama khusus dan tema OLED untuk widget 4x2
+- Penarikan suara komunitas langsung dari server di menu Pengaturan
+- Pilihan satuan suhu Celsius/Fahrenheit, kontrol getaran sentuh, dan ikon vektor yang lebih rapi

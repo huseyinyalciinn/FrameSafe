@@ -76,7 +76,9 @@ jobs:
           FRAMESAFE_STORE_PASSWORD: ${{ secrets.FRAMESAFE_STORE_PASSWORD }}
           FRAMESAFE_KEY_ALIAS: ${{ secrets.FRAMESAFE_KEY_ALIAS }}
           FRAMESAFE_KEY_PASSWORD: ${{ secrets.FRAMESAFE_KEY_PASSWORD }}
-        run: ./gradlew assemblePlayDebug bundlePlayRelease verifyPlayReleaseC1Isolation --stacktrace
+        run: |
+          ./gradlew assemblePlayDebug --stacktrace
+          ./gradlew bundlePlayRelease verifyPlayReleaseC1Isolation -PallowClosedTestPreview=false --stacktrace
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4

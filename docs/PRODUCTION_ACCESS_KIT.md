@@ -1,93 +1,61 @@
-# FpsPal — 12×14 Kapalı Testten Google Play Üretim Erişimine Geçiş Kiti (`Production Access Kit`)
+# FpsPal — 12×14 Kapalı Testten Google Play Üretim Erişimine Geçiş Kiti (`Production Access Kit` v2.0)
 
-> **Hazırlayan Birimler:** `qa-release-ops` + `localization-aso` + `anti-cheat-legal` + `product-intelligence`  
-> **Tarih:** 2026-12-18 · **Hedef Kanal:** `Kapalı test - Alpha` (`0.2.2 (4)` canlı → `0.3.0 (5)` & `0.3.1 (6)` güncellemeleri)  
+> **Hazırlayan Birimler:** `qa-release-ops` + `localization-aso` + `anti-cheat-legal` + `product-intelligence`
+> **Güncelleme Tarihi:** 2026-12-26 · **Canlı Kapalı Test Kanalı:** `Kapalı test - Alpha` (`9 (0.5.1 / vc9)` canlı → `10 (0.6.0 / vc10)` Üretim Adayı `-PallowClosedTestPreview=false` hazır)
 > **Play Politikası Referansı:** [Google Play App Testing Requirements (12 Testers × 14 Continuous Days)](https://support.google.com/googleplay/android-developer/answer/14151465)
 
 ---
 
-## 1. Güncel Kapalı Test Durumu ve 15–20 Tester Tampon Stratejisi
+## 1. Güncel Kapalı Test Durumu (26 Aralık 2026 Canlı Doğrulama)
 
-- **Canlı Test Grubu:** `framesafe-testers@googlegroups.com` ([Google Groups](https://groups.google.com/g/framesafe-testers))
+- **Canlı Test Grubu:** `framesafe-testers@googlegroups.com` ([Google Groups](https://groups.google.com/g/framesafe-testers) — **`32` üye**, `0` bekleyen üye/mesaj)
 - **Katılım Bağlantıları:**
   - Web: `https://play.google.com/apps/testing/com.huseyindev.framesafe`
   - Android: `https://play.google.com/store/apps/details?id=com.huseyindev.framesafe`
-- **Google Şartı:** En az **12 gerçek tester**ın kesintisiz **14 gün** boyunca opt-in kalması + inceleme sırasında gerçek kullanım ve geri bildirim/güncelleme sinyali görülmesi.
-- **Neden 15–20 Tester Hedefleniyor? (`5–8 Kişilik Güvenlik Tamponu`):**
-  - 12 kişide durulursa tek bir testerın erken çıkış/silme yapması 14 gün sayacını riske atar.
-  - **Hedef Havuz Dağılımı (15–20 gerçek fiziksel Android cihaz):**
-    1. **Yakın Çevre & YDS Ortak Havuzu (8–10 cihaz):** Günlük gerçek oyun açılışı yapabilen yakın çevre ve YDS test havuzundaki farklı Android sürümleri (Android 10–16).
-    2. **Türkiye Teknoloji Toplulukları (4–5 cihaz):** Technopat Sosyal ve DonanımHaber ilgili konu/duyuru (`HuseyinDevHQ/docs/framesafe_lansman_duyuru_kiti.md` §0).
-    3. **Global Test Değişimi (3–5 cihaz):** `r/AndroidClosedTesting` ve `TestersCommunity` (ekran görüntüsü kanıtlı karşılıklı test; 14 gün kaldırma yapmama taahhüdü).
-- **Sıfır Emülatör / Sıfır Bot / Sıfır Teşvik Kuralı:**
-  - Emülatör, aynı Wi-Fi/IP kümesinden çoklu sanal cihaz veya sahte hesap kesinlikle kullanılmaz.
-  - Hiçbir testera *"5 yıldız ver"* veya ödül karşılığı puan teklif edilmez; istenen tek şey uygulamayı açıp oyun başlatma, widget/bildirim ve ayar reçetesi akışlarını gerçekten deneyip gördüğü aksaklığı uygulama içinden yazmasıdır.
+- **Canlı Play Console Sayacı (`4973562237731217320`):** **`12 test kullanıcısı kesintisiz olarak 4 gündür kayıtlı`** (Üretime Erişim başvurusu: ~**`4–5 Ocak 2027`**).
+- **Topluluk Kanalları:** Technopat Sosyal `#4220346` (`64+` görüntüleme, moderasyon onaylı), DonanımHaber `#164496395` (`69+` tıklama), yakın çevre ve ortak Android test havuzu.
+- **Sıfır Emülatör / Sıfır Teşvik Kuralı:** Tüm kurulumlar gerçek fiziksel Android cihazlarda yapılmıştır; puan veya 5 yıldız karşılığı teşvik sunulmamıştır.
 
 ---
 
-## 2. 14 Günlük Kapalı Test Güncelleme Takvimi (Engagement Sinyali)
+## 2. Kapalı Test Boyunca Yayınlanan Sürümler (Engagement Sinyali)
 
-Google Play'in *"Testers were not engaged with your app"* reddini önlemek için kapalı test boyunca 2 anlamlı sürüm güncellemesi planlanır:
-
-### Aşama A — Gün 1 (`v0.2.2` / `versionCode 4`) — Canlı Başlangıç (17 Ara 2026)
-- 12+ gerçek cihazda kurulum, donanım/SoC/GPU taraması, 10 oyun reçetesi, TR/EN/ID/PT-BR/ES arayüz ve topluluk oylaması doğrulaması.
-
-### Aşama B — Gün 4–5 Güncellemesi (`v0.3.0` / `versionCode 5`)
-> [!IMPORTANT]
-> **`v0.3.0 (5)` Play Console'a Yüklenmeden Önce Zorunlu Ön Koşullar (Kurucu K2):**
-> 1. `backend/framesafe-worker/worker.js` (`POST /v1/feedback` + `user_feedback` tablosu) Cloudflare'a deploy edilmelidir (`wrangler deploy`).
-> 2. Play Console → **Veri Güvenliği** formuna `docs/DATA_SAFETY.md` uyumlu olarak **"Kullanıcı tarafından oluşturulan diğer içerikler"** ve **"Teşhis"** işaretlenmelidir.
-
-**Gün 4–5 Sürüm Notları (`What's new` — `fastlane/.../changelogs/5.txt` ile hizalı):**
-- **4×2 Hızlı Başlatıcı Ana Ekran Widget'ı:** Canlı cihaz sıcaklığı ve en son oynanan oyunlara tek dokunuşla giriş (`goAsync()` arka plan yükleme iyileştirmesiyle).
-- **Aktif Oyun Bildirim Kokpiti:** Ekran üstü overlay kullanmadan bildirim çubuğundan anlık `Serin / Dengeli / Maks FPS` geçişi ve otomatik DND geri yüklemesi.
-- **GitHub'sız 5-Saniye Uygulama İçi Geri Bildirim:** Oyun isteği, ayar önerisi veya hata bildirimini doğrudan uygulama içinden gönderme.
-
-### Aşama C — Gün 10 Güncellemesi (`v0.3.1` / `versionCode 6` — Planlanan Kalite & Geri Bildirim Yaması)
-**Gün 10 Sürüm Notları Taslağı (TR & EN):**
-- **EN:**
-  - *Closed-test feedback fixes: updated Android 48dp touch targets across Quick-Launch Deck & Profile controls, fixed widget sync ordering after mode/launch updates, and moved widget rendering off the UI thread.*
-  - *Full 5-language recipe parity: all 150 game setting recipes and thermal adjustments now display cleanly in English, Turkish, Indonesian, Portuguese (Brazil), and Spanish.*
-  - *Post-Session Thermal Summary (`EXP-05`) & Bayesian sample smoothing: see session temperature change (`°C`) after playing and rate stability in 1 tap.*
-  - *Release bundle further slimmed under `3.0 MiB` (`app-release.aab`) with zero Android Lint warnings.*
-- **TR:**
-  - *Kapalı test geri bildirim düzeltmeleri: Hızlı Başlatıcı ve profil ekranlarında ≥48dp dokunma alanı uyumu, mod/oturum yazımı sonrası widget senkron sıralaması ve arka plan widget çizimi iyileştirildi.*
-  - *5 dilli tam reçete eşliği: 150 oyun ayarı reçetesi ve termal uyarılar artık İngilizce, Türkçe, Endonezce, Brezilya Portekizcesi ve İspanyolca dillerinde tam sunulur.*
-  - *Oturum Sonu Termal Özet (`EXP-05`) & Bayesçi güven skoru: oyun sonrası sıcaklık değişimini (`°C`) tek kartta görüp 1 dokunuşla oy verin.*
+1. **`v0.2.2 (vc4)` — 17 Aralık 2026:** İlk kapalı test yayını (10 oyun, 5 UI dili, 11 mağaza dili, donanım/termal tarama ve anonim topluluk oylaması).
+2. **`v0.5.0 (vc8)` — 19 Aralık 2026:** `4×2` Hızlı Başlatıcı Ana Ekran Widget'ı, overlay'siz üst bildirim mod kokpiti, uygulama içi 5 sn geri bildirim (`POST /v1/feedback`), maç sonu termal karne + `1080×1350` paylaşım kartı, `C1` Play Store izolasyonu (`play` vs `beastHelper`), isteğe bağlı Google Mail bulut eşitleme ve Google Play Billing `8.3.0`.
+3. **`v0.5.1 (vc9)` — 19 Aralık 2026 (Canlı Kapalı Test):** Katalog **13 oyuna / 195 5-dilli profile / 76 işlemciye** çıkarıldı (`Honor of Kings`, `Wuthering Waves`, `Standoff 2`), isteğe bağlı sıcaklık/tester bildirimleri ve `FOUNDER_TESTER_LIFETIME` koruması eklendi.
+4. **`v0.6.0 (vc10)` — Üretim Adayı (`release_upload/FpsPal-0.6.0-vc10.aab`, `-PallowClosedTestPreview=false`):** Etkileşimli 3 adımlı kokpit rehberi, 4 sekmeli `Elit Kulüp`, dinamik ana ekran uygulama logoları, `4×2` widget OLED temaları, sunucudan gerçek topluluk oyu geri çekme (`DELETE /v1/votes`), `°C/°F` & dokunsal titreşim, vektör ikon standardı ve 5 SKU üretim ödeme kilidi.
 
 ---
 
-## 3. Google Play "Üretime Erişim Başvurusu" (Production Access) Anket Taslağı
-
-14. gün tamamlandığında Hüseyin Bey (**K3**) tarafından Play Console → **Üretime erişim başvurusu** formuna yapıştırılacak dürüst, teknik gerçeklere dayalı taslak cevaplar:
+## 3. Google Play "Üretime Erişim Başvurusu" (Production Access) Anket Taslağı (`~4 Ocak 2027`)
 
 ### Soru Grubu 1 — Kapalı Test Hakkında (`About your closed test`)
 
-1. **Test kullanıcılarını nasıl buldunuz / gruba aldınız?** *(How did you recruit testers for your closed test?)*
-   > *EN Draft:* We recruited testers through a dedicated opt-in Google Group (`framesafe-testers@googlegroups.com`) shared across three channels of real mobile gamers: (1) direct peers and family members using diverse mid-range and entry Android devices, (2) Turkish tech and mobile gaming communities (Technopat Sosyal, DonanımHaber), and (3) Android developer closed-testing communities (`r/AndroidClosedTesting`). We targeted 15–20 real physical devices (above the 12-tester minimum) across Samsung Exynos/Snapdragon, Xiaomi/Redmi/POCO MediaTek/Snapdragon, and Pixel hardware running Android 10–16, without emulators or incentivized review requests.
+1. **How did you recruit testers for your closed test?**
+   > We recruited real mobile gamers through a dedicated opt-in Google Group (`framesafe-testers@googlegroups.com`, 32 members) shared across three organic channels: (1) peers and family members using diverse Android devices, (2) Turkish tech and gaming forums (Technopat Sosyal thread #4220346 and DonanımHaber thread #164496395), and (3) Android closed-testing communities. Over 12 real physical devices (Samsung Exynos/Snapdragon, Xiaomi/Redmi/POCO MediaTek/Snapdragon, and Pixel devices on Android 10–16) stayed continuously opted in for 14+ days without emulators or incentivized reviews.
 
-2. **Test kullanıcılarının uygulamanızla etkileşimi nasıldı ve geri bildirimleri nasıl topladınız?** *(How engaged were your testers and how did you collect feedback?)*
-   > *EN Draft:* Testers installed the app on physical devices, ran live hardware/SoC and battery thermal scans, checked in-game setting recipes across installed games (such as PUBG Mobile, Mobile Legends, Call of Duty Mobile, and Brawl Stars), tested the 4×2 quick-launch widget and notification comfort-mode switcher during real play sessions, and submitted stability votes (`Runs Smooth` / `Ran Hot`) plus written suggestions. Feedback was collected through two direct channels: (a) the in-app 5-second feedback drawer (`POST /v1/feedback` storing game requests, recipe adjustments, and bug notes without requiring GitHub or login) and (b) threaded messages and device screenshots inside our tester group/community posts.
+2. **How engaged were your testers and how did you collect feedback?**
+   > Testers installed FpsPal from Google Play, ran live chipset/GPU/battery thermal scans, applied in-game settings recipes across 13 supported games (including PUBG Mobile, Mobile Legends, Call of Duty Mobile, Brawl Stars, Honor of Kings, Wuthering Waves, and Standoff 2), tested the 4×2 quick-launch home widget and notification comfort-mode switcher during matches, and submitted stability votes (`Runs Smooth` / `Ran Hot`) and written feedback. We collected feedback via our built-in 5-second feedback sheet (`POST /v1/feedback`, requiring no login or GitHub) and direct tester threads in Google Groups and community forums.
 
 ### Soru Grubu 2 — Üretime Hazırlık Hakkında (`About your app's readiness for production`)
 
-3. **Kapalı test sırasında geri bildirimlere dayanarak uygulamada hangi değişiklikleri yaptınız?** *(What changes did you make to your app based on closed-test feedback?)*
-   > *EN Draft:* Based on device testing and usability audits during closed testing, we shipped concrete fixes across UI accessibility, responsiveness, localization, and reliability:
-   > 1. **Accessibility & Touch Targets:** Enlarged compact interactive elements in `GamesScreen` (widget promo close button from `28dp` to `48dp`, header and cockpit action targets to `≥ 48dp`), `GameProfileScreen` (`44dp → 48dp`), and `widget_fpspal_quick_launch.xml` (`10sp/9sp → ≥ 11sp`, removed `NestedWeights`).
-   > 2. **Widget Reliability & Zero-Jank Background Rendering:** Fixed a race condition where widget updates could read stale mode/session preferences before DataStore persistence finished, invalidated cached catalog games on OTA updates, and moved widget JSON parsing and app icon bitmap loading onto `Dispatchers.IO` via `goAsync()`.
-   > 3. **5-Language Recipe Completeness:** Added full Indonesian (`id`), Portuguese Brazil (`pt-BR`), and Spanish (`es`) support inside `LocalizedText` / `LocalizedStringList` for all 150 game recipes and runtime thermal adjustments (previously recipes fell back to English/Turkish while the shell UI had 5 languages).
-   > 4. **Post-Session Thermal Feedback Loop (`EXP-05`) & Honest Cold-Start Scoring:** Added a compact post-session thermal summary card showing duration and battery `°C` delta with 1-tap `Runs Smooth` / `Ran Hot` voting, and Bayesian prior blending in `CommunityConfidenceEvaluator` when exact-SoC sample counts are under 5.
-   > 5. **Size & Lint Hygiene:** Eliminated all Android Lint warnings (`11 → 0`) and trimmed `app-release.aab` cleanly under `3.0 MiB` (`2.96 MiB`) while preserving offline-first operation.
+3. **What changes did you make to your app based on closed-test feedback?**
+   > Throughout closed testing (`vc4` → `vc8` → `vc9` → `vc10`), we shipped targeted usability, reliability, localization, and compliance improvements:
+   > 1. **Interactive Onboarding & Craft:** Added a skippable 3-step visual cockpit guide (`? Guide`) and an expandable 3-step "How to apply" helper inside every game profile so first-time players immediately understand how to apply recipes inside each game's Graphics menu.
+   > 2. **Expanded Multi-Game & 5-Language Parity:** Expanded the offline-first catalog to 13 games (195 profiles across 76 chipsets) with complete 5-language UI and recipe parity (`en`, `tr`, `id`, `pt-BR`, `es`), plus `°C/°F` and haptic toggles.
+   > 3. **Widget & Notification Reliability:** Moved 4×2 widget rendering and app-icon bitmap loading off the main thread (`goAsync()` + `Dispatchers.IO`), fixed preference-sync ordering, and verified zero-overlay status-bar mode switching.
+   > 4. **Self-Service Privacy & Billing Compliance:** Added real server-side community vote withdrawal (`DELETE /v1/votes`), cloud account deletion (`DELETE /v1/account`), Google Play Billing `8.3.0` with server-side RS256 receipt verification, and strict `C1` Play-safe flavor isolation (`0` privileged system strings, `< 4.0 MiB` AAB).
+   > 5. **Accessibility & Lint Hygiene:** Enlarged interactive touch targets to `≥ 48dp`, replaced emoji prefixes with crisp vector icons, and achieved `0` Android Debug/Release Lint warnings.
 
-4. **Uygulamanızın üretime hazır olduğunu nasıl doğruladınız?** *(How did you verify that your app is ready for production?)*
-   > *EN Draft:* Every release candidate passes automated JVM unit test suites (testing catalog validation against AndroidManifest `<queries>`, hardware SoC classification, backward-compatible JSON serialization, widget/session synchronization, feedback/voting offline queues, and Worker API endpoints), strict zero-warning Android Debug & Release Lint, store metadata/string-parity checks across 5 UI languages and 11 store listings, and physical-device release APK verification on real hardware (`SM-G975F`) including screen-recorded flow inspection, Airplane Mode testing, and clean `logcat`.
+4. **How did you verify that your app is ready for production?**
+   > Every release candidate passes automated JVM unit test suites across both flavors (`testDebugUnitTest`, `testReleaseUnitTest`), strict zero-warning Android Debug & Release Lint (`lintDebug`, `lintRelease`), automated binary `C1` Play isolation audit (`verifyPlayReleaseC1Isolation` confirming `< 4.0 MiB` AAB and `0` forbidden tokens), 5-language string parity (`356/356`), 11-locale store metadata & KVKK/6502 legal linters, Cloudflare Worker API unit tests (`14/14`), GitHub Actions CI (`Android CI`, `iOS macos-15 CI`, `Pages`), and physical-device `.mp4` screen-recorded QA on real Samsung Galaxy hardware (`SM-G975F`) with `0` crashes or ANRs in `logcat`.
 
 ---
 
-## 4. Üretim Başvurusu Öncesi Son Kontrol Listesi (Gün 14 Kapısı)
+## 4. Gün 14 Üretim Başvurusu Son Kontrol Listesi (`~4–5 Ocak 2027`)
 
-- [ ] Google Play Console'da aktif opt-in tester sayısı kesintisiz **≥ 12** (hedef **15–20**) ve **14 tam gün** dolmuş.
-- [ ] `v0.3.0 (5)` ve tercihen `v0.3.1 (6)` kapalı testte yayında ve testçiler güncellemiş.
-- [ ] `worker.js` canlıda (`GET /health`, `POST /v1/feedback`, `POST /v1/votes` HTTP 200/201 doğrulandı).
-- [ ] Play Console **Data Safety** formu `docs/DATA_SAFETY.md` ile birebir eşleşiyor.
-- [ ] `node tools/check_store_metadata.mjs`, `check_strings_xml.mjs`, `check_site.mjs` ve `./gradlew testDebugUnitTest testReleaseUnitTest lintDebug lintRelease bundleRelease` tamamen yeşil.
+- [ ] Play Console Kontrol Paneli'nde `12/12` kesintisiz `14` gün tamamlandı ve **`Üretime başvur`** aktif.
+- [ ] `K2` mali müşavir & `0002` GVK 20/B IBAN değişimi tamamlandı (`docs/K6_BILLING_AND_TESTFLIGHT_LAUNCH_RUNBOOK.md`).
+- [ ] Cloudflare Worker'a `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` + `STRICT_BILLING_ENFORCEMENT=true` tanımlandı (`FOUNDER_TESTER_LIFETIME` korunur).
+- [ ] Play Console'daki 5 taslak SKU (`fpspal_pro_monthly`, `fpspal_pro_season_3m`, `fpspal_pro_lifetime`, `fpspal_beast_pro_season_3m`, `fpspal_beast_pro_lifetime`) tek tıkla **`Etkinleştir`** yapıldı.
+- [ ] İmzalı `release_upload/FpsPal-0.6.0-vc10.aab` (`-PallowClosedTestPreview=false`, `jar verified.`, `C1` PASSED) Üretim kanalına yüklendi.

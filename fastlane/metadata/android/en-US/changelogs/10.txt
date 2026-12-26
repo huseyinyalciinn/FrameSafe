@@ -1,0 +1,5 @@
+FpsPal 0.6.0:
+- Interactive 3-step cockpit guide and in-profile 3-step setup helper
+- Dedicated 4th Elite Club tab with custom home-screen app icons and 4x2 widget OLED themes
+- Real server-side community vote withdrawal in Settings
+- Celsius/Fahrenheit toggle, haptic feedback control, and cleaner vector icons across the app

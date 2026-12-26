@@ -24,4 +24,14 @@ class ProEntitlementTest {
         assertTrue(fakePro.isUnlocked(ProFeature.THERMAL_TREND_CHART))
         assertEquals(ProPolicy.PRO_HISTORY_DAYS, ProPolicy.historyWindowDays(fakePro))
     }
+
+    @Test
+    fun competitiveAdvisor_gatingMatchesFreeAndProTiers() {
+        assertFalse(FreeTierEntitlementProvider.isUnlocked(ProFeature.COMPETITIVE_ADVISOR))
+        val proProvider = TierEntitlementProvider { MembershipTier.PRO }
+        assertTrue(proProvider.isUnlocked(ProFeature.COMPETITIVE_ADVISOR))
+        val brTips = ProCompetitiveAdvisor.tipsForGenre("Battle Royale")
+        assertTrue(brTips.size >= 2)
+        assertTrue(brTips.all { it.title("tr").isNotBlank() && it.title("en").isNotBlank() })
+    }
 }

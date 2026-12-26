@@ -48,6 +48,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.huseyindev.framesafe.domain.pro.MembershipTier
 import com.huseyindev.framesafe.domain.pro.ProCompetitiveAdvisor
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,6 +79,7 @@ import com.huseyindev.framesafe.ui.common.readableSocName
 import com.huseyindev.framesafe.ui.common.thermalLabel
 import com.huseyindev.framesafe.ui.common.thermalStatusColor
 import com.huseyindev.framesafe.ui.common.tierLabel
+import com.huseyindev.framesafe.ui.components.FpsPalVectors
 import com.huseyindev.framesafe.ui.components.VoteChoiceButtonsRow
 import com.huseyindev.framesafe.ui.theme.FrameSafeColors
 
@@ -102,7 +104,9 @@ fun GameProfileScreen(
     onToggleDnd: (enable: Boolean) -> Unit,
     onLaunchGame: (packageName: String) -> Unit,
     onOpenPlayStore: (packageName: String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    membershipTier: MembershipTier = MembershipTier.FREE,
+    onOpenUpgradeSheet: () -> Unit = {}
 ) {
     val profile = resolved.profile
     val settingKeys = profile.settings.map { it.key }
@@ -214,12 +218,23 @@ fun GameProfileScreen(
                         modifier = Modifier.padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.profile_how_to_apply_toggle),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_ui_lightbulb),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.profile_how_to_apply_toggle),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.secondary
+                            )
+                        }
                         if (expanded) {
                             Text(
                                 text = stringResource(R.string.profile_how_to_apply_steps),
@@ -294,6 +309,8 @@ fun GameProfileScreen(
 
             val competitiveTips = ProCompetitiveAdvisor.tipsForGenre(resolved.game.genre)
             if (competitiveTips.isNotEmpty()) {
+                val visibleTips = if (membershipTier.isPaidTier) competitiveTips else competitiveTips.take(1)
+                val lockedTipCount = (competitiveTips.size - visibleTips.size).coerceAtLeast(0)
                 item(key = "pro_competitive_advisor") {
                     Card(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -305,13 +322,24 @@ fun GameProfileScreen(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                text = stringResource(R.string.profile_competitive_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = FrameSafeColors.EliteGold
-                            )
-                            competitiveTips.forEach { tip ->
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = FpsPalVectors.Crown,
+                                    contentDescription = null,
+                                    tint = FrameSafeColors.EliteGold,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.profile_competitive_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = FrameSafeColors.EliteGold
+                                )
+                            }
+                            visibleTips.forEach { tip ->
                                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
                                         text = "• ${tip.title(languageCode)}",
@@ -322,6 +350,25 @@ fun GameProfileScreen(
                                         text = tip.detail(languageCode),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            if (lockedTipCount > 0) {
+                                OutlinedButton(
+                                    onClick = onOpenUpgradeSheet,
+                                    border = BorderStroke(1.dp, FrameSafeColors.EliteGold.copy(alpha = 0.65f)),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.profile_competitive_unlock_cta,
+                                            lockedTipCount
+                                        ),
+                                        color = FrameSafeColors.EliteGold,
+                                        fontWeight = FontWeight.SemiBold
                                     )
                                 }
                             }

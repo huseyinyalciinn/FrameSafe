@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +22,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -41,6 +43,7 @@ import com.huseyindev.framesafe.domain.pro.EliteTheme
 import com.huseyindev.framesafe.domain.pro.MembershipTier
 import com.huseyindev.framesafe.ui.components.FpsPalChoiceChip
 import com.huseyindev.framesafe.ui.components.FpsPalDynamicBrandCrest
+import com.huseyindev.framesafe.ui.components.FpsPalVectors
 import com.huseyindev.framesafe.ui.theme.FrameSafeColors
 
 /**
@@ -197,13 +200,26 @@ fun EliteClubScreen(
                                     verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     FpsPalDynamicBrandCrest(icon = icon, size = 40.dp)
-                                    Text(
-                                        text = if (isUnlocked) label else "🔒 $label",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
-                                        textAlign = TextAlign.Center,
-                                        maxLines = 1
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        if (!isUnlocked) {
+                                            Icon(
+                                                imageVector = FpsPalVectors.Lock,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(12.dp)
+                                            )
+                                        }
+                                        Text(
+                                            text = label,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 1
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -252,10 +268,23 @@ fun EliteClubScreen(
                                     if (allowed) onSelectTheme(theme) else onOpenUpgradeSheet()
                                 },
                                 label = {
-                                    Text(
-                                        text = if (allowed) label else "🔒 $label",
-                                        style = MaterialTheme.typography.labelMedium
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        if (!allowed) {
+                                            Icon(
+                                                imageVector = FpsPalVectors.Lock,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(12.dp)
+                                            )
+                                        }
+                                        Text(
+                                            text = label,
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    }
                                 }
                             )
                         }
@@ -290,9 +319,9 @@ fun EliteClubScreen(
                     HorizontalDivider(color = FrameSafeColors.OutlineSubtle)
                     CompareRow(
                         feature = stringResource(R.string.elite_compare_icons),
-                        free = "—",
-                        pro = "👑 ⚡",
-                        beast = "👑 ⚡ 🔥"
+                        free = "1",
+                        pro = "3",
+                        beast = "4"
                     )
                     HorizontalDivider(color = FrameSafeColors.OutlineSubtle)
                     CompareRow(

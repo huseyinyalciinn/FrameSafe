@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
@@ -62,6 +63,7 @@ import com.huseyindev.framesafe.domain.pro.AppLauncherIcon
 import com.huseyindev.framesafe.domain.pro.EliteTheme
 import com.huseyindev.framesafe.domain.pro.MembershipTier
 import com.huseyindev.framesafe.ui.components.FpsPalDynamicBrandCrest
+import com.huseyindev.framesafe.ui.components.FpsPalVectors
 import com.huseyindev.framesafe.data.hardware.HardwareScanResult
 import com.huseyindev.framesafe.data.hardware.InstalledGamesChecker
 import com.huseyindev.framesafe.data.model.ComfortMode
@@ -177,13 +179,37 @@ fun GamesScreen(
                                 shape = RoundedCornerShape(8.dp),
                                 modifier = Modifier.clickable(onClick = onOpenUpgradeSheet)
                             ) {
-                                Text(
-                                    text = if (membershipTier.isBeast) "🔥 CANAVAR" else "👑 ELİT",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = MaterialTheme.colorScheme.primary,
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                )
+                                ) {
+                                    if (membershipTier.isBeast) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_ui_whatshot),
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = FpsPalVectors.Crown,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                    }
+                                    Text(
+                                        text = if (membershipTier.isBeast) {
+                                            stringResource(R.string.icon_label_beast).uppercase()
+                                        } else {
+                                            stringResource(R.string.elite_badge_pro)
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
                             }
                         }
                     }
@@ -204,6 +230,12 @@ fun GamesScreen(
                         onClick = onOpenGuide,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                     ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Info,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = stringResource(R.string.guide_toolbar_button),
                             style = MaterialTheme.typography.labelMedium,

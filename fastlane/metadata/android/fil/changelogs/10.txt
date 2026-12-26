@@ -1,0 +1,5 @@
+FpsPal 0.6.0:
+- 3-hakbang na interactive na gabay sa cockpit at tulong sa pag-setup sa bawat profile ng laro
+- Ika-4 na tab na Elite Club na may piling icon sa home screen at mga tema ng OLED sa 4x2 widget
+- Direktang pagbawi ng boto ng komunidad mula sa server sa Mga Setting
+- Opsyon sa Celsius/Fahrenheit, kontrol sa haptics, at mas malinis na vector icons

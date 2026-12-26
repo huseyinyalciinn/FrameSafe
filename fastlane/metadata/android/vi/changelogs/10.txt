@@ -1,0 +1,5 @@
+FpsPal 0.6.0:
+- Hướng dẫn tương tác 3 bước và trợ giúp áp dụng nhanh trong từng hồ sơ trò chơi
+- Tab Câu lạc bộ Ưu tú thứ 4 với biểu tượng màn hình chính tùy chỉnh và giao diện OLED cho widget 4x2
+- Rút lại bình chọn cộng đồng trực tiếp trên máy chủ trong phần Cài đặt
+- Chuyển đổi độ C/độ F, điều khiển phản hồi rung và biểu tượng vector gọn gàng hơn

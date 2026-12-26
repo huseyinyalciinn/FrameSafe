@@ -178,8 +178,8 @@ class FpsPalQuickLaunchWidgetProvider : AppWidgetProvider() {
             val tier = syncStore.readMembershipTier()
             val eliteTheme = syncStore.readEliteTheme()
             val headerTitle = when {
-                tier.isBeast -> "🔥 ${localized.getString(R.string.app_name)} ${localized.getString(R.string.elite_badge_pro)}"
-                tier.isPaidTier -> "👑 ${localized.getString(R.string.app_name)} PRO"
+                tier.isBeast -> "${localized.getString(R.string.app_name)} ${localized.getString(R.string.icon_label_beast).uppercase()}"
+                tier.isPaidTier -> "${localized.getString(R.string.app_name)} PRO"
                 else -> localized.getString(R.string.app_name)
             }
             views.setTextViewText(R.id.widget_title, headerTitle)

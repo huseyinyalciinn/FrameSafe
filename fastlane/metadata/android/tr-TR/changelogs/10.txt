@@ -1,0 +1,5 @@
+FpsPal 0.6.0:
+- Etkileşimli 3 adımlı kokpit rehberi ve oyun profili içi 3 adımlı uygulama yardımcısı
+- Özel ana ekran uygulama logoları ve 4x2 widget OLED temalarıyla 4. Elit Kulüp sekmesi
+- Ayarlar ekranında sunucu destekli topluluk oyu geri çekme
+- Santigrat/Fahrenheit seçimi, dokunsal titreşim ayarı ve sadeleştirilmiş vektör ikonlar

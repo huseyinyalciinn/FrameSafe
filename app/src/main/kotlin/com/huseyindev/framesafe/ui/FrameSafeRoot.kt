@@ -519,7 +519,9 @@ fun FrameSafeRoot(
                     if (!ok) {
                         Toast.makeText(localizedContext, launchErrorMsg, Toast.LENGTH_SHORT).show()
                     }
-                }
+                },
+                membershipTier = state.preferences.membershipTier,
+                onOpenUpgradeSheet = { viewModel.openUpgradeSheet() }
             )
             return@CompositionLocalProvider
         }

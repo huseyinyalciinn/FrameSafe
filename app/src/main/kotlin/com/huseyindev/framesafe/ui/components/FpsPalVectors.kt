@@ -41,4 +41,79 @@ object FpsPalVectors {
             fill = SolidColor(Color.Black)
         ).build()
     }
+
+    val Crown: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Crown",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).addPath(
+            pathData = addPathNodes(
+                "M5,16L3,5l5.5,5L12,4l3.5,6L21,5l-2,11H5ZM5,19c0,0.55,0.45,1,1,1h12c0.55,0,1,-0.45,1,-1v-1H5v1Z"
+            ),
+            fill = SolidColor(Color.Black)
+        ).build()
+    }
+
+    val Lock: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Lock",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).addPath(
+            pathData = addPathNodes(
+                "M18,8h-1V6c0,-2.76,-2.24,-5,-5,-5S7,3.24,7,6v2H6c-1.1,0,-2,0.9,-2,2v10c0,1.1,0.9,2,2,2h12c1.1,0,2,-0.9,2,-2V10c0,-1.1,-0.9,-2,-2,-2ZM9,6c0,-1.66,1.34,-3,3,-3s3,1.34,3,3v2H9V6ZM12,17c-1.1,0,-2,-0.9,-2,-2s0.9,-2,2,-2s2,0.9,2,2s-0.9,2,-2,2Z"
+            ),
+            fill = SolidColor(Color.Black)
+        ).build()
+    }
+
+    val Snowflake: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Snowflake",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).addPath(
+            pathData = addPathNodes(
+                "M21,11h-3.17l1.83,-1.83c0.39,-0.39,0.39,-1.02,0,-1.41c-0.39,-0.39,-1.02,-0.39,-1.41,0L15,11h-2V9l3.25,-3.25c0.39,-0.39,0.39,-1.02,0,-1.41c-0.39,-0.39,-1.02,-0.39,-1.41,0L13,6.17V3c0,-0.55,-0.45,-1,-1,-1s-1,0.45,-1,1v3.17L9.16,4.34c-0.39,-0.39,-1.02,-0.39,-1.41,0c-0.39,0.39,-0.39,1.02,0,1.41L11,9v2H9L5.75,7.75c-0.39,-0.39,-1.02,-0.39,-1.41,0c-0.39,0.39,-0.39,1.02,0,1.41L6.17,11H3c-0.55,0,-1,0.45,-1,1s0.45,1,1,1h3.17l-1.83,1.83c-0.39,0.39,-0.39,1.02,0,1.41c0.39,0.39,1.02,0.39,1.41,0L9,13h2v2l-3.25,3.25c-0.39,0.39,-0.39,1.02,0,1.41c0.39,0.39,1.02,0.39,1.41,0L11,17.83V21c0,0.55,0.45,1,1,1s1,-0.45,1,-1v-3.17l1.83,1.83c0.39,0.39,1.02,0.39,1.41,0c0.39,-0.39,0.39,-1.02,0,-1.41L13,15v-2h2l3.25,3.25c0.39,0.39,1.02,0.39,1.41,0c0.39,-0.39,0.39,-1.02,0,-1.41L17.83,13H21c0.55,0,1,-0.45,1,-1S21.55,11,21,11Z"
+            ),
+            fill = SolidColor(Color.Black)
+        ).build()
+    }
+
+    val BalanceScale: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "BalanceScale",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).addPath(
+            pathData = addPathNodes(
+                "M12,3c-1.1,0,-2,0.9,-2,2H5c-0.55,0,-1,0.45,-1,1s0.45,1,1,1h1.18L3.2,13.6C3.07,13.88,3,14.19,3,14.5C3,16.43,4.57,18,6.5,18S10,16.43,10,14.5c0,-0.31,-0.07,-0.62,-0.2,-0.9L6.82,7H10v12H7c-0.55,0,-1,0.45,-1,1s0.45,1,1,1h10c0.55,0,1,-0.45,1,-1s-0.45,-1,-1,-1h-3V7h3.18l-2.98,6.6c-0.13,0.28,-0.2,0.59,-0.2,0.9c0,1.93,1.57,3.5,3.5,3.5S21,16.43,21,14.5c0,-0.31,-0.07,-0.62,-0.2,-0.9L17.82,7H19c0.55,0,1,-0.45,1,-1s-0.45,-1,-1,-1h-5C14,3.9,13.1,3,12,3ZM6.5,16c-0.83,0,-1.5,-0.67,-1.5,-1.5h3C8,15.33,7.33,16,6.5,16ZM17.5,16c-0.83,0,-1.5,-0.67,-1.5,-1.5h3C19,15.33,18.33,16,17.5,16Z"
+            ),
+            fill = SolidColor(Color.Black)
+        ).build()
+    }
+
+    val Bolt: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Bolt",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).addPath(
+            pathData = addPathNodes(
+                "M11,21h-1l1,-7H7.5c-0.58,0,-0.57,-0.32,-0.38,-0.66c0.19,-0.34,0.05,-0.08,0.07,-0.12C8.48,10.94,10.42,7.54,13,3h1l-1,7h3.5c0.49,0,0.56,0.33,0.47,0.51l-0.07,0.15C12.96,17.55,11,21,11,21Z"
+            ),
+            fill = SolidColor(Color.Black)
+        ).build()
+    }
 }

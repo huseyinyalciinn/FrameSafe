@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -234,17 +235,34 @@ fun InteractiveGuideDialog(
                             ComfortMode.BALANCED -> stringResource(R.string.guide_step2_preview_balanced)
                             ComfortMode.MAX_STABLE -> stringResource(R.string.guide_step2_preview_max)
                         }
+                        val previewIcon = when (demoMode) {
+                            ComfortMode.COOL_BATTERY -> FpsPalVectors.Snowflake
+                            ComfortMode.BALANCED -> FpsPalVectors.BalanceScale
+                            ComfortMode.MAX_STABLE -> FpsPalVectors.Bolt
+                        }
                         Surface(
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(
-                                text = previewText,
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.SemiBold,
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 modifier = Modifier.padding(12.dp)
-                            )
+                            ) {
+                                Icon(
+                                    imageVector = previewIcon,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = previewText,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
                     }
 

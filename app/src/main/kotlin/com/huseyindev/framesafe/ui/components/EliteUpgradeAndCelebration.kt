@@ -58,6 +58,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.huseyindev.framesafe.R
 import com.huseyindev.framesafe.data.account.ConnectedGoogleAccount
+import com.huseyindev.framesafe.domain.pro.AppLauncherIcon
 import com.huseyindev.framesafe.domain.pro.EliteTheme
 import com.huseyindev.framesafe.domain.pro.MembershipTier
 import com.huseyindev.framesafe.domain.pro.ProPlanCatalog
@@ -470,9 +471,9 @@ fun EliteCelebrationDialog(
                     modifier = Modifier.size(84.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = if (tier.isBeast) "🔥" else "👑",
-                            style = MaterialTheme.typography.headlineLarge
+                        FpsPalDynamicBrandCrest(
+                            icon = if (tier.isBeast) AppLauncherIcon.BEAST_CRIMSON else AppLauncherIcon.ELITE_GOLD,
+                            size = 56.dp
                         )
                     }
                 }

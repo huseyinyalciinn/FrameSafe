@@ -172,7 +172,36 @@ jobs:
               -authenticationKeyID "$ASC_KEY_ID" \
               -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
               archive
-            echo "Release archive built; ready for exportArchive & TestFlight upload."
+            cat <<EOF > ios/DerivedData/ExportOptions.plist
+            <?xml version="1.0" encoding="UTF-8"?>
+            <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+            <plist version="1.0">
+            <dict>
+              <key>method</key>
+              <string>app-store-connect</string>
+              <key>destination</key>
+              <string>upload</string>
+              <key>signingStyle</key>
+              <string>automatic</string>
+              <key>teamID</key>
+              <string>${APPLE_TEAM_ID}</string>
+              <key>uploadSymbols</key>
+              <true/>
+              <key>manageAppVersionAndBuildNumber</key>
+              <true/>
+            </dict>
+            </plist>
+            EOF
+            xcodebuild \
+              -exportArchive \
+              -archivePath ios/DerivedData/FpsPal.xcarchive \
+              -exportOptionsPlist ios/DerivedData/ExportOptions.plist \
+              -exportPath ios/DerivedData/Export \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+              -authenticationKeyID "$ASC_KEY_ID" \
+              -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            echo "Release archive exported and uploaded to App Store Connect / TestFlight."
           else
             echo "App Store Connect secrets not configured yet; skipping TestFlight upload."
           fi

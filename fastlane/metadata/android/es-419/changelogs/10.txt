@@ -1,0 +1,5 @@
+FpsPal 0.6.0:
+- Guía interactiva de 3 pasos y ayuda rápida de aplicación en cada perfil de juego
+- Cuarta pestaña Club Élite con iconos exclusivos de inicio y temas OLED para el widget 4x2
+- Retiro real de votos de la comunidad desde el servidor en Ajustes
+- Selector Celsius/Fahrenheit, control de vibración táctil e iconos vectoriales más limpios
