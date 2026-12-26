@@ -24,5 +24,7 @@ class UiFormattersTest {
         assertEquals("+1.1°F", formatTempDeltaValue(0.6f, useFahrenheit = true, locale = Locale.US))
         assertEquals("-1.8°F", formatTempDeltaValue(-1.0f, useFahrenheit = true, locale = Locale.US))
         assertEquals("±0.0°F", formatTempDeltaValue(0.0f, useFahrenheit = true, locale = Locale.US))
+        assertEquals("-0.1°F", formatTempDeltaValue(-0.04f, useFahrenheit = true, locale = Locale.US))
+        assertEquals("+0.1°F", formatTempDeltaValue(0.04f, useFahrenheit = true, locale = Locale.US))
     }
 }

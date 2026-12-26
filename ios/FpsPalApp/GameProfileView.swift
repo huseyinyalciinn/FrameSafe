@@ -22,12 +22,13 @@ struct GameProfileView: View {
                         adjustmentsCard(resolved.adjustments, lang: lang, palette: palette)
                     }
 
-                    Picker("", selection: $selectedSection) {
+                    Picker(L10n.tr("recipe_title", lang: lang), selection: $selectedSection) {
                         Text(L10n.tr("recipe_title", lang: lang)).tag(0)
                         Text(L10n.tr("preflight_title", lang: lang)).tag(1)
                         Text(L10n.tr("community_title", lang: lang)).tag(2)
                     }
                     .pickerStyle(.segmented)
+                    .labelsHidden()
 
                     if selectedSection == 0 {
                         checklistCard(profile: resolved.profile, lang: lang, palette: palette)
@@ -80,6 +81,7 @@ struct GameProfileView: View {
                 } label: {
                     Image(systemName: "flag.fill")
                         .foregroundStyle(.yellow)
+                        .accessibilityLabel(L10n.tr("feedback_title", lang: lang))
                 }
             }
         }

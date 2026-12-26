@@ -71,7 +71,7 @@
     <string name="preflight_title">Chequeo Previo</string>
     <string name="preflight_all_clear">La temperatura, la batería y la memoria están bien para una partida fluida.</string>
     <string name="preflight_charging_warning">Jugar mientras cargas aumenta el calor y acelera la limitación térmica (throttling).</string>
-    <string name="preflight_heat_warning">El dispositivo está caliente (%1$.1f°C). Prueba el modo Fresco y Batería o déjalo descansar 5 min.</string>
+    <string name="preflight_heat_warning">El dispositivo está caliente (%1$s). Prueba el modo Fresco y Batería o déjalo descansar 5 min.</string>
     <string name="preflight_low_ram_warning">Queda poca memoria libre. Cierra apps pesadas en segundo plano antes de iniciar.</string>
     <string name="preflight_brightness_tip" formatted="false">Brillo recomendado: 65–75% para limitar el calor de la pantalla.</string>
     <string name="action_toggle_dnd">No Molestar (DND)</string>
@@ -449,4 +449,6 @@
     <string name="health_tab_specs">Hardware</string>
     <string name="health_tab_history">Historial</string>
     <string name="history_empty_state">Aún no hay sesiones completadas. Inicia un juego desde FpsPal para ver aquí tu boletín térmico e historial.</string>
+    <string name="action_close">Cerrar</string>
+    <string name="custom_game_remove_desc">Quitar %1$s</string>
 </resources>

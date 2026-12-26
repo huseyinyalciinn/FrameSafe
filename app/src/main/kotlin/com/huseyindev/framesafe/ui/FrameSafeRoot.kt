@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
@@ -162,6 +163,7 @@ fun FrameSafeRoot(
 
     var askedNotificationPermissionOnce by rememberSaveable { mutableStateOf(false) }
     var gamesSubTab by rememberSaveable { mutableIntStateOf(0) }
+    val gamesListState = rememberLazyListState()
     var healthSubTab by rememberSaveable { mutableIntStateOf(0) }
     var eliteSubTab by rememberSaveable { mutableIntStateOf(0) }
     var pendingSessionAfterPerm by remember { mutableStateOf<ActiveGameSession?>(null) }
@@ -309,6 +311,7 @@ fun FrameSafeRoot(
 
                 is ExternalLaunchCommand.OpenQuickPicker -> {
                     onConsumeExternalCommand(cmd.id)
+                    gamesSubTab = 0
                     viewModel.selectTab(BottomNavTab.GAMES)
                 }
 
@@ -708,7 +711,8 @@ fun FrameSafeRoot(
                                 viewModel.refreshHardwareAndStatus(alsoRefreshWidget = true)
                             },
                             selectedSubTab = gamesSubTab,
-                            onSelectSubTab = { gamesSubTab = it }
+                            onSelectSubTab = { gamesSubTab = it },
+                            listState = gamesListState
                         )
                     }
 

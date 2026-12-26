@@ -1,0 +1,4 @@
+• New single-screen animated cockpit: switch smoothly between Settings, Pre-Flight, and Community tabs
+• Sticky bottom Launch Game + quick DND bar on every game profile
+• Fixed Reset button overflow on compact screens & added expandable info tips
+• Full Fahrenheit (°F) and haptic feedback support across all screens

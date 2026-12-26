@@ -40,8 +40,8 @@ android {
         applicationId = "com.huseyindev.framesafe"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.7.0"
+        versionCode = 12
+        versionName = "0.7.1"
 
         buildConfigField("boolean", "ALLOW_CLOSED_TEST_PREVIEW", allowClosedTestPreview.toString())
 

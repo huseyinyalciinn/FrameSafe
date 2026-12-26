@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -132,7 +134,8 @@ fun GamesScreen(
     onRemoveCustomGame: (String) -> Unit = {},
     onLaunchCustomGame: (CustomDockGame) -> Unit = {},
     selectedSubTab: Int = 0,
-    onSelectSubTab: (Int) -> Unit = {}
+    onSelectSubTab: (Int) -> Unit = {},
+    listState: LazyListState = rememberLazyListState()
 ) {
     val resolver = remember { ProfileResolver() }
     val defaultMode = if (
@@ -157,6 +160,7 @@ fun GamesScreen(
     }
 
     LazyColumn(
+        state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -334,7 +338,7 @@ fun GamesScreen(
                         IconButton(onClick = onDismissGoogleBanner, modifier = Modifier.size(48.dp)) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
-                                contentDescription = stringResource(R.string.profile_back),
+                                contentDescription = stringResource(R.string.action_close),
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -452,7 +456,7 @@ fun GamesScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.Close,
-                                            contentDescription = stringResource(R.string.profile_back),
+                                            contentDescription = stringResource(R.string.custom_game_remove_desc, customGame.label),
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -771,7 +775,7 @@ private fun SessionThermalSummaryCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = stringResource(R.string.profile_back),
+                        contentDescription = stringResource(R.string.action_close),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
@@ -1061,7 +1065,7 @@ private fun WidgetPinPromoCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = stringResource(R.string.profile_back),
+                        contentDescription = stringResource(R.string.action_close),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
@@ -1252,9 +1256,7 @@ private fun CompactDeviceSummaryCard(
     val unknown = stringResource(R.string.hw_unknown)
     val socName = readableSocName(hardware, classification, unknown)
     val tempColor = thermalStatusColor(hardware.thermal.severity, hardware.battery.temperatureCelsius)
-    val tempText = hardware.battery.temperatureCelsius?.let {
-        stringResource(R.string.hw_temp_format, it)
-    } ?: unknown
+    val tempText = formatAppTemp(hardware.battery.temperatureCelsius)
 
     Card(
         colors = CardDefaults.cardColors(

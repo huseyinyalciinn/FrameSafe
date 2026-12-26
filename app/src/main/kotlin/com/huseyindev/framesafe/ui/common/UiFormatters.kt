@@ -6,8 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.core.os.ConfigurationCompat
 import com.huseyindev.framesafe.R
 import com.huseyindev.framesafe.data.hardware.HardwareScanResult
 import com.huseyindev.framesafe.data.hardware.ThermalSeverity
@@ -52,15 +54,16 @@ fun formatTempDeltaValue(
     useFahrenheit: Boolean = false,
     locale: Locale = Locale.getDefault()
 ): String {
+    val displayDelta = if (useFahrenheit) deltaCelsius * 9f / 5f else deltaCelsius
     val sign = when {
-        deltaCelsius > 0.05f -> "+"
-        deltaCelsius < -0.05f -> "-"
+        displayDelta > 0.05f -> "+"
+        displayDelta < -0.05f -> "-"
         else -> "±"
     }
     return if (useFahrenheit) {
-        String.format(locale, "%s%.1f°F", sign, abs(deltaCelsius) * 9f / 5f)
+        String.format(locale, "%s%.1f°F", sign, abs(displayDelta))
     } else {
-        String.format(locale, "%s%.1f°C", sign, abs(deltaCelsius))
+        String.format(locale, "%s%.1f°C", sign, abs(displayDelta))
     }
 }
 
@@ -69,13 +72,15 @@ fun formatAppTemp(celsius: Float?): String {
     val unknown = stringResource(R.string.hw_unknown)
     if (celsius == null) return unknown
     val useFahrenheit = LocalUseFahrenheit.current
-    return formatTempValue(celsius, useFahrenheit = useFahrenheit)
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    return formatTempValue(celsius, useFahrenheit = useFahrenheit, locale = locale)
 }
 
 @Composable
 fun formatAppTempDelta(deltaCelsius: Float): String {
     val useFahrenheit = LocalUseFahrenheit.current
-    return formatTempDeltaValue(deltaCelsius, useFahrenheit = useFahrenheit)
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    return formatTempDeltaValue(deltaCelsius, useFahrenheit = useFahrenheit, locale = locale)
 }
 
 @Composable

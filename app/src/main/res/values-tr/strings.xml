@@ -71,7 +71,7 @@
     <string name="preflight_title">Maç Öncesi Hızlı Kontrol</string>
     <string name="preflight_all_clear">Sıcaklık, pil ve bellek durumu akıcı bir maç için uygun görünüyor.</string>
     <string name="preflight_charging_warning">Şarjda oynamak ısıyı artırır ve FPS düşüşüne yol açabilir.</string>
-    <string name="preflight_heat_warning">Cihaz şu an sıcak (%1$.1f°C). Serin &amp; Uzun Pil modu veya 5 dk dinlendirme önerilir.</string>
+    <string name="preflight_heat_warning">Cihaz şu an sıcak (%1$s). Serin &amp; Uzun Pil modu veya 5 dk dinlendirme önerilir.</string>
     <string name="preflight_low_ram_warning">Boş bellek düşük. Oyuna girmeden ağır arka plan uygulamalarını kapatın.</string>
     <string name="preflight_brightness_tip" formatted="false">Önerilen parlaklık: Ekran ısısını azaltmak için %65–75.</string>
     <string name="action_toggle_dnd">Rahatsız Etme (DND)</string>
@@ -450,4 +450,6 @@
     <string name="health_tab_specs">Donanım</string>
     <string name="health_tab_history">Geçmiş</string>
     <string name="history_empty_state">Henüz tamamlanmış maç kaydı yok. Oyunu FpsPal üzerinden başlattığında termal karnen ve maç geçmişin burada görünür.</string>
+    <string name="action_close">Kapat</string>
+    <string name="custom_game_remove_desc">%1$s oyununu kaldır</string>
 </resources>

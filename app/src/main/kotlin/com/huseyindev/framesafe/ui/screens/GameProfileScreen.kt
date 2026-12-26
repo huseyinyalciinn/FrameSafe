@@ -762,6 +762,7 @@ private fun CompatibilitySummaryCard(
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.ExtraBold,
                             color = FrameSafeColors.Success,
+                            maxLines = 1,
                             modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                         )
                     }
@@ -774,6 +775,7 @@ private fun CompatibilitySummaryCard(
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = tempColor,
+                            maxLines = 1,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
@@ -787,6 +789,8 @@ private fun CompatibilitySummaryCard(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
@@ -1038,17 +1042,18 @@ private fun SettingChecklistCard(
                                 MaterialTheme.colorScheme.onSecondaryContainer
                             },
                             maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
                 }
                 IconButton(
                     onClick = { showReason = !showReason },
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Info,
-                        contentDescription = stringResource(R.string.profile_setting_why_desc),
+                        contentDescription = "${setting.label.resolve(languageCode)}: ${stringResource(R.string.profile_setting_why_desc)}",
                         tint = if (showReason) {
                             MaterialTheme.colorScheme.primary
                         } else {
@@ -1337,7 +1342,7 @@ private fun PreFlightCheckCard(
                     WarningLine(
                         text = stringResource(
                             R.string.preflight_heat_warning,
-                            hardware.battery.temperatureCelsius ?: 40f
+                            formatAppTemp(hardware.battery.temperatureCelsius)
                         ),
                         color = FrameSafeColors.Danger
                     )
