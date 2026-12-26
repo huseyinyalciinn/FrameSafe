@@ -395,4 +395,42 @@
     <string name="profile_how_to_apply_steps">1. Oyunu açıp Ayarlar &gt; Grafik menüsüne gir.\n2. Aşağıdaki önerilen değerleri seçip kutucukları işaretle.\n3. Bundan sonra maça FpsPal\'dan veya 4×2 widget\'tan girip ısını takip et.</string>
     <string name="profile_competitive_title">Güvenli Rekabetçi &amp; Dokunma Konforu Rehberi</string>
     <string name="profile_competitive_unlock_cta">Diğer %1$d rekabetçi dokunma &amp; nişan ayarını Elit Kulüp ile aç</string>
+
+    <!-- v0.7.0 Etkileşimli FPS Hazırlığı, 3 Kademeli Elit Tablo & E-Spor S+ Paylaşım Kartı -->
+    <string name="profile_checklist_mark_all">Tümünü İşaretle</string>
+    <string name="profile_fps_readiness_hint">Oyunda uyguladığın ayarlara dokunarak işaretle — %1$d FPS hedefi için adım adım ilerle</string>
+    <string name="profile_fps_readiness_partial">✓ %1$d / %2$d ayar işaretlendi · %3$d FPS akıcılık profili aktif</string>
+    <string name="profile_fps_readiness_ready">✓ Tüm ayarlar hazır! Sabit %1$d FPS ve serin maç için Oyunu Başlat</string>
+    <string name="profile_fps_stamina_line">Tahmini sabit FPS penceresi: ~%1$d dk (%2$d FPS · canlı pil ısısına göre)</string>
+    <string name="share_card_crest_free">STANDART KOKPİT</string>
+    <string name="share_card_crest_pro">ELİT PRO ŞAMPİYON</string>
+    <string name="share_card_crest_beast">CANAVAR PRO · VIP E-SPOR</string>
+    <string name="share_card_fps_label">HEDEF AKICILIK</string>
+    <string name="share_card_grade_label">KARARLILIK NOTU</string>
+    <string name="elite_segments_section_title">Paketini Seç</string>
+    <string name="elite_segment_standard_badge">BAŞLANGIÇ · DAHİL</string>
+    <string name="elite_segment_standard_summary">13 oyunda FPS &amp; ısı reçetesi, 4×2 hızlı widget, üst bildirim mod değiştirici ve 7 günlük maç karnesi.</string>
+    <string name="elite_segment_mid_badge">ORTA SEGMENT · ARA PAKET</string>
+    <string name="elite_segment_mid_summary">Tüm rekabetçi FPS tüyoları, 90 günlük termal koç, 50 özel oyun, 3 logo, AMOLED temalar ve Altın Kart.</string>
+    <string name="elite_segment_top_summary">Tüm Elit Pro hakları + Derin Darboğaz Röntgeni rehberi, 4. Canavar Ateşi logosu ve Holografik S+ E-Spor Kartı.</string>
+    <string name="elite_price_free">0 TL</string>
+    <string name="elite_you_are_here_badge">ŞU AN BURADASINIZ</string>
+    <string name="elite_you_are_here_short">BURADASINIZ</string>
+    <string name="elite_beast_price_bridge_note">3 Aylık Elit Pro\'ya sadece +30 TL farkla Tam Canavar Kokpiti!</string>
+    <string name="elite_segment_choose_pro">Elit Pro\'ya Geç</string>
+    <string name="elite_segment_choose_beast">Canavar Pro\'yu Aç</string>
+    <string name="elite_col_standard">Standart</string>
+    <string name="elite_col_pro">Elit Pro</string>
+    <string name="elite_col_beast">Canavar Pro</string>
+    <string name="elite_compare_fps_stamina">Canlı FPS Dayanıklılık Tahmini</string>
+    <string name="elite_compare_val_basic">Özet</string>
+    <string name="elite_compare_val_3modes">3 Mod</string>
+    <string name="elite_compare_val_3modes_xray">3M + Röntgen</string>
+    <string name="elite_compare_share_card">Paylaşılabilir FPS Maç Kartı</string>
+    <string name="elite_compare_val_gold_card">Altın Pro</string>
+    <string name="elite_compare_val_holo_card">Holo S+</string>
+    <string name="elite_share_showcase_title">E-Spor Maç Kartı Vitrini</string>
+    <string name="elite_share_showcase_body">WhatsApp, Discord veya Hikayelerde paylaştığında maç sonu FPS &amp; kararlılık kartının nasıl görüneceğini canlı incele.</string>
+    <string name="elite_share_this_card_cta">Maç Kartımı Paylaş</string>
+    <string name="elite_unlock_this_card_cta">Bu Kartı Elit Kulüp ile Aç</string>
 </resources>

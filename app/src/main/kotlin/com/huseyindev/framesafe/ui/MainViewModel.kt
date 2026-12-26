@@ -1355,6 +1355,23 @@ class MainViewModel(
         }
     }
 
+    fun markAllChecklistItems(profileId: String, settingKeys: List<String>) {
+        val currentChecked = _uiState.value.preferences.checkedRecipeEntries
+        val missing = settingKeys.filterNot { key ->
+            com.huseyindev.framesafe.data.prefs.RecipeChecklistCodec.isChecked(
+                checkedEntries = currentChecked,
+                profileId = profileId,
+                settingKey = key
+            )
+        }
+        if (missing.isEmpty()) return
+        viewModelScope.launch {
+            missing.forEach { key ->
+                userPreferences.toggleRecipeItem(profileId, key)
+            }
+        }
+    }
+
     fun clearChecklist(profileId: String) {
         viewModelScope.launch {
             userPreferences.clearRecipeChecklist(profileId)

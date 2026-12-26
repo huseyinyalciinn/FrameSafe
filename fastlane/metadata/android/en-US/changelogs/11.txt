@@ -1,0 +1,6 @@
+v0.7.0 (11) — Interactive FPS Readiness & 3-Tier Elite Club:
+• Tap & check off recommended game settings to track your live 60/90/120 FPS readiness with 1-tap Check All
+• New pre-match estimated steady-FPS thermal comfort window
+• Redesigned 3-tier Elite Club comparison matrix with live "You are here" active column highlight
+• Upgraded Esports S+ post-match FPS & thermal share card with live preview studio
+• Zero ads, zero game file edits, zero screen overlays

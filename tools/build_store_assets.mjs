@@ -274,23 +274,34 @@ const THERMAL_CURVE_SVG = (labelBefore, labelAfter, caption) => `
   <text x="18" y="142" fill="#94A3B8" font-size="10.5" font-weight="600">${caption}</text>
 </svg>`;
 
+const SVG_IC = {
+  target: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`,
+  spark: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>`,
+  bolt: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>`,
+  shield: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l8 3v6c0 5.5-3.4 9.7-8 11-4.6-1.3-8-5.5-8-11V5l8-3z"/></svg>`,
+  crown: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-2l2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>`,
+  game: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 9h2v2h2v2H8v2H6v-2H4v-2h2V9zm10 1a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm3 2a1.5 1.5 0 110 3 1.5 1.5 0 010-3z"/></svg>`,
+  heart: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>`,
+  gear: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>`,
+};
+
 function buildMultiGameCockpitMockup(tr) {
   const games = [
-    { name: "PUBG Mobile", genre: "Battle Royale", mode: tr ? "Dengeli · 90 FPS" : "Balanced · 90 FPS", color: "#38BDF8", glyph: "🎯" },
-    { name: "Genshin Impact", genre: "Open World RPG", mode: tr ? "Serin · 60 FPS" : "Cool · 60 FPS", color: "#4ADE80", glyph: "✦" },
-    { name: "Call of Duty: Mobile", genre: "Tactical FPS", mode: tr ? "Maks Stabil · 90 FPS" : "Max Stable · 90 FPS", color: "#F59E0B", glyph: "⚡" },
-    { name: "Mobile Legends", genre: "5v5 MOBA", mode: tr ? "Dengeli · 60 FPS" : "Balanced · 60 FPS", color: "#A78BFA", glyph: "🛡" },
-    { name: "Brawl Stars", genre: "Arena Action", mode: tr ? "Maks · 120 FPS" : "Max · 120 FPS", color: "#FB7185", glyph: "★" },
-    { name: "Honor of Kings", genre: "5v5 MOBA", mode: tr ? "Dengeli · 90 FPS" : "Balanced · 90 FPS", color: "#34D399", glyph: "♛" },
+    { name: "PUBG Mobile", genre: "Battle Royale", mode: tr ? "Dengeli · 90 FPS Hedefi" : "Balanced · 90 FPS Target", color: "#38BDF8", glyph: SVG_IC.target },
+    { name: "Genshin Impact", genre: "Open World RPG", mode: tr ? "Serin · 60 FPS Hedefi" : "Cool · 60 FPS Target", color: "#4ADE80", glyph: SVG_IC.spark },
+    { name: "Call of Duty: Mobile", genre: "Tactical FPS", mode: tr ? "Maks Stabil · 90 FPS" : "Max Stable · 90 FPS", color: "#F59E0B", glyph: SVG_IC.bolt },
+    { name: "Mobile Legends", genre: "5v5 MOBA", mode: tr ? "Maks Stabil · 60 FPS" : "Max Stable · 60 FPS", color: "#A78BFA", glyph: SVG_IC.shield },
+    { name: "Brawl Stars", genre: "Arena Action", mode: tr ? "Maks · 120 FPS Hedefi" : "Max · 120 FPS Target", color: "#FB7185", glyph: SVG_IC.spark },
+    { name: "Honor of Kings", genre: "5v5 MOBA", mode: tr ? "Dengeli · 90 FPS Hedefi" : "Balanced · 90 FPS Target", color: "#34D399", glyph: SVG_IC.crown },
   ];
   return `
-    <div style="width:100%;height:100%;background:#0B1017;padding:24px 20px;font-family:'Segoe UI',system-ui,sans-serif;color:#E6EDF3;display:flex;flex-direction:column;gap:14px;">
+    <div style="width:100%;height:100%;background:#0B1017;padding:24px 20px;font-family:'Segoe UI',system-ui,sans-serif;color:#E6EDF3;display:flex;flex-direction:column;gap:13px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div style="display:flex;align-items:center;gap:10px;">
           ${SHARED_LOGO_SVG(36)}
           <div>
             <div style="font-size:22px;font-weight:900;line-height:1.1;">FpsPal</div>
-            <div style="font-size:12px;color:#8B949E;font-weight:600;">${tr ? "Dosya Müdahalesi Yok · 13 Oyun" : "Zero File Edits · 13-Game Cockpit"}</div>
+            <div style="font-size:12px;color:#8B949E;font-weight:600;">${tr ? "60 · 90 · 120 FPS Kokpiti · 13 Oyun" : "60 · 90 · 120 FPS Cockpit · 13 Games"}</div>
           </div>
         </div>
         <div style="padding:6px 12px;border-radius:999px;background:rgba(63,185,80,0.16);border:1px solid rgba(63,185,80,0.5);font-size:13px;font-weight:800;color:#7EE787;">
@@ -303,7 +314,7 @@ function buildMultiGameCockpitMockup(tr) {
           <div style="font-size:15px;font-weight:800;">Snapdragon / Exynos / Apple</div>
           <div style="font-size:12px;color:#8B949E;">${tr ? "Otomatik İşlemci · GPU · 120 Hz · Canlı Isı" : "Auto SoC · GPU · 120 Hz · Live Thermal"}</div>
         </div>
-        <div style="padding:4px 10px;border-radius:8px;background:rgba(56,189,248,0.15);color:#7DD3FC;font-size:12px;font-weight:800;">TIER A</div>
+        <div style="padding:4px 10px;border-radius:8px;background:rgba(56,189,248,0.15);color:#7DD3FC;font-size:12px;font-weight:800;">90–120 FPS</div>
       </div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -314,7 +325,7 @@ function buildMultiGameCockpitMockup(tr) {
       <div style="display:flex;flex-direction:column;gap:10px;">
         ${games.map((g) => `
           <div style="background:#161B22;border:1px solid rgba(48,54,61,0.95);border-radius:16px;padding:11px 12px;display:flex;align-items:center;gap:12px;">
-            <div style="width:42px;height:42px;border-radius:12px;background:rgba(15,23,42,0.95);border:1.5px solid ${g.color};display:flex;align-items:center;justify-content:center;font-size:20px;color:${g.color};flex-shrink:0;">${g.glyph}</div>
+            <div style="width:42px;height:42px;border-radius:12px;background:rgba(15,23,42,0.95);border:1.5px solid ${g.color};display:flex;align-items:center;justify-content:center;color:${g.color};flex-shrink:0;">${g.glyph}</div>
             <div style="flex:1;min-width:0;">
               <div style="font-size:16px;font-weight:800;color:#F8FAFC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.name}</div>
               <div style="font-size:12px;font-weight:700;color:${g.color};">${g.mode}</div>
@@ -324,11 +335,19 @@ function buildMultiGameCockpitMockup(tr) {
         `).join("")}
       </div>
 
+      <div style="background:linear-gradient(135deg,rgba(16,42,38,0.92),rgba(13,22,36,0.95));border:1px solid rgba(74,222,128,0.45);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:12px;font-weight:800;color:#7DD3FC;letter-spacing:0.8px;">${tr ? "TAHMİNİ FPS & ISI PENCERESİ" : "ESTIMATED FPS & THERMAL WINDOW"}</div>
+          <div style="font-size:18px;font-weight:900;color:#86EFAC;margin-top:2px;">${tr ? "~45 dk 90 FPS Hedef Penceresi" : "~45 min 90 FPS Target Window"}</div>
+        </div>
+        <div style="padding:8px 14px;border-radius:12px;background:rgba(74,222,128,0.20);border:1px solid rgba(74,222,128,0.65);font-size:20px;font-weight:900;color:#86EFAC;">S+</div>
+      </div>
+
       <div style="margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:10px;border-top:1px solid #21262D;text-align:center;font-size:11px;font-weight:700;color:#8B949E;">
-        <div style="color:#4ADE80;">🎮 ${tr ? "Oyunlar" : "Games"}</div>
-        <div>💓 ${tr ? "Sağlık" : "Health"}</div>
-        <div style="color:#F5B82E;">👑 ${tr ? "Elit" : "Elite"}</div>
-        <div>⚙ ${tr ? "Ayarlar" : "Settings"}</div>
+        <div style="color:#4ADE80;display:flex;align-items:center;justify-content:center;gap:4px;">${SVG_IC.game} ${tr ? "Oyunlar" : "Games"}</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:4px;">${SVG_IC.heart} ${tr ? "Sağlık" : "Health"}</div>
+        <div style="color:#F5B82E;display:flex;align-items:center;justify-content:center;gap:4px;">${SVG_IC.crown} ${tr ? "Elit" : "Elite"}</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:4px;">${SVG_IC.gear} ${tr ? "Ayarlar" : "Settings"}</div>
       </div>
     </div>
   `;
@@ -336,14 +355,14 @@ function buildMultiGameCockpitMockup(tr) {
 
 function buildFeatureGraphicHtml(locale, heroImg) {
   const tr = locale === "tr-TR";
-  const kicker = tr ? "DONANIMA ÖZEL ÇOKLU OYUN KOKPİTİ" : "HARDWARE-MATCHED MULTI-GAME COCKPIT";
+  const kicker = tr ? "DONANIMA ÖZEL 60 · 90 · 120 FPS KOKPİTİ" : "HARDWARE-MATCHED 60 · 90 · 120 FPS COCKPIT";
   const h1 = tr
-    ? `Daha <span class="grad-text">serin</span>,<br/>daha stabil FPS.`
-    : `<span class="grad-text">Cooler</span> play,<br/>steadier FPS.`;
+    ? `<span class="grad-text">60–120 FPS</span> Hedefi,<br/>serin akıcılık.`
+    : `Target <span class="grad-text">60–120 FPS</span>,<br/>cooler play.`;
   const sub = tr
-    ? "PUBG, Genshin, CoD Mobile, MLBB, Brawl Stars ve 13 oyunda cihazına özel ayarlar."
-    : "Chipset-matched guides for PUBG, Genshin, CoD Mobile, MLBB, Brawl Stars & 13 games.";
-  const pills = tr ? ["Root Yok", "Overlay Yok", "Reklamsız"] : ["No Root", "No Overlays", "No Ads"];
+    ? "PUBG, MLBB, Genshin, CoD Mobile ve 13 oyunda işlemcine özel adım adım FPS ayar reçetesi."
+    : "Chipset-matched FPS & thermal guides for PUBG, MLBB, Genshin, CoD Mobile & 13 games.";
+  const pills = tr ? ["60 / 90 / 120 FPS", "Dosyaya Dokunmaz", "Reklamsız"] : ["60 / 90 / 120 FPS", "Zero File Edits", "No Ads"];
 
   return `<!doctype html><html><head><meta charset="utf-8" /><style>
     ${baseStyle(1024, 500)}
@@ -500,19 +519,19 @@ function slideShell({ kicker, title, sub, bodyHtml, theme = "cyan" }) {
 function buildAllSlides(locale, raw) {
   const tr = locale === "tr-TR";
 
-  // SLIDE 1 — MULTI-GAME HERO COCKPIT (6+ POPULAR GAMES VISIBLE, ZERO CLUTTER, ZERO OVERLAP)
+  // SLIDE 1 — MULTI-GAME FPS HERO COCKPIT
   const s1 = slideShell({
     theme: "cyan",
-    kicker: tr ? "● SIFIR REKLAM · SIFIR DOSYA ERİŞİMİ" : "● ZERO ADS · ZERO FILE ACCESS",
-    title: tr ? `Tüm Oyunların İçin<br/><span class="grad-text">Cihaza Özel Kokpit</span>` : `Hardware-Matched<br/><span class="grad-text">Multi-Game Cockpit</span>`,
-    sub: tr ? "PUBG, Genshin, CoDM, MLBB, Brawl Stars ve 13 popüler oyunda tek dokunuşla serin akıcılık." : "PUBG, Genshin, CoDM, MLBB, Brawl Stars & 13 games tuned to your real chip.",
+    kicker: tr ? "● 60 · 90 · 120 FPS HEDEFİ · SIFIR REKLAM" : "● TARGET 60 · 90 · 120 FPS · ZERO ADS",
+    title: tr ? `Cihazına Özel<br/><span class="grad-text">Yüksek FPS Kokpiti</span>` : `Chip-Matched<br/><span class="grad-text">High-FPS Cockpit</span>`,
+    sub: tr ? "PUBG, MLBB, Genshin, CoDM ve 13 oyunda işlemcine uygun en akıcı FPS ayarlarını tek dokunuşla aç." : "Match PUBG, MLBB, Genshin, CoDM & 13 games to your real chip for cooler, steadier FPS.",
     bodyHtml: `
       <div style="position:absolute;top:0;display:flex;gap:24px;align-items:center;z-index:8;margin-top:2px;">
-        <div style="text-align:center;padding:12px 24px;border-radius:18px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.35);">
-          <div style="font-size:36px;font-weight:900;color:#7DD3FC;">${tr ? "13 Oyun" : "13 Games"}</div>
-          <div style="font-size:17px;color:#94A3B8;font-weight:700;">PUBG · Genshin · CoDM · MLBB</div>
+        <div style="text-align:center;padding:12px 24px;border-radius:18px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.45);">
+          <div style="font-size:36px;font-weight:900;color:#7DD3FC;">60–120 FPS</div>
+          <div style="font-size:17px;color:#94A3B8;font-weight:700;">${tr ? "13 Popüler Oyun Reçetesi" : "13 Popular Game Recipes"}</div>
         </div>
-        <div style="text-align:center;padding:12px 24px;border-radius:18px;background:rgba(15,23,42,0.85);border:1px solid rgba(74,222,128,0.40);">
+        <div style="text-align:center;padding:12px 24px;border-radius:18px;background:rgba(15,23,42,0.85);border:1px solid rgba(74,222,128,0.45);">
           <div style="font-size:36px;font-weight:900;color:#86EFAC;">${tr ? "76 İşlemci" : "76 Chips"}</div>
           <div style="font-size:17px;color:#94A3B8;font-weight:700;">${tr ? "Android + Apple Silicon" : "Android + Apple Silicon"}</div>
         </div>
@@ -523,27 +542,27 @@ function buildAllSlides(locale, raw) {
     `,
   });
 
-  // SLIDE 2 — 3 COMFORT MODES WITH FLOATING FAN PILLS
+  // SLIDE 2 — INTERACTIVE CHECKED SETTINGS + HIGH FPS READY (REAL SM-G975F SCREENSHOT!)
   const s2 = slideShell({
     theme: "emerald",
-    kicker: tr ? "3 AKILLI KONFOR MODU" : "3 SMART COMFORT MODES",
-    title: tr ? `Oyunun Kendi Menüsünde<br/><span class="grad-text">Adım Adım Reçete</span>` : `Step-by-Step in the<br/><span class="grad-text">Game's Own Menu</span>`,
-    sub: tr ? "İstediğin an Serin, Dengeli veya Maksimum Stabil moda geç." : "Pick Cool, Balanced, or Max Stable FPS for any match length.",
+    kicker: tr ? "DOKUN · İŞARETLE · YÜKSEK FPS" : "TAP · CHECK OFF · HIGH FPS",
+    title: tr ? `Ayarları İşaretle,<br/><span class="grad-text">Yüksek FPS'ye Hazırlan</span>` : `Check Off Settings,<br/><span class="grad-text">Lock In High FPS</span>`,
+    sub: tr ? "Önerilen oyun ayarlarına dokunup işaretledikçe canlı FPS hazırlık durumunu anında gör." : "Tick each recommended in-game setting to track your live high-FPS readiness.",
     bodyHtml: `
       <div class="phone-shell" style="width:760px;height:1320px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:164px;transform:rotate(1.1deg);">
         <div class="phone-screen" style="width:100%;height:100%;border-radius:42px 42px 0 0;"><img src="${raw.s02}"/></div>
       </div>
-      <div class="glass" style="position:absolute;left:-6px;top:16px;padding:18px 24px;border-radius:22px;border-color:rgba(56,189,248,0.65);transform:rotate(-2deg);z-index:11;">
-        <div style="font-size:26px;font-weight:900;color:#7DD3FC;">❄ ${tr ? "Serin & Pil" : "Cool & Battery"}</div>
-        <div style="font-size:18px;color:#CBD5E1;margin-top:3px;">${tr ? "Uzun maçlarda düşük ısı" : "Lowest heat for long sessions"}</div>
+      <div class="glass" style="position:absolute;left:-6px;top:16px;padding:18px 24px;border-radius:22px;border-color:rgba(74,222,128,0.75);transform:rotate(-2deg);z-index:11;">
+        <div style="font-size:26px;font-weight:900;color:#86EFAC;">✓ ${tr ? "Yenileme Hızı → Yüksek (60 FPS)" : "Refresh Rate → High (60 FPS)"}</div>
+        <div style="font-size:18px;color:#CBD5E1;margin-top:3px;">${tr ? "Tıklanabilir liste · Hedef FPS hazırlığı" : "Tappable checklist · Target FPS setup"}</div>
       </div>
-      <div class="glass" style="position:absolute;right:-6px;top:16px;padding:18px 24px;border-radius:22px;border-color:rgba(74,222,128,0.72);transform:rotate(2deg);z-index:11;">
-        <div style="font-size:26px;font-weight:900;color:#86EFAC;">⚖ ${tr ? "Dengeli Akıcı" : "Balanced Smooth"}</div>
-        <div style="font-size:18px;color:#CBD5E1;margin-top:3px;">${tr ? "Görüntü + sabit kare dengesi" : "Crisp visuals + steady frames"}</div>
+      <div class="glass" style="position:absolute;right:-6px;top:16px;padding:18px 24px;border-radius:22px;border-color:rgba(56,189,248,0.72);transform:rotate(2deg);z-index:11;">
+        <div style="font-size:26px;font-weight:900;color:#7DD3FC;">${tr ? "3 Akıllı Mod" : "3 Smart Modes"}</div>
+        <div style="font-size:18px;color:#CBD5E1;margin-top:3px;">${tr ? "Serin · Dengeli · Maks Stabil FPS" : "Cool · Balanced · Max Stable FPS"}</div>
       </div>
-      <div class="glass" style="position:absolute;left:50%;transform:translateX(-50%);bottom:66px;padding:18px 34px;border-radius:999px;border-color:rgba(245,158,11,0.72);z-index:11;white-space:nowrap;">
-        <span style="font-size:26px;font-weight:900;color:#FCD34D;">⚡ ${tr ? "Maks Stabil FPS" : "Max Stable FPS"} · </span>
-        <span style="font-size:22px;color:#E2E8F0;font-weight:700;">${tr ? "Rekabetçi stabilite odaklı" : "Competitive stability focus"}</span>
+      <div class="glass" style="position:absolute;left:50%;transform:translateX(-50%);bottom:66px;padding:18px 34px;border-radius:999px;border-color:rgba(74,222,128,0.78);z-index:11;white-space:nowrap;">
+        <span style="font-size:26px;font-weight:900;color:#86EFAC;">✓ ${tr ? "Yüksek FPS Profili Aktif" : "High-FPS Profile Active"} · </span>
+        <span style="font-size:22px;color:#E2E8F0;font-weight:700;">${tr ? "Oyunun kendi menüsünde güvenli" : "Safe inside the game's own menu"}</span>
       </div>
     `,
   });
@@ -689,36 +708,23 @@ function buildAllSlides(locale, raw) {
     `,
   });
 
-  // SLIDE 7 — PRIVACY & TRUST CONTRAST (DESTROYS GEARUP DATA SAFETY)
+  // SLIDE 7 — 3-TIER ELITE CLUB ("ŞU AN BURADASINIZ") + ESPORTS S+ FPS SHARE CARD
   const s7 = slideShell({
-    theme: "emerald",
-    kicker: tr ? "GİZLİLİK & GÜVENLİK SÖZÜ" : "PRIVACY & SAFETY PROMISE",
-    title: tr ? `Reklamsız. İzlemesiz.<br/><span class="grad-text">Tamamen Şeffaf.</span>` : `No Ads. No Tracking.<br/><span class="grad-text">Built for Trust.</span>`,
-    sub: tr ? "Hesap zorunluluğu yok; istersen tek dokunuşla tüm bulut verini sil." : "No forced sign-in; delete synced cloud data in 1 tap anytime.",
+    theme: "amber",
+    kicker: tr ? "3 KADEMELİ ELİT KULÜP · E-SPOR S+ KART" : "3-TIER ELITE CLUB · ESPORTS S+ CARD",
+    title: tr ? `Paketini Seç,<br/><span class="grad-text">S+ FPS Kartını Paylaş</span>` : `Pick Your Tier,<br/><span class="grad-text">Share Your S+ Card</span>`,
+    sub: tr ? "Standart, Elit Pro ve Canavar Pro farkını tek tabloda gör; altın & holografik maç kartını paylaş." : "Compare Standard, Elite Pro & Beast Pro at a glance and share your gold or holographic FPS card.",
     bodyHtml: `
-      <div class="phone-shell" style="position:absolute;top:150px;width:620px;height:1120px;border-radius:50px 50px 0 0;padding:14px 14px 0 14px;opacity:0.42;filter:blur(1.5px);">
-        <div class="phone-screen" style="width:100%;height:100%;border-radius:38px 38px 0 0;"><img src="${raw.s07}"/></div>
+      <div class="phone-shell" style="width:760px;height:1360px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:110px;">
+        <div class="phone-screen" style="width:100%;height:100%;border-radius:42px 42px 0 0;"><img src="${raw.s07Elite || raw.s07}"/></div>
       </div>
-      <div style="width:920px;display:flex;flex-direction:column;gap:26px;margin-top:110px;z-index:12;">
-        ${[
-          [tr ? "Oyun Dosyalarına Müdahale" : "Game File / OBB Access", tr ? "DOKUNMAZ" : "NEVER", "#4ADE80", "🛡️"],
-          [tr ? "Ekran Üstü Kayan Pencere" : "Floating Screen Overlays", tr ? "YOK" : "NONE", "#38BDF8", "🚫"],
-          [tr ? "Zorunlu Video Reklam" : "Forced Video Ads", tr ? "SIFIR" : "ZERO", "#4ADE80", "✨"],
-          [tr ? "3. Taraflarla Veri Paylaşımı" : "3rd-Party Data Sharing", tr ? "YOK" : "NONE", "#38BDF8", "🔒"],
-          [tr ? "Veri & Hesap Silme" : "Data & Account Deletion", tr ? "TEK DOKUNUŞ" : "1-TAP DELETE", "#FCD34D", "🗑️"],
-        ]
-          .map(
-            ([label, badge, color, ic]) => `<div class="glass" style="border-radius:28px;padding:30px 34px;display:flex;justify-content:space-between;align-items:center;border-color:rgba(148,163,184,0.34);">
-              <div style="display:flex;align-items:center;gap:20px;font-size:31px;font-weight:800;color:#F8FAFC;">
-                <span style="font-size:38px;">${ic}</span><span>${label}</span>
-              </div>
-              <div style="padding:12px 24px;border-radius:999px;background:rgba(15,23,42,0.92);border:2px solid ${color};font-size:24px;font-weight:900;color:${color};white-space:nowrap;">${badge}</div>
-            </div>`
-          )
-          .join("")}
-        <div style="text-align:center;margin-top:16px;font-size:26px;font-weight:700;color:#94A3B8;">
-          ${tr ? "✓ Açık Kaynak (MIT) · Google Play Veri Güvenliği Uyumlu" : "✓ Open Source (MIT) · Play Data Safety Compliant"}
-        </div>
+      <div class="glass" style="position:absolute;left:-6px;top:16px;padding:18px 24px;border-radius:22px;border-color:rgba(74,222,128,0.75);z-index:12;">
+        <div style="font-size:24px;font-weight:900;color:#86EFAC;">✓ ${tr ? "ŞU AN BURADASINIZ" : "YOU ARE HERE"}</div>
+        <div style="font-size:18px;color:#CBD5E1;margin-top:3px;">${tr ? "Aktif paketin net sütun vurgusu" : "Clear active-tier column highlight"}</div>
+      </div>
+      <div class="glass" style="position:absolute;right:-6px;top:16px;padding:18px 24px;border-radius:22px;border-color:rgba(245,158,11,0.75);z-index:12;">
+        <div style="font-size:24px;font-weight:900;color:#FCD34D;">${tr ? "S+ · 60–120 FPS Kartı" : "S+ · 60–120 FPS Card"}</div>
+        <div style="font-size:18px;color:#CBD5E1;margin-top:3px;">${tr ? "WhatsApp & Discord'da tek dokunuş" : "1-tap share to WhatsApp & Discord"}</div>
       </div>
     `,
   });
@@ -880,6 +886,7 @@ async function main() {
 
   for (const locale of ["en-US", "tr-TR"]) {
     const rawDir = path.join(ROOT, "store_assets", "raw_screenshots", locale === "tr-TR" ? "tr" : "en");
+    const eliteRawPath = path.join(rawDir, "07_elite_club.png");
     const raw = {
       s01: imgDataUri(path.join(rawDir, "01_games.png")),
       s02: imgDataUri(path.join(rawDir, "02_recipe_modes.png")),
@@ -887,6 +894,7 @@ async function main() {
       s04: imgDataUri(path.join(rawDir, "04_pre_game_check.png")),
       s06: imgDataUri(path.join(rawDir, "06_device_health.png")),
       s07: imgDataUri(path.join(rawDir, "07_settings.png")),
+      s07Elite: fs.existsSync(eliteRawPath) ? imgDataUri(eliteRawPath) : null,
     };
 
     const playRoot = path.join(ROOT, "fastlane", "metadata", "android", locale, "images");

@@ -394,4 +394,42 @@
     <string name="profile_how_to_apply_steps">1. Abra o jogo e vá em Configurações &gt; Gráficos.\n2. Selecione os valores sugeridos e marque cada item.\n3. Inicie as próximas partidas pelo FpsPal ou widget 4×2.</string>
     <string name="profile_competitive_title">Guia Competitivo &amp; Conforto de Toque</string>
     <string name="profile_competitive_unlock_cta">Desbloqueie mais %1$d dicas competitivas no Clube Elite</string>
+
+    <!-- v0.7.0 -->
+    <string name="profile_checklist_mark_all">Marcar Todos</string>
+    <string name="profile_fps_readiness_hint">Toque em cada ajuste ao aplicar no jogo — acompanhe sua meta de %1$d FPS</string>
+    <string name="profile_fps_readiness_partial">✓ %1$d / %2$d ajustes aplicados · perfil fluido de %3$d FPS ativo</string>
+    <string name="profile_fps_readiness_ready">✓ Tudo pronto! Abra o jogo para %1$d FPS estáveis e menos calor</string>
+    <string name="profile_fps_stamina_line">Janela estável estimada: ~%1$d min a %2$d FPS (pela temperatura atual)</string>
+    <string name="share_card_crest_free">COCKPIT PADRÃO</string>
+    <string name="share_card_crest_pro">ELITE PRO CAMPEÃO</string>
+    <string name="share_card_crest_beast">BEAST PRO · VIP ESPORTS</string>
+    <string name="share_card_fps_label">META DE FLUIDEZ</string>
+    <string name="share_card_grade_label">NOTA TÉRMICA</string>
+    <string name="elite_segments_section_title">Escolha Seu Plano</string>
+    <string name="elite_segment_standard_badge">INICIAL · INCLUÍDO</string>
+    <string name="elite_segment_standard_summary">Guias de FPS e calor para 13 jogos, widget 4×2, controle na notificação e histórico de 7 dias.</string>
+    <string name="elite_segment_mid_badge">INTERMEDIÁRIO · PRO</string>
+    <string name="elite_segment_mid_summary">Todas as dicas competitivas, técnico térmico de 90 dias, 50 jogos, 3 ícones, temas AMOLED e Cartão Ouro.</string>
+    <string name="elite_segment_top_summary">Tudo do Elite Pro + guia Raio-X profundo, 4º ícone Beast e Cartão Holográfico S+ Esports.</string>
+    <string name="elite_price_free">R$0</string>
+    <string name="elite_you_are_here_badge">VOCÊ ESTÁ AQUI</string>
+    <string name="elite_you_are_here_short">AQUI</string>
+    <string name="elite_beast_price_bridge_note">Cockpit Completo por apenas +$1,00 acima do Elite Pro 3 Meses!</string>
+    <string name="elite_segment_choose_pro">Ir para Elite Pro</string>
+    <string name="elite_segment_choose_beast">Desbloquear Beast Pro</string>
+    <string name="elite_col_standard">Padrão</string>
+    <string name="elite_col_pro">Elite Pro</string>
+    <string name="elite_col_beast">Beast Pro</string>
+    <string name="elite_compare_fps_stamina">Janela Estimada de FPS</string>
+    <string name="elite_compare_val_basic">Resumo</string>
+    <string name="elite_compare_val_3modes">3 Modos</string>
+    <string name="elite_compare_val_3modes_xray">3M + Raio-X</string>
+    <string name="elite_compare_share_card">Cartão de Partida FPS</string>
+    <string name="elite_compare_val_gold_card">Ouro Pro</string>
+    <string name="elite_compare_val_holo_card">Holo S+</string>
+    <string name="elite_share_showcase_title">Vitrine do Cartão Esports</string>
+    <string name="elite_share_showcase_body">Veja ao vivo como seu cartão de FPS e estabilidade térmica fica ao compartilhar no WhatsApp ou Discord.</string>
+    <string name="elite_share_this_card_cta">Compartilhar Meu Cartão</string>
+    <string name="elite_unlock_this_card_cta">Desbloquear Este Cartão</string>
 </resources>

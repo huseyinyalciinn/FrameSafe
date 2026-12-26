@@ -50,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.huseyindev.framesafe.domain.pro.MembershipTier
 import com.huseyindev.framesafe.domain.pro.ProCompetitiveAdvisor
+import com.huseyindev.framesafe.domain.pro.ThermalFpsStaminaEstimator
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -106,7 +107,8 @@ fun GameProfileScreen(
     onOpenPlayStore: (packageName: String) -> Unit,
     modifier: Modifier = Modifier,
     membershipTier: MembershipTier = MembershipTier.FREE,
-    onOpenUpgradeSheet: () -> Unit = {}
+    onOpenUpgradeSheet: () -> Unit = {},
+    onMarkAllChecklist: (profileId: String, settingKeys: List<String>) -> Unit = { _, _ -> }
 ) {
     val profile = resolved.profile
     val settingKeys = profile.settings.map { it.key }
@@ -247,7 +249,7 @@ fun GameProfileScreen(
             }
 
             item(key = "recipe_header") {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -266,12 +268,21 @@ fun GameProfileScreen(
                                     totalSettings
                                 ),
                                 style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
                                 color = if (checkedCount == totalSettings && totalSettings > 0) {
                                     FrameSafeColors.Success
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant
                                 }
                             )
+                            if (checkedCount < totalSettings && totalSettings > 0) {
+                                TextButton(onClick = { onMarkAllChecklist(profile.profileId, settingKeys) }) {
+                                    Text(
+                                        text = stringResource(R.string.profile_checklist_mark_all),
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
                             if (checkedCount > 0) {
                                 TextButton(onClick = { onResetChecklist(profile.profileId) }) {
                                     Text(text = stringResource(R.string.profile_checklist_reset))
@@ -284,11 +295,57 @@ fun GameProfileScreen(
                             progress = { checkedCount.toFloat() / totalSettings.toFloat() },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
-                            color = MaterialTheme.colorScheme.primary,
+                                .height(8.dp)
+                                .clip(RoundedCornerShape(4.dp)),
+                            color = FrameSafeColors.Success,
                             trackColor = MaterialTheme.colorScheme.surfaceVariant
                         )
+                        val isAllReady = checkedCount == totalSettings
+                        val readinessText = when {
+                            isAllReady -> stringResource(
+                                R.string.profile_fps_readiness_ready,
+                                resolved.effectiveTargetFps
+                            )
+                            checkedCount > 0 -> stringResource(
+                                R.string.profile_fps_readiness_partial,
+                                checkedCount,
+                                totalSettings,
+                                resolved.effectiveTargetFps
+                            )
+                            else -> stringResource(
+                                R.string.profile_fps_readiness_hint,
+                                resolved.effectiveTargetFps
+                            )
+                        }
+                        Surface(
+                            color = if (checkedCount > 0) {
+                                FrameSafeColors.Success.copy(alpha = 0.14f)
+                            } else {
+                                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)
+                            },
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = if (checkedCount > 0) {
+                                    FrameSafeColors.Success.copy(alpha = 0.65f)
+                                } else {
+                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)
+                                }
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = readinessText,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (checkedCount > 0) {
+                                    FrameSafeColors.Success
+                                } else {
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                },
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -531,15 +588,16 @@ private fun CompatibilitySummaryCard(
                 }
 
                 Surface(
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    shape = RoundedCornerShape(8.dp)
+                    color = FrameSafeColors.Success.copy(alpha = 0.18f),
+                    border = BorderStroke(1.dp, FrameSafeColors.Success.copy(alpha = 0.7f)),
+                    shape = RoundedCornerShape(10.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.target_fps_format, resolved.effectiveTargetFps),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = FrameSafeColors.Success,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                     )
                 }
             }
@@ -549,6 +607,25 @@ private fun CompatibilitySummaryCard(
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium
             )
+
+            val staminaMinutes = ThermalFpsStaminaEstimator.estimateMinutes(
+                startTempC = hardware.battery.temperatureCelsius,
+                severity = hardware.thermal.severity,
+                tier = resolved.classification.effectiveTier,
+                mode = resolved.requestedMode
+            )
+            if (staminaMinutes > 0) {
+                Text(
+                    text = stringResource(
+                        R.string.profile_fps_stamina_line,
+                        staminaMinutes,
+                        resolved.effectiveTargetFps
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = FrameSafeColors.Info
+                )
+            }
 
             Text(
                 text = "${hardware.identity.displayTitle.ifBlank { unknown }} · $socName",
@@ -705,15 +782,15 @@ private fun SettingChecklistCard(
     Card(
         colors = CardDefaults.cardColors(
             containerColor = if (isChecked) {
-                MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)
+                FrameSafeColors.Success.copy(alpha = 0.11f)
             } else {
                 FrameSafeColors.SurfaceElevated
             }
         ),
         border = BorderStroke(
-            width = 1.dp,
+            width = if (isChecked) 1.5.dp else 1.dp,
             color = if (isChecked) {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+                FrameSafeColors.Success.copy(alpha = 0.72f)
             } else {
                 FrameSafeColors.OutlineSubtle
             }
@@ -747,25 +824,31 @@ private fun SettingChecklistCard(
                     Text(
                         text = setting.label.resolve(languageCode),
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        textDecoration = if (isChecked) TextDecoration.LineThrough else TextDecoration.None,
+                        fontWeight = if (isChecked) FontWeight.Bold else FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(
                         color = if (isChecked) {
-                            MaterialTheme.colorScheme.primaryContainer
+                            FrameSafeColors.Success.copy(alpha = 0.22f)
                         } else {
                             MaterialTheme.colorScheme.secondaryContainer
                         },
+                        border = if (isChecked) {
+                            BorderStroke(1.dp, FrameSafeColors.Success.copy(alpha = 0.65f))
+                        } else {
+                            null
+                        },
                         shape = RoundedCornerShape(8.dp)
                     ) {
+                        val rawVal = setting.value.resolve(languageCode)
                         Text(
-                            text = setting.value.resolve(languageCode),
+                            text = if (isChecked) "✓ $rawVal" else rawVal,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = if (isChecked) {
-                                MaterialTheme.colorScheme.onPrimaryContainer
+                                FrameSafeColors.Success
                             } else {
                                 MaterialTheme.colorScheme.onSecondaryContainer
                             },

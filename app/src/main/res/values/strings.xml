@@ -394,4 +394,42 @@
     <string name="profile_how_to_apply_steps">1. Open the game and go to Settings &gt; Graphics.\n2. Match the recommended values below and tick each box.\n3. Launch future matches from FpsPal or your 4×2 widget to track heat.</string>
     <string name="profile_competitive_title">Safe Competitive &amp; Touch Comfort Guide</string>
     <string name="profile_competitive_unlock_cta">Unlock %1$d more competitive touch &amp; aim tips in Elite Club</string>
+
+    <!-- v0.7.0 Interactive FPS Readiness, 3-Segment Elite Matrix & Esports S+ Share Card -->
+    <string name="profile_checklist_mark_all">Check All</string>
+    <string name="profile_fps_readiness_hint">Tap each setting as you apply it in-game — track your %1$d FPS setup</string>
+    <string name="profile_fps_readiness_partial">✓ %1$d / %2$d settings applied · %3$d FPS smoothness profile active</string>
+    <string name="profile_fps_readiness_ready">✓ All settings ready! Launch Game for steady %1$d FPS &amp; cool play</string>
+    <string name="profile_fps_stamina_line">Estimated steady window: ~%1$d min at %2$d FPS (based on live battery heat)</string>
+    <string name="share_card_crest_free">STANDARD COCKPIT</string>
+    <string name="share_card_crest_pro">ELITE PRO CHAMPION</string>
+    <string name="share_card_crest_beast">BEAST PRO · VIP ESPORTS</string>
+    <string name="share_card_fps_label">TARGET SMOOTHNESS</string>
+    <string name="share_card_grade_label">STABILITY GRADE</string>
+    <string name="elite_segments_section_title">Choose Your Segment</string>
+    <string name="elite_segment_standard_badge">STARTER · INCLUDED</string>
+    <string name="elite_segment_standard_summary">13-game FPS &amp; heat recipes, 4×2 quick widget, live notification mode switcher, and 7-day match log.</string>
+    <string name="elite_segment_mid_badge">MID TIER · PRO UPGRADE</string>
+    <string name="elite_segment_mid_summary">All competitive touch &amp; FPS tips, 90-day thermal coach, 50 custom games, 3 icons, AMOLED themes &amp; Gold Share Card.</string>
+    <string name="elite_segment_top_summary">Everything in Elite Pro + Deep Bottleneck X-Ray coaching, 4th Beast Crimson icon &amp; Holographic S+ Esports Share Card.</string>
+    <string name="elite_price_free">0</string>
+    <string name="elite_you_are_here_badge">YOU ARE HERE</string>
+    <string name="elite_you_are_here_short">YOU ARE HERE</string>
+    <string name="elite_beast_price_bridge_note">Full Beast Cockpit for only +$1.00 more than 3-Month Elite Pro!</string>
+    <string name="elite_segment_choose_pro">Upgrade to Elite Pro</string>
+    <string name="elite_segment_choose_beast">Unlock Beast Pro</string>
+    <string name="elite_col_standard">Standard</string>
+    <string name="elite_col_pro">Elite Pro</string>
+    <string name="elite_col_beast">Beast Pro</string>
+    <string name="elite_compare_fps_stamina">Pre-Match FPS Stamina Window</string>
+    <string name="elite_compare_val_basic">Summary</string>
+    <string name="elite_compare_val_3modes">3 Modes</string>
+    <string name="elite_compare_val_3modes_xray">3M + X-Ray</string>
+    <string name="elite_compare_share_card">Shareable FPS Match Card</string>
+    <string name="elite_compare_val_gold_card">Gold Pro</string>
+    <string name="elite_compare_val_holo_card">Holo S+</string>
+    <string name="elite_share_showcase_title">Esports Match Card Showcase</string>
+    <string name="elite_share_showcase_body">Preview how your post-match FPS &amp; thermal stability card looks when shared on WhatsApp, Discord, or Stories.</string>
+    <string name="elite_share_this_card_cta">Share My Match Card</string>
+    <string name="elite_unlock_this_card_cta">Unlock This Card in Elite Club</string>
 </resources>

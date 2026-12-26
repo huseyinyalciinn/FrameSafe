@@ -214,6 +214,7 @@ fun EliteClubUpgradeSheet(
                 badgeText = stringResource(R.string.elite_badge_most_popular),
                 title = stringResource(R.string.elite_plan_beast_title),
                 perks = listOf(
+                    stringResource(R.string.elite_beast_price_bridge_note),
                     stringResource(R.string.elite_perk_beast_exclusive),
                     stringResource(R.string.elite_perk_themes),
                     stringResource(R.string.elite_perk_90d_chart),
@@ -237,9 +238,9 @@ fun EliteClubUpgradeSheet(
                 onSelectPlan = onSelectPlan
             )
 
-            // Standard FpsPal Pro Card
+            // Standard FpsPal Pro Card (Mid-Tier Bridge)
             ElitePlanCard(
-                badgeText = stringResource(R.string.elite_badge_pro),
+                badgeText = stringResource(R.string.elite_segment_mid_badge),
                 title = stringResource(R.string.elite_plan_pro_title),
                 perks = listOf(
                     stringResource(R.string.elite_perk_themes),
@@ -259,6 +260,12 @@ fun EliteClubUpgradeSheet(
                     R.string.elite_buy_monthly_format,
                     livePricesBySku[ProPlanCatalog.PRO_MONTHLY.skuId]
                         ?: ProPlanCatalog.PRO_MONTHLY.fallbackPriceForLocale(languageCode)
+                ),
+                tertiaryPlan = ProPlanCatalog.PRO_LIFETIME,
+                tertiaryLabel = stringResource(
+                    R.string.elite_buy_lifetime_format,
+                    livePricesBySku[ProPlanCatalog.PRO_LIFETIME.skuId]
+                        ?: ProPlanCatalog.PRO_LIFETIME.fallbackPriceForLocale(languageCode)
                 ),
                 isAlreadyOwned = currentTier.isPaidTier,
                 onSelectPlan = onSelectPlan
@@ -322,6 +329,8 @@ private fun ElitePlanCard(
     primaryLabel: String,
     secondaryPlan: ProPlanCatalog,
     secondaryLabel: String,
+    tertiaryPlan: ProPlanCatalog? = null,
+    tertiaryLabel: String? = null,
     isAlreadyOwned: Boolean,
     onSelectPlan: (ProPlanCatalog) -> Unit
 ) {
@@ -397,6 +406,18 @@ private fun ElitePlanCard(
                         .height(48.dp)
                 ) {
                     Text(text = secondaryLabel, color = accentColor, fontWeight = FontWeight.SemiBold)
+                }
+                if (tertiaryPlan != null && !tertiaryLabel.isNullOrBlank()) {
+                    OutlinedButton(
+                        onClick = { onSelectPlan(tertiaryPlan) },
+                        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f)),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                    ) {
+                        Text(text = tertiaryLabel, color = accentColor, fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
         }

@@ -394,4 +394,42 @@
     <string name="profile_how_to_apply_steps">1. Buka game lalu masuk ke Pengaturan &gt; Grafik.\n2. Sesuaikan nilai yang disarankan dan centang daftarnya.\n3. Buka game lewat FpsPal atau widget 4×2 untuk pantau suhu.</string>
     <string name="profile_competitive_title">Panduan Kompetitif &amp; Kenyamanan Sentuh</string>
     <string name="profile_competitive_unlock_cta">Buka %1$d tips kompetitif &amp; sentuhan lainnya di Klub Elit</string>
+
+    <!-- v0.7.0 -->
+    <string name="profile_checklist_mark_all">Centang Semua</string>
+    <string name="profile_fps_readiness_hint">Ketuk tiap pengaturan saat diterapkan di game — pantau target %1$d FPS</string>
+    <string name="profile_fps_readiness_partial">✓ %1$d / %2$d pengaturan aktif · profil halus %3$d FPS berjalan</string>
+    <string name="profile_fps_readiness_ready">✓ Semua pengaturan siap! Buka Game untuk %1$d FPS stabil &amp; dingin</string>
+    <string name="profile_fps_stamina_line">Perkiraan jendela stabil: ~%1$d mnt di %2$d FPS (berdasarkan suhu baterai)</string>
+    <string name="share_card_crest_free">KOKPIT STANDAR</string>
+    <string name="share_card_crest_pro">ELITE PRO JUARA</string>
+    <string name="share_card_crest_beast">BEAST PRO · VIP ESPORTS</string>
+    <string name="share_card_fps_label">TARGET KELANCARAN</string>
+    <string name="share_card_grade_label">NILAI STABILITAS</string>
+    <string name="elite_segments_section_title">Pilih Paket Anda</string>
+    <string name="elite_segment_standard_badge">PEMULA · TERMASUK</string>
+    <string name="elite_segment_standard_summary">Resep FPS &amp; suhu 13 game, widget 4×2, pengubah mode notifikasi &amp; riwayat 7 hari.</string>
+    <string name="elite_segment_mid_badge">MENENGAH · PAKET PRO</string>
+    <string name="elite_segment_mid_summary">Semua tips kompetitif, pelatih termal 90 hari, 50 game kustom, 3 ikon, tema AMOLED &amp; Kartu Emas.</string>
+    <string name="elite_segment_top_summary">Semua fitur Elite Pro + panduan X-Ray mendalam, ikon Beast ke-4 &amp; Kartu Holografik S+.</string>
+    <string name="elite_price_free">Rp0</string>
+    <string name="elite_you_are_here_badge">ANDA DI SINI</string>
+    <string name="elite_you_are_here_short">DI SINI</string>
+    <string name="elite_beast_price_bridge_note">Kokpit Penuh hanya +$1,00 lebih dari Elite Pro 3 Bulan!</string>
+    <string name="elite_segment_choose_pro">Naik ke Elite Pro</string>
+    <string name="elite_segment_choose_beast">Buka Beast Pro</string>
+    <string name="elite_col_standard">Standar</string>
+    <string name="elite_col_pro">Elite Pro</string>
+    <string name="elite_col_beast">Beast Pro</string>
+    <string name="elite_compare_fps_stamina">Estimasi Durasi FPS Stabil</string>
+    <string name="elite_compare_val_basic">Ringkas</string>
+    <string name="elite_compare_val_3modes">3 Mode</string>
+    <string name="elite_compare_val_3modes_xray">3M + X-Ray</string>
+    <string name="elite_compare_share_card">Kartu Pertandingan FPS</string>
+    <string name="elite_compare_val_gold_card">Emas Pro</string>
+    <string name="elite_compare_val_holo_card">Holo S+</string>
+    <string name="elite_share_showcase_title">Pratinjau Kartu Esports</string>
+    <string name="elite_share_showcase_body">Lihat tampilan kartu FPS &amp; stabilitas termal Anda saat dibagikan ke WhatsApp atau Discord.</string>
+    <string name="elite_share_this_card_cta">Bagikan Kartu Saya</string>
+    <string name="elite_unlock_this_card_cta">Buka Kartu Ini di Klub Elit</string>
 </resources>

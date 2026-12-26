@@ -1,0 +1,6 @@
+v0.7.0 (11):
+• Marca los ajustes recomendados del juego para seguir tu meta de 60/90/120 FPS en vivo
+• Nueva ventana estimada de FPS estables según la temperatura de la batería
+• Tabla de 3 planes en Club Élite con indicador "Estás aquí"
+• Nueva tarjeta Esports S+ de FPS y calor con vista previa en vivo
+• Sin anuncios y sin editar archivos del juego

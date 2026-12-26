@@ -394,4 +394,42 @@
     <string name="profile_how_to_apply_steps">1. Abre el juego y entra en Ajustes &gt; Gráficos.\n2. Selecciona los valores recomendados y marca cada casilla.\n3. Abre tus partidas desde FpsPal o el widget 4×2 para seguir el calor.</string>
     <string name="profile_competitive_title">Guía Competitiva y Confort Táctil</string>
     <string name="profile_competitive_unlock_cta">Desbloquea %1$d consejos competitivos más en Club Élite</string>
+
+    <!-- v0.7.0 -->
+    <string name="profile_checklist_mark_all">Marcar Todo</string>
+    <string name="profile_fps_readiness_hint">Toca cada ajuste al aplicarlo en el juego — sigue tu meta de %1$d FPS</string>
+    <string name="profile_fps_readiness_partial">✓ %1$d / %2$d ajustes aplicados · perfil fluido de %3$d FPS activo</string>
+    <string name="profile_fps_readiness_ready">✓ ¡Todo listo! Abre el juego para %1$d FPS estables y menor calor</string>
+    <string name="profile_fps_stamina_line">Ventana estable estimada: ~%1$d min a %2$d FPS (según calor actual)</string>
+    <string name="share_card_crest_free">COCKPIT ESTÁNDAR</string>
+    <string name="share_card_crest_pro">ÉLITE PRO CAMPEÓN</string>
+    <string name="share_card_crest_beast">BESTIA PRO · VIP ESPORTS</string>
+    <string name="share_card_fps_label">META DE FLUIDEZ</string>
+    <string name="share_card_grade_label">NOTA TÉRMICA</string>
+    <string name="elite_segments_section_title">Elige Tu Plan</string>
+    <string name="elite_segment_standard_badge">INICIAL · INCLUIDO</string>
+    <string name="elite_segment_standard_summary">Guías de FPS y calor para 13 juegos, widget 4×2, control en notificación e historial de 7 días.</string>
+    <string name="elite_segment_mid_badge">GAMA MEDIA · PRO</string>
+    <string name="elite_segment_mid_summary">Todos los consejos competitivos, guía térmica de 90 días, 50 juegos, 3 iconos, temas AMOLED y Tarjeta Oro.</string>
+    <string name="elite_segment_top_summary">Todo de Élite Pro + guía Rayos-X profunda, 4.º icono Bestia y Tarjeta Holográfica S+ Esports.</string>
+    <string name="elite_price_free">$0</string>
+    <string name="elite_you_are_here_badge">ESTÁS AQUÍ</string>
+    <string name="elite_you_are_here_short">AQUÍ</string>
+    <string name="elite_beast_price_bridge_note">¡Cockpit Completo por solo +$1,00 más que Élite Pro 3 Meses!</string>
+    <string name="elite_segment_choose_pro">Pasar a Élite Pro</string>
+    <string name="elite_segment_choose_beast">Desbloquear Bestia Pro</string>
+    <string name="elite_col_standard">Estándar</string>
+    <string name="elite_col_pro">Élite Pro</string>
+    <string name="elite_col_beast">Bestia Pro</string>
+    <string name="elite_compare_fps_stamina">Ventana Estimada de FPS</string>
+    <string name="elite_compare_val_basic">Resumen</string>
+    <string name="elite_compare_val_3modes">3 Modos</string>
+    <string name="elite_compare_val_3modes_xray">3M + Rayos-X</string>
+    <string name="elite_compare_share_card">Tarjeta de Partida FPS</string>
+    <string name="elite_compare_val_gold_card">Oro Pro</string>
+    <string name="elite_compare_val_holo_card">Holo S+</string>
+    <string name="elite_share_showcase_title">Vitrina de Tarjeta Esports</string>
+    <string name="elite_share_showcase_body">Mira en vivo cómo luce tu tarjeta de FPS y estabilidad térmica al compartir en WhatsApp o Discord.</string>
+    <string name="elite_share_this_card_cta">Compartir Mi Tarjeta</string>
+    <string name="elite_unlock_this_card_cta">Desbloquear Esta Tarjeta</string>
 </resources>

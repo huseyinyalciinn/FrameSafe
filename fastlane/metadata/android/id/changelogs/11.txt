@@ -1,0 +1,6 @@
+v0.7.0 (11):
+• Centang pengaturan game yang direkomendasikan untuk memantau kesiapan 60/90/120 FPS secara langsung
+• Estimasi durasi FPS stabil berdasarkan suhu baterai
+• Tabel perbandingan 3 paket Klub Elit dengan penanda "Anda di sini"
+• Kartu pertandingan Esports S+ baru dengan pratinjau langsung
+• Tanpa iklan dan tanpa mengubah file game

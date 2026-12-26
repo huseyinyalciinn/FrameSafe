@@ -521,7 +521,10 @@ fun FrameSafeRoot(
                     }
                 },
                 membershipTier = state.preferences.membershipTier,
-                onOpenUpgradeSheet = { viewModel.openUpgradeSheet() }
+                onOpenUpgradeSheet = { viewModel.openUpgradeSheet() },
+                onMarkAllChecklist = { profileId, keys ->
+                    viewModel.markAllChecklistItems(profileId, keys)
+                }
             )
             return@CompositionLocalProvider
         }
@@ -728,11 +731,28 @@ fun FrameSafeRoot(
                     }
 
                     state.selectedTab == BottomNavTab.ELITE_CLUB -> {
+                        val eliteShareScope = rememberCoroutineScope()
+                        val eliteDeviceLabel = "${readableSocName(hardware, state.classification, unknownHwLabel)} · ${hardware.identity.displayTitle}"
                         EliteClubScreen(
                             membershipTier = state.preferences.membershipTier,
                             selectedTheme = state.preferences.eliteTheme,
                             selectedAppIcon = state.preferences.appIcon,
                             connectedAccount = state.preferences.connectedAccount,
+                            languageCode = languageCode,
+                            livePricesBySku = livePricesBySku,
+                            lastThermalSummary = state.preferences.lastThermalSummary,
+                            deviceLabel = eliteDeviceLabel,
+                            onShareCard = { summary ->
+                                eliteShareScope.launch {
+                                    SessionShareLauncher.share(
+                                        context = baseContext,
+                                        localizedContext = localizedContext,
+                                        summary = summary,
+                                        deviceLabel = eliteDeviceLabel,
+                                        membershipTier = state.preferences.membershipTier
+                                    )
+                                }
+                            },
                             onSelectAppIcon = { icon ->
                                 val applied = viewModel.selectAppIcon(icon)
                                 AppIconManager.applyIcon(

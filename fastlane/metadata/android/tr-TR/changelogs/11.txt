@@ -1,0 +1,6 @@
+v0.7.0 (11) — Etkileşimli FPS Hazırlığı & 3 Kademeli Elit Kulüp:
+• Önerilen oyun ayarlarına dokunup işaretleyerek canlı 60/90/120 FPS hazırlığını takip et (tek dokunuşla Tümünü İşaretle)
+• Maç öncesi canlı pil ısısına göre tahmini sabit FPS konfor penceresi
+• "Şu an buradasınız" aktif sütun vurgulu 3 kademeli Standart · Elit Pro · Canavar Pro karşılaştırma tablosu
+• Yeni E-Spor S+ maç sonu FPS paylaşım kartı ve canlı kart vitrini
+• Sıfır reklam, sıfır oyun dosyası müdahalesi

@@ -1,0 +1,6 @@
+FpsPal 0.7.0 (11):
+- I-tap at lagyan ng tsek ang mga inirerekomendang setting para makita ang 60/90/120 FPS readiness
+- Tantyang oras ng matatag na FPS ayon sa temperatura ng baterya
+- 3-tier na talahanayan sa Elite Club na may malinaw na markang "Narito ka"
+- Bagong Esports S+ post-match FPS card na may live preview
+- Walang ad at walang pagbabago sa mga file ng laro

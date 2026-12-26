@@ -1,0 +1,6 @@
+FpsPal 0.7.0 (11):
+- Đánh dấu từng cài đặt khuyến nghị để theo dõi mức sẵn sàng 60/90/120 FPS trực tiếp
+- Ước tính thời gian duy trì FPS ổn định theo nhiệt độ pin hiện tại
+- Bảng so sánh 3 gói Câu lạc bộ Ưu tú với cột nổi bật "Bạn đang ở đây"
+- Thẻ trận đấu Esports S+ mới kèm bản xem trước trực tiếp
+- Không quảng cáo và không can thiệp tệp trò chơi

@@ -44,7 +44,8 @@ data class SessionThermalSummary(
     val startTempCelsius: Float? = null,
     val endTempCelsius: Float? = null,
     val deltaTempCelsius: Float? = null,
-    val votedChoice: VoteChoice? = null
+    val votedChoice: VoteChoice? = null,
+    val targetFps: Int? = null
 )
 
 /**
@@ -123,7 +124,8 @@ object CockpitLogic {
             durationMinutes = durationMinutes,
             startTempCelsius = session.startedTempCelsius,
             endTempCelsius = endTempCelsius,
-            deltaTempCelsius = delta
+            deltaTempCelsius = delta,
+            targetFps = session.targetFps
         )
     }
 }
