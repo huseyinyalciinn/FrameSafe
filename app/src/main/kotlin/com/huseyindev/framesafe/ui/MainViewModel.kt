@@ -7,6 +7,7 @@ import com.huseyindev.framesafe.AppContainer
 import com.huseyindev.framesafe.BuildConfig
 import com.huseyindev.framesafe.data.account.AccountRepository
 import com.huseyindev.framesafe.data.account.ConnectedGoogleAccount
+import com.huseyindev.framesafe.data.analytics.SessionAnalytics
 import com.huseyindev.framesafe.data.beast.BeastDiagnosticSnapshot
 import com.huseyindev.framesafe.data.beast.BeastDiagnosticsProvider
 import com.huseyindev.framesafe.data.custom.CustomDockGame
@@ -51,6 +52,7 @@ import com.huseyindev.framesafe.data.voting.VoteSummaryDto
 import com.huseyindev.framesafe.domain.resolver.DeviceClassification
 import com.huseyindev.framesafe.domain.resolver.ProfileResolver
 import com.huseyindev.framesafe.domain.resolver.ResolvedGameProfile
+import com.posthog.PostHog
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -250,6 +252,8 @@ class MainViewModel(
                 val catalogDeferred = async { catalogRepository.loadOfflineFirst() }
                 val prefs = userPreferences.preferencesFlow.first()
                 cachedLocalAccountSalt = runCatching { userPreferences.getOrCreateLocalAccountSalt() }.getOrDefault("local")
+                // Covers accounts connected before analytics identification existed.
+                prefs.connectedAccount?.let { identifyAccount(it, prefs.membershipTier) }
 
                 val hardware = hardwareDeferred.await()
                 val loadedCatalog = catalogDeferred.await()
@@ -287,6 +291,8 @@ class MainViewModel(
                     }
                 }
             } catch (e: Exception) {
+                // The exception message is left out, as it can carry user or device data.
+                PostHog.logger.error("app bootstrap failed", mapOf("error_type" to e.javaClass.name))
                 updateUiState {
                     it.copy(
                         isLoading = false,
@@ -339,7 +345,11 @@ class MainViewModel(
         }
     }
 
-    fun openUpgradeSheet() {
+    fun openUpgradeSheet(source: String = "app") {
+        PostHog.capture(
+            event = "upgrade_sheet_opened",
+            properties = mapOf("source" to source)
+        )
         updateUiState { it.copy(isUpgradeSheetOpen = true, pendingEarlyAccessPlan = null) }
     }
 
@@ -519,6 +529,11 @@ class MainViewModel(
             displayName = ConnectedGoogleAccount.deriveDisplayName(cleanEmail),
             connectedAtEpochMs = nowProvider()
         )
+        // Switching accounts: start a clean identity so the two users are not merged.
+        val previousEmail = _uiState.value.preferences.connectedAccount?.email
+        if (previousEmail != null && !previousEmail.equals(cleanEmail, ignoreCase = true)) {
+            PostHog.reset()
+        }
         updateUiState { current ->
             current.copy(
                 preferences = current.preferences.copy(
@@ -531,6 +546,10 @@ class MainViewModel(
             if (cachedLocalAccountSalt == null) {
                 cachedLocalAccountSalt = runCatching { userPreferences.getOrCreateLocalAccountSalt() }.getOrDefault("local")
             }
+            identifyAccount(account, _uiState.value.preferences.membershipTier)
+            if (!cleanEmail.equals(previousEmail, ignoreCase = true)) {
+                PostHog.capture(event = "google_account_connected")
+            }
             userPreferences.saveConnectedAccount(account)
             userPreferences.setGooglePromptDismissed(true)
             syncConnectedAccountInternal(explicitDowngrade = false)
@@ -542,6 +561,16 @@ class MainViewModel(
         val repo = accountRepository ?: return null
         val salt = cachedLocalAccountSalt ?: return null
         return repo.buildTokenHash(salt, account.email)
+    }
+
+    /** Identifies by the account's salted hash, never by email or name. */
+    private fun identifyAccount(account: ConnectedGoogleAccount, tier: MembershipTier) {
+        val repo = accountRepository ?: return
+        val salt = cachedLocalAccountSalt ?: return
+        PostHog.identify(
+            distinctId = repo.buildTokenHash(salt, account.email),
+            userProperties = mapOf("membership_tier" to tier.name)
+        )
     }
 
     fun dismissGoogleConnectPrompt() {
@@ -561,6 +590,11 @@ class MainViewModel(
 
     fun deleteConnectedAccount() {
         val currentAccount = _uiState.value.preferences.connectedAccount
+        // Captured before reset so it is attributed to the account being removed.
+        if (currentAccount != null) {
+            PostHog.capture(event = "google_account_deleted")
+        }
+        PostHog.reset()
         updateUiState { current ->
             current.copy(
                 preferences = current.preferences.copy(
@@ -594,13 +628,17 @@ class MainViewModel(
         if (existing.any { it.packageName == cleanPkg }) return true
         val limit = ProPolicy.customGameLimit(currentPrefs.membershipTier)
         if (existing.size >= limit) {
-            openUpgradeSheet()
+            openUpgradeSheet(source = "custom_game_limit")
             return false
         }
         val updated = existing + CustomDockGame(
             packageName = cleanPkg,
             label = cleanLabel,
             addedAtEpochMs = nowProvider()
+        )
+        PostHog.capture(
+            event = "custom_game_added",
+            properties = mapOf("custom_game_count" to updated.size)
         )
         updateUiState { current ->
             current.copy(preferences = current.preferences.copy(customDockGames = updated))
@@ -635,6 +673,14 @@ class MainViewModel(
             targetFpsByMode = emptyMap(),
             startedAtEpochMs = nowProvider(),
             startedTempCelsius = hardware?.battery?.temperatureCelsius
+        )
+        PostHog.capture(
+            event = "game_session_started",
+            properties = mapOf(
+                "game_id" to SessionAnalytics.gameId(session.gameId),
+                "comfort_mode" to mode.name,
+                "is_custom_game" to true
+            )
         )
         updateUiState { current ->
             current.copy(
@@ -773,8 +819,17 @@ class MainViewModel(
                     )
                 )
             }
+            // Refresh the tier only if this account is still the identified one (not reset meanwhile).
+            if (PostHog.distinctId() == repo.buildTokenHash(salt, account.email)) {
+                identifyAccount(account, resolvedTier)
+            }
+            PostHog.logger.info(
+                "account sync completed",
+                mapOf("membership_tier" to resolvedTier.name, "explicit_downgrade" to explicitDowngrade)
+            )
             refreshSessionHistory()
         } else {
+            PostHog.logger.warn("account sync failed", mapOf("explicit_downgrade" to explicitDowngrade))
             updateUiState { it.copy(isAccountSyncing = false) }
         }
     }
@@ -858,6 +913,10 @@ class MainViewModel(
     }
 
     fun openGame(gameId: String, modeOverride: ComfortMode? = null) {
+        PostHog.capture(
+            event = "game_profile_opened",
+            properties = mapOf("game_id" to SessionAnalytics.gameId(gameId))
+        )
         val initialMode = modeOverride ?: resolvePreferredModeForGame(gameId)
         updateUiState {
             it.copy(
@@ -888,6 +947,9 @@ class MainViewModel(
 
     fun selectComfortMode(mode: ComfortMode) {
         val activeGameId = _uiState.value.selectedGameId
+        if (activeGameId != null && mode != _uiState.value.selectedMode) {
+            SessionAnalytics.comfortModeSelected(activeGameId, mode, source = "game_profile")
+        }
         updateUiState {
             val updatedActive = it.preferences.activeSession?.let { session ->
                 if (session.gameId == activeGameId) session.withMode(mode) else session
@@ -921,6 +983,7 @@ class MainViewModel(
             ComfortMode.BALANCED -> ComfortMode.MAX_STABLE
             ComfortMode.MAX_STABLE -> ComfortMode.COOL_BATTERY
         }
+        SessionAnalytics.comfortModeSelected(gameId, next, source = "games_list")
         var updatedActiveSession: ActiveGameSession? = null
         updateUiState { state ->
             val maybeSession = state.preferences.activeSession?.let { session ->
@@ -987,6 +1050,15 @@ class MainViewModel(
             socKey = socKey,
             effectiveTier = chosenResolved?.classification?.effectiveTier
         )
+        PostHog.capture(
+            event = "game_session_started",
+            properties = buildMap<String, Any> {
+                put("game_id", game.id)
+                put("comfort_mode", chosenMode.name)
+                put("is_custom_game", false)
+                session.targetFps?.let { put("target_fps", it) }
+            }
+        )
 
         updateUiState { current ->
             val updatedRecent = CockpitLogic.recordRecentGame(
@@ -1014,6 +1086,9 @@ class MainViewModel(
     fun switchActiveSessionMode(mode: ComfortMode): ActiveGameSession? {
         val currentSession = _uiState.value.preferences.activeSession ?: return null
         val updated = currentSession.withMode(mode)
+        if (mode != currentSession.mode) {
+            SessionAnalytics.comfortModeSelected(updated.gameId, mode, source = "active_session")
+        }
         updateUiState { state ->
             state.copy(
                 selectedMode = if (state.selectedGameId == updated.gameId) mode else state.selectedMode,
@@ -1060,6 +1135,7 @@ class MainViewModel(
             }
             userPreferences.clearActiveGameSession()
             if (summary != null) {
+                SessionAnalytics.sessionEnded(summary, source = "app")
                 userPreferences.saveLastThermalSummary(summary)
                 withContext(ioDispatcher) {
                     sessionHistoryStore.upsert(summary)
@@ -1122,13 +1198,14 @@ class MainViewModel(
                 sessionHistoryStore.upsert(updatedSummary)
             }
             refreshSessionHistory()
-            communityVoteRepository.castVote(
+            val outcome = communityVoteRepository.castVote(
                 profileId = profileId,
                 socKey = socKey,
                 tier = tier,
                 vote = choice,
                 appVersion = BuildConfig.VERSION_NAME
             )
+            captureCommunityVote(summary.gameId, profileId, choice, outcome, source = "session_report")
         }
     }
 
@@ -1221,6 +1298,7 @@ class MainViewModel(
 
             when (outcome) {
                 is FeedbackSubmitOutcome.Sent -> {
+                    captureFeedbackSubmitted(category, gameId, queuedOffline = false)
                     updateUiState {
                         it.copy(
                             feedbackSheet = FeedbackSheetUiState(isOpen = false),
@@ -1230,6 +1308,7 @@ class MainViewModel(
                 }
 
                 FeedbackSubmitOutcome.QueuedOffline -> {
+                    captureFeedbackSubmitted(category, gameId, queuedOffline = true)
                     updateUiState {
                         it.copy(
                             feedbackSheet = FeedbackSheetUiState(isOpen = false),
@@ -1279,6 +1358,7 @@ class MainViewModel(
                 vote = choice,
                 appVersion = BuildConfig.VERSION_NAME
             )
+            captureCommunityVote(resolved.game.id, profileId, choice, outcome, source = "game_profile")
             val currentResolved = _uiState.value.resolvedSelectedGame
             if (currentResolved?.profile?.profileId == profileId) {
                 updateUiState { current ->
@@ -1306,6 +1386,37 @@ class MainViewModel(
                 }
             }
         }
+    }
+
+    private fun captureCommunityVote(
+        gameId: String,
+        profileId: String,
+        choice: VoteChoice,
+        outcome: VoteSubmitOutcome,
+        source: String
+    ) {
+        PostHog.capture(
+            event = "community_vote_submitted",
+            properties = mapOf(
+                "game_id" to SessionAnalytics.gameId(gameId),
+                "profile_id" to profileId,
+                "vote_choice" to choice.name,
+                "queued_offline" to (outcome is VoteSubmitOutcome.QueuedOffline),
+                "source" to source
+            )
+        )
+    }
+
+    /** The message text is user-entered and is never sent to PostHog. */
+    private fun captureFeedbackSubmitted(category: FeedbackCategory, gameId: String, queuedOffline: Boolean) {
+        PostHog.capture(
+            event = "feedback_submitted",
+            properties = buildMap<String, Any> {
+                put("category", category.name)
+                put("queued_offline", queuedOffline)
+                if (gameId.isNotBlank()) put("game_id", SessionAnalytics.gameId(gameId))
+            }
+        )
     }
 
     private fun loadCommunityVotesForSelectedProfile() {
@@ -1402,6 +1513,25 @@ class MainViewModel(
         }
     }
 
+    /** Logs updates and failures only; fixed reason strings stay readable after minification. */
+    private fun logCatalogCheck(result: CatalogUpdateResult, force: Boolean) {
+        val failureReason = when (result) {
+            is CatalogUpdateResult.Updated -> {
+                PostHog.logger.info(
+                    "catalog updated",
+                    mapOf("catalog_version" to result.catalog.catalogVersion, "forced" to force)
+                )
+                return
+            }
+            is CatalogUpdateResult.IncompatibleSchema -> "incompatible_schema"
+            is CatalogUpdateResult.ChecksumMismatch -> "checksum_mismatch"
+            is CatalogUpdateResult.InvalidPayload -> "invalid_payload"
+            is CatalogUpdateResult.NetworkError -> "network_error"
+            else -> return
+        }
+        PostHog.logger.warn("catalog update failed", mapOf("reason" to failureReason, "forced" to force))
+    }
+
     fun checkForCatalogUpdates(force: Boolean) {
         val currentCatalog = _uiState.value.catalog ?: return
         if (_uiState.value.updateState is CatalogUpdateUiState.Checking) return
@@ -1419,6 +1549,7 @@ class MainViewModel(
             )
 
             val now = System.currentTimeMillis()
+            logCatalogCheck(result, force)
             when (result) {
                 is CatalogUpdateResult.Updated -> {
                     userPreferences.setLastCatalogCheckEpochMs(now)

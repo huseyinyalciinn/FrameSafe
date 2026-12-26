@@ -32,6 +32,19 @@ val hasReleaseSigning = !releaseStoreFilePath.isNullOrBlank() &&
 val allowClosedTestPreview =
     project.findProperty("allowClosedTestPreview")?.toString()?.toBooleanStrictOrNull() ?: true
 
+// PostHog config: environment variable, then app/.env, then app/gradle.properties.
+val dotEnvProps = Properties().apply {
+    val dotEnvFile = file(".env")
+    if (dotEnvFile.exists()) {
+        dotEnvFile.inputStream().use { load(it) }
+    }
+}
+
+fun posthogProp(key: String): String =
+    listOf(System.getenv(key), dotEnvProps.getProperty(key), project.findProperty(key)?.toString())
+        .firstNotNullOfOrNull { it?.trim()?.removeSurrounding("\"")?.takeIf(String::isNotBlank) }
+        .orEmpty()
+
 android {
     namespace = "com.huseyindev.framesafe"
     compileSdk = 36
@@ -44,6 +57,8 @@ android {
         versionName = "0.8.0"
 
         buildConfigField("boolean", "ALLOW_CLOSED_TEST_PREVIEW", allowClosedTestPreview.toString())
+        buildConfigField("String", "POSTHOG_PROJECT_TOKEN", "\"${posthogProp("POSTHOG_PROJECT_TOKEN")}\"")
+        buildConfigField("String", "POSTHOG_HOST", "\"${posthogProp("POSTHOG_HOST")}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -172,6 +187,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.play.billing.ktx)
+    implementation("com.posthog:posthog-android:4.+")
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

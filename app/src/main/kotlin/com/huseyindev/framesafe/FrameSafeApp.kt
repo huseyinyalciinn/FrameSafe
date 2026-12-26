@@ -1,6 +1,7 @@
 package com.huseyindev.framesafe
 
 import android.app.Application
+import android.util.Log
 import com.huseyindev.framesafe.data.account.AccountRepository
 import com.huseyindev.framesafe.data.account.HttpUrlConnectionAccountSyncClient
 import com.huseyindev.framesafe.data.beast.BeastDiagnosticScanner
@@ -23,6 +24,9 @@ import com.huseyindev.framesafe.data.voting.CommunityVoteRepository
 import com.huseyindev.framesafe.data.voting.HttpUrlConnectionVoteApiClient
 import com.huseyindev.framesafe.domain.resolver.ProfileResolver
 import com.huseyindev.framesafe.widget.FpsPalQuickLaunchWidgetProvider
+import com.posthog.PostHogConfig
+import com.posthog.android.PostHogAndroid
+import com.posthog.android.PostHogAndroidConfig
 
 class AppContainer(app: Application) {
     val hardwareScanner: HardwareScanner by lazy { AndroidHardwareScanner(app) }
@@ -78,7 +82,34 @@ class FrameSafeApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        setupPostHog()
         container = AppContainer(this)
         TesterNudgeScheduler.ensureNextSlotScheduled(this)
+    }
+
+    private fun setupPostHog() {
+        val token = BuildConfig.POSTHOG_PROJECT_TOKEN
+        if (token.isBlank()) {
+            if (BuildConfig.DEBUG) {
+                Log.e(
+                    "PostHog",
+                    "POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once POSTHOG_PROJECT_TOKEN is configured"
+                )
+            }
+            return
+        }
+
+        val config = PostHogAndroidConfig(
+            projectToken = token,
+            host = BuildConfig.POSTHOG_HOST.ifBlank { PostHogConfig.DEFAULT_HOST },
+        ).apply {
+            debug = BuildConfig.DEBUG
+            errorTrackingConfig.autoCapture = true
+            // Only explicit PostHog.logger calls are exported; Logcat output is not.
+            logs.serviceName = "framesafe-android"
+            logs.environment = if (BuildConfig.DEBUG) "debug" else "production"
+        }
+
+        PostHogAndroid.setup(this, config)
     }
 }
