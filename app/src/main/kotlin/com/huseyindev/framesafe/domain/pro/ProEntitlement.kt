@@ -20,6 +20,41 @@ enum class EliteTheme {
     CYBER_EMERALD
 }
 
+@Serializable
+enum class AppLauncherIcon(
+    val aliasShortName: String,
+    val minimumTier: MembershipTier
+) {
+    DEFAULT("LauncherDefault", MembershipTier.FREE),
+    ELITE_GOLD("LauncherGold", MembershipTier.PRO),
+    CYBER_EMERALD("LauncherCyber", MembershipTier.PRO),
+    BEAST_CRIMSON("LauncherBeast", MembershipTier.BEAST_PRO);
+
+    fun isUnlockedFor(tier: MembershipTier): Boolean = when (minimumTier) {
+        MembershipTier.FREE -> true
+        MembershipTier.PRO -> tier.isPaidTier
+        MembershipTier.BEAST_PRO -> tier.isBeast
+    }
+
+    companion object {
+        fun coerceForTier(desired: AppLauncherIcon, tier: MembershipTier): AppLauncherIcon {
+            return if (desired.isUnlockedFor(tier)) {
+                desired
+            } else if (tier.isPaidTier) {
+                ELITE_GOLD
+            } else {
+                DEFAULT
+            }
+        }
+
+        fun defaultForTier(tier: MembershipTier): AppLauncherIcon = when (tier) {
+            MembershipTier.FREE -> DEFAULT
+            MembershipTier.PRO -> ELITE_GOLD
+            MembershipTier.BEAST_PRO -> BEAST_CRIMSON
+        }
+    }
+}
+
 enum class ProPlanCatalog(
     val skuId: String,
     val productType: String,
@@ -78,28 +113,42 @@ enum class ProPlanCatalog(
     }
 }
 
-enum class ProFeature {
-    THERMAL_HISTORY_90D,
-    THERMAL_TREND_CHART,
-    CUSTOM_WIDGET_THEMES,
-    CLOUD_RECIPE_SYNC,
-    UNLIMITED_CUSTOM_GAMES,
-    ELITE_THEMES,
-    GOLD_SHARE_CARD
+enum class ProFeature(val minimumTier: MembershipTier = MembershipTier.PRO) {
+    THERMAL_HISTORY_90D(MembershipTier.PRO),
+    THERMAL_TREND_CHART(MembershipTier.PRO),
+    CUSTOM_WIDGET_THEMES(MembershipTier.PRO),
+    CLOUD_RECIPE_SYNC(MembershipTier.PRO),
+    UNLIMITED_CUSTOM_GAMES(MembershipTier.PRO),
+    ELITE_THEMES(MembershipTier.PRO),
+    GOLD_SHARE_CARD(MembershipTier.PRO),
+    CUSTOM_APP_ICON(MembershipTier.PRO),
+    COMPETITIVE_ADVISOR(MembershipTier.PRO),
+    BEAST_APP_ICON(MembershipTier.BEAST_PRO),
+    BEAST_DEEP_CARE(MembershipTier.BEAST_PRO)
 }
 
 interface EntitlementProvider {
+    fun currentTier(): MembershipTier = if (hasPro()) MembershipTier.PRO else MembershipTier.FREE
     fun hasPro(): Boolean
-    fun isUnlocked(feature: ProFeature): Boolean = hasPro()
+    fun isUnlocked(feature: ProFeature): Boolean {
+        val tier = currentTier()
+        return when (feature.minimumTier) {
+            MembershipTier.FREE -> true
+            MembershipTier.PRO -> tier.isPaidTier
+            MembershipTier.BEAST_PRO -> tier.isBeast
+        }
+    }
 }
 
 object FreeTierEntitlementProvider : EntitlementProvider {
+    override fun currentTier(): MembershipTier = MembershipTier.FREE
     override fun hasPro(): Boolean = false
 }
 
 class TierEntitlementProvider(
     private val tierProvider: () -> MembershipTier
 ) : EntitlementProvider {
+    override fun currentTier(): MembershipTier = tierProvider()
     override fun hasPro(): Boolean = tierProvider().isPaidTier
 }
 

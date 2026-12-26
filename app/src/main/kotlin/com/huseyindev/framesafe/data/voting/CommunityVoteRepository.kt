@@ -23,12 +23,17 @@ interface CommunityVoteApiClient {
 
     @Throws(IOException::class)
     suspend fun submitVote(request: VoteSubmitRequestDto): VoteSummaryDto
+
+    @Throws(IOException::class)
+    suspend fun deleteVotes(request: VoteDeleteRequestDto): VoteDeleteResponseDto =
+        VoteDeleteResponseDto(status = "deleted", deletedCount = request.entries.size)
 }
 
 interface CommunityVoteLocalStore {
     suspend fun getOrCreateVoterSalt(): String
     suspend fun getRecordedVotes(): Map<String, VoteChoice>
     suspend fun saveRecordedVote(entryKey: String, choice: VoteChoice)
+    suspend fun clearRecordedVotes() {}
     suspend fun getPendingVotes(): List<PendingVoteEntry>
     suspend fun savePendingVotes(entries: List<PendingVoteEntry>)
 }
@@ -79,6 +84,14 @@ class HttpUrlConnectionVoteApiClient(
             val payload = json.encodeToString(VoteSubmitRequestDto.serializer(), request)
             val body = executeRequest(url = fullUrl, method = "POST", jsonBody = payload)
             json.decodeFromString(VoteSummaryDto.serializer(), body)
+        }
+
+    override suspend fun deleteVotes(request: VoteDeleteRequestDto): VoteDeleteResponseDto =
+        withContext(Dispatchers.IO) {
+            val fullUrl = "${baseUrl.trimEnd('/')}/v1/votes"
+            val payload = json.encodeToString(VoteDeleteRequestDto.serializer(), request)
+            val body = executeRequest(url = fullUrl, method = "DELETE", jsonBody = payload)
+            json.decodeFromString(VoteDeleteResponseDto.serializer(), body)
         }
 
     private fun executeRequest(url: String, method: String, jsonBody: String?): String {
@@ -250,6 +263,58 @@ class CommunityVoteRepository(
             localStore.savePendingVotes(remaining)
         }
         return syncedCount
+    }
+
+    suspend fun withdrawAllVotes(fallbackTier: ComfortTier = ComfortTier.TIER_B): VoteWithdrawOutcome {
+        val recorded = localStore.getRecordedVotes()
+        val pending = localStore.getPendingVotes()
+        val tierByKey = pending.associate {
+            DeviceVoteBucketer.voteEntryKey(it.profileId, it.socKey) to it.tier
+        }
+        val uniquePairs = linkedMapOf<String, Pair<String, String>>()
+        for (entryKey in recorded.keys) {
+            val parts = entryKey.split("::", limit = 2)
+            if (parts.size == 2 && parts[0].isNotBlank() && parts[1].isNotBlank()) {
+                uniquePairs[entryKey] = parts[0] to parts[1]
+            }
+        }
+        for (p in pending) {
+            val k = DeviceVoteBucketer.voteEntryKey(p.profileId, p.socKey)
+            uniquePairs.putIfAbsent(k, p.profileId to p.socKey)
+        }
+
+        if (uniquePairs.isEmpty()) {
+            localStore.savePendingVotes(emptyList())
+            localStore.clearRecordedVotes()
+            summaryCache.clear()
+            return VoteWithdrawOutcome.Deleted(0)
+        }
+
+        val salt = localStore.getOrCreateVoterSalt()
+        val items = uniquePairs.map { (key, pair) ->
+            val (profileId, socKey) = pair
+            VoteDeleteItemDto(
+                profileId = profileId,
+                socKey = socKey,
+                tier = tierByKey[key] ?: fallbackTier,
+                voterHash = DeviceVoteBucketer.computeVoterHash(salt, profileId, socKey)
+            )
+        }
+
+        var totalDeleted = 0
+        try {
+            for (chunk in items.chunked(20)) {
+                val resp = apiClient.deleteVotes(VoteDeleteRequestDto(chunk))
+                totalDeleted += resp.deletedCount
+            }
+        } catch (_: Exception) {
+            return VoteWithdrawOutcome.OfflineError
+        }
+
+        localStore.savePendingVotes(emptyList())
+        localStore.clearRecordedVotes()
+        summaryCache.clear()
+        return VoteWithdrawOutcome.Deleted(totalDeleted)
     }
 
     private suspend fun buildOfflineFallbackSummary(

@@ -96,12 +96,17 @@ class PlayBillingManager(
         }
     }
 
-    fun restorePurchases() {
-        val client = billingClient ?: return
+    fun restorePurchases(onCompleted: ((foundCount: Int, billingReady: Boolean) -> Unit)? = null) {
+        val client = billingClient
+        if (client == null) {
+            onCompleted?.invoke(0, false)
+            return
+        }
         if (client.isReady) {
-            queryExistingPurchases(client)
+            queryExistingPurchases(client, onCompleted)
         } else {
             connectAndRefresh()
+            onCompleted?.invoke(0, false)
         }
     }
 
@@ -220,22 +225,28 @@ class PlayBillingManager(
         _livePricesBySku.value = updatedPrices
     }
 
-    private fun queryExistingPurchases(client: BillingClient) {
+    private fun queryExistingPurchases(
+        client: BillingClient,
+        onCompleted: ((foundCount: Int, billingReady: Boolean) -> Unit)? = null
+    ) {
+        var found = 0
         val subsParams = QueryPurchasesParams.newBuilder()
             .setProductType(BillingClient.ProductType.SUBS)
             .build()
         client.queryPurchasesAsync(subsParams) { result, purchases ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                found += purchases.size
                 purchases.forEach { handlePurchase(it, notifyUi = false) }
             }
-        }
-
-        val inAppParams = QueryPurchasesParams.newBuilder()
-            .setProductType(BillingClient.ProductType.INAPP)
-            .build()
-        client.queryPurchasesAsync(inAppParams) { result, purchases ->
-            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                purchases.forEach { handlePurchase(it, notifyUi = false) }
+            val inAppParams = QueryPurchasesParams.newBuilder()
+                .setProductType(BillingClient.ProductType.INAPP)
+                .build()
+            client.queryPurchasesAsync(inAppParams) { inAppResult, inAppPurchases ->
+                if (inAppResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                    found += inAppPurchases.size
+                    inAppPurchases.forEach { handlePurchase(it, notifyUi = false) }
+                }
+                onCompleted?.invoke(found, true)
             }
         }
     }

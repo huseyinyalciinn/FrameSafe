@@ -19,6 +19,9 @@ class CommunityVoteRepositoryTest {
         override suspend fun saveRecordedVote(entryKey: String, choice: VoteChoice) {
             recorded[entryKey] = choice
         }
+        override suspend fun clearRecordedVotes() {
+            recorded.clear()
+        }
         override suspend fun getPendingVotes(): List<PendingVoteEntry> = pending.toList()
         override suspend fun savePendingVotes(entries: List<PendingVoteEntry>) {
             pending = entries.toMutableList()
@@ -28,6 +31,7 @@ class CommunityVoteRepositoryTest {
     private class FakeApiClient : CommunityVoteApiClient {
         var shouldFailNetwork = false
         val submittedRequests = mutableListOf<VoteSubmitRequestDto>()
+        val deletedRequests = mutableListOf<VoteDeleteRequestDto>()
         private val votesByKey = mutableMapOf<String, VoteChoice>()
 
         override suspend fun fetchSummary(
@@ -45,6 +49,17 @@ class CommunityVoteRepositoryTest {
             val key = "${request.profileId}|${request.socKey}|${request.voterHash}"
             votesByKey[key] = request.vote
             return computeSummary(request.profileId, request.socKey, request.tier)
+        }
+
+        override suspend fun deleteVotes(request: VoteDeleteRequestDto): VoteDeleteResponseDto {
+            if (shouldFailNetwork) throw IOException("Offline")
+            deletedRequests += request
+            var removed = 0
+            for (item in request.entries) {
+                val key = "${item.profileId}|${item.socKey}|${item.voterHash}"
+                if (votesByKey.remove(key) != null) removed += 1
+            }
+            return VoteDeleteResponseDto(status = "deleted", deletedCount = removed)
         }
 
         private fun computeSummary(profileId: String, socKey: String, tier: ComfortTier): VoteSummaryDto {
@@ -103,5 +118,30 @@ class CommunityVoteRepositoryTest {
 
         val reloaded = repo.loadSummary("pubg_tier_b_balanced_v1", "exynos_9820", ComfortTier.TIER_B)
         assertEquals(1, reloaded.socStable)
+    }
+
+    @Test
+    fun `withdrawAllVotes deletes remote votes and preserves local keys when offline`() = runTest {
+        val store = FakeLocalStore()
+        val api = FakeApiClient()
+        val repo = CommunityVoteRepository(apiClient = api, localStore = store)
+
+        repo.castVote("mlbb_tier_b_balanced_v1", "exynos_9820", ComfortTier.TIER_B, VoteChoice.STABLE)
+        assertEquals(1, store.recorded.size)
+
+        // Offline attempt must keep local recorded votes so user can retry when online
+        api.shouldFailNetwork = true
+        val offlineRes = repo.withdrawAllVotes(ComfortTier.TIER_B)
+        assertTrue(offlineRes is VoteWithdrawOutcome.OfflineError)
+        assertEquals(1, store.recorded.size)
+
+        // Online attempt deletes on server and clears local state
+        api.shouldFailNetwork = false
+        val onlineRes = repo.withdrawAllVotes(ComfortTier.TIER_B)
+        assertTrue(onlineRes is VoteWithdrawOutcome.Deleted)
+        onlineRes as VoteWithdrawOutcome.Deleted
+        assertEquals(1, onlineRes.deletedCount)
+        assertEquals(1, api.deletedRequests.size)
+        assertTrue(store.recorded.isEmpty())
     }
 }

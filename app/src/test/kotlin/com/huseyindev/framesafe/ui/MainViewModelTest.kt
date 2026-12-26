@@ -163,6 +163,10 @@ class MainViewModelTest {
 
         override suspend fun clearRecipeChecklist(profileId: String) = Unit
 
+        override suspend fun clearRecordedVotes() {
+            stateFlow.update { it.copy(recordedVotes = emptyMap()) }
+        }
+
         override suspend fun setDndEnabledByFrameSafe(enabled: Boolean) {
             delay(writeDelayMs)
             stateFlow.update { it.copy(dndEnabledByFrameSafe = enabled) }

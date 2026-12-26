@@ -274,19 +274,76 @@ const THERMAL_CURVE_SVG = (labelBefore, labelAfter, caption) => `
   <text x="18" y="142" fill="#94A3B8" font-size="10.5" font-weight="600">${caption}</text>
 </svg>`;
 
+function buildMultiGameCockpitMockup(tr) {
+  const games = [
+    { name: "PUBG Mobile", genre: "Battle Royale", mode: tr ? "Dengeli · 90 FPS" : "Balanced · 90 FPS", color: "#38BDF8", glyph: "🎯" },
+    { name: "Genshin Impact", genre: "Open World RPG", mode: tr ? "Serin · 60 FPS" : "Cool · 60 FPS", color: "#4ADE80", glyph: "✦" },
+    { name: "Call of Duty: Mobile", genre: "Tactical FPS", mode: tr ? "Maks Stabil · 90 FPS" : "Max Stable · 90 FPS", color: "#F59E0B", glyph: "⚡" },
+    { name: "Mobile Legends", genre: "5v5 MOBA", mode: tr ? "Dengeli · 60 FPS" : "Balanced · 60 FPS", color: "#A78BFA", glyph: "🛡" },
+    { name: "Brawl Stars", genre: "Arena Action", mode: tr ? "Maks · 120 FPS" : "Max · 120 FPS", color: "#FB7185", glyph: "★" },
+    { name: "Honor of Kings", genre: "5v5 MOBA", mode: tr ? "Dengeli · 90 FPS" : "Balanced · 90 FPS", color: "#34D399", glyph: "♛" },
+  ];
+  return `
+    <div style="width:100%;height:100%;background:#0B1017;padding:24px 20px;font-family:'Segoe UI',system-ui,sans-serif;color:#E6EDF3;display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          ${SHARED_LOGO_SVG(36)}
+          <div>
+            <div style="font-size:22px;font-weight:900;line-height:1.1;">FpsPal</div>
+            <div style="font-size:12px;color:#8B949E;font-weight:600;">${tr ? "Dosya Müdahalesi Yok · 13 Oyun" : "Zero File Edits · 13-Game Cockpit"}</div>
+          </div>
+        </div>
+        <div style="padding:6px 12px;border-radius:999px;background:rgba(63,185,80,0.16);border:1px solid rgba(63,185,80,0.5);font-size:13px;font-weight:800;color:#7EE787;">
+          ● ${tr ? "33,4°C Serin" : "33.4°C Cool"}
+        </div>
+      </div>
+
+      <div style="background:#161B22;border:1px solid #30363D;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:15px;font-weight:800;">Snapdragon / Exynos / Apple</div>
+          <div style="font-size:12px;color:#8B949E;">${tr ? "Otomatik İşlemci · GPU · 120 Hz · Canlı Isı" : "Auto SoC · GPU · 120 Hz · Live Thermal"}</div>
+        </div>
+        <div style="padding:4px 10px;border-radius:8px;background:rgba(56,189,248,0.15);color:#7DD3FC;font-size:12px;font-weight:800;">TIER A</div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:16px;font-weight:800;">${tr ? "Şimdi hangi oyunu oynayacaksın?" : "What are you playing now?"}</div>
+        <div style="font-size:13px;font-weight:800;color:#4ADE80;">${tr ? "+ Oyun Ekle" : "+ Add Game"}</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        ${games.map((g) => `
+          <div style="background:#161B22;border:1px solid rgba(48,54,61,0.95);border-radius:16px;padding:11px 12px;display:flex;align-items:center;gap:12px;">
+            <div style="width:42px;height:42px;border-radius:12px;background:rgba(15,23,42,0.95);border:1.5px solid ${g.color};display:flex;align-items:center;justify-content:center;font-size:20px;color:${g.color};flex-shrink:0;">${g.glyph}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:16px;font-weight:800;color:#F8FAFC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.name}</div>
+              <div style="font-size:12px;font-weight:700;color:${g.color};">${g.mode}</div>
+            </div>
+            <div style="padding:8px 14px;border-radius:10px;background:#3FB950;color:#041D0B;font-size:13px;font-weight:900;">▶ ${tr ? "Oyna" : "Play"}</div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div style="margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:10px;border-top:1px solid #21262D;text-align:center;font-size:11px;font-weight:700;color:#8B949E;">
+        <div style="color:#4ADE80;">🎮 ${tr ? "Oyunlar" : "Games"}</div>
+        <div>💓 ${tr ? "Sağlık" : "Health"}</div>
+        <div style="color:#F5B82E;">👑 ${tr ? "Elit" : "Elite"}</div>
+        <div>⚙ ${tr ? "Ayarlar" : "Settings"}</div>
+      </div>
+    </div>
+  `;
+}
+
 function buildFeatureGraphicHtml(locale, heroImg) {
   const tr = locale === "tr-TR";
-  const kicker = tr ? "DONANIMA ÖZEL OYUN REHBERİ" : "HARDWARE-MATCHED GAME GUIDE";
+  const kicker = tr ? "DONANIMA ÖZEL ÇOKLU OYUN KOKPİTİ" : "HARDWARE-MATCHED MULTI-GAME COCKPIT";
   const h1 = tr
     ? `Daha <span class="grad-text">serin</span>,<br/>daha stabil FPS.`
     : `<span class="grad-text">Cooler</span> play,<br/>steadier FPS.`;
   const sub = tr
-    ? "Telefonunu tanır, 13 oyunun en dengeli ayarını gösterir. Dosyalara dokunmaz."
-    : "Reads your chip and guides 13 games step by step. Zero file access.";
+    ? "PUBG, Genshin, CoD Mobile, MLBB, Brawl Stars ve 13 oyunda cihazına özel ayarlar."
+    : "Chipset-matched guides for PUBG, Genshin, CoD Mobile, MLBB, Brawl Stars & 13 games.";
   const pills = tr ? ["Root Yok", "Overlay Yok", "Reklamsız"] : ["No Root", "No Overlays", "No Ads"];
-  const curveCap = tr ? "Örnek termal eğri" : "Illustrative thermal flow";
-  const curveHot = tr ? "Ağır Ayar" : "Heavy Preset";
-  const curveCool = tr ? "FpsPal Dengeli" : "FpsPal Balanced";
 
   return `<!doctype html><html><head><meta charset="utf-8" /><style>
     ${baseStyle(1024, 500)}
@@ -295,27 +352,22 @@ function buildFeatureGraphicHtml(locale, heroImg) {
       background: linear-gradient(128deg, #050911 0%, #091426 52%, #071A19 100%);
       overflow: hidden;
     }
-    .left { position: absolute; left: 56px; top: 48px; width: 472px; z-index: 4; }
-    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .left { position: absolute; left: 52px; top: 44px; width: 510px; z-index: 4; }
+    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
     .brand-txt { font-size: 30px; font-weight: 900; letter-spacing: -0.6px; }
-    .kicker { font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #38BDF8; margin-bottom: 10px; }
+    .kicker { font-size: 12px; font-weight: 800; letter-spacing: 1.8px; color: #38BDF8; margin-bottom: 10px; }
     h1 { font-size: 50px; font-weight: 900; line-height: 1.07; letter-spacing: -1.4px; margin-bottom: 14px; }
-    .sub { font-size: 17px; line-height: 1.42; color: #CBD5E1; margin-bottom: 22px; max-width: 420px; }
+    .sub { font-size: 16.5px; line-height: 1.42; color: #CBD5E1; margin-bottom: 22px; max-width: 470px; }
     .pills { display: flex; gap: 9px; flex-wrap: wrap; }
     .pill {
       padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 800;
       background: rgba(63,185,80,0.14); border: 1px solid rgba(74,222,128,0.45); color: #86EFAC;
     }
     .phone-wrap {
-      position: absolute; right: 64px; top: 38px; width: 296px; height: 500px;
-      border-radius: 34px; padding: 9px; transform: rotate(2deg); z-index: 2;
+      position: absolute; right: 44px; top: 24px; width: 348px; height: 520px;
+      border-radius: 34px; padding: 9px; z-index: 2;
     }
     .phone-screen { width: 100%; height: 100%; border-radius: 26px; }
-    .curve-card {
-      position: absolute; right: 276px; bottom: 38px; width: 214px; padding: 10px 10px 6px 10px;
-      border-radius: 16px; z-index: 3; transform: rotate(-2deg);
-    }
-    .curve-mini-title { font-size: 11px; font-weight: 800; color: #7DD3FC; margin-bottom: 2px; letter-spacing: 0.4px; }
   </style></head><body>
     <div class="stage">
       <div class="orb" style="width:380px;height:380px;right:-40px;top:-60px;background:rgba(56,189,248,0.22);"></div>
@@ -328,17 +380,8 @@ function buildFeatureGraphicHtml(locale, heroImg) {
         <p class="sub">${sub}</p>
         <div class="pills">${pills.map((p) => `<span class="pill">✓ ${p}</span>`).join("")}</div>
       </div>
-      <div class="curve-card glass">
-        <div class="curve-mini-title">● ${curveCap}</div>
-        <svg viewBox="0 0 200 72" width="100%" height="66">
-          <path d="M8,52 C38,24 68,46 98,18 C128,8 158,38 192,16" fill="none" stroke="#FB7185" stroke-width="3"/>
-          <path d="M8,56 C52,50 100,46 192,42" fill="none" stroke="#4ADE80" stroke-width="3.5"/>
-          <text x="126" y="13" fill="#FECDD3" font-size="9.5" font-weight="800">${curveHot}</text>
-          <text x="108" y="61" fill="#86EFAC" font-size="9.5" font-weight="800">${curveCool}</text>
-        </svg>
-      </div>
       <div class="phone-shell phone-wrap">
-        <div class="phone-screen"><img src="${heroImg}" alt="FpsPal"/></div>
+        <div class="phone-screen">${buildMultiGameCockpitMockup(tr)}</div>
       </div>
     </div>
   </body></html>`;
@@ -409,7 +452,7 @@ function buildGalaxyHeroHtml(locale, img1, img2) {
         </div>
       </div>
       <div class="phone-shell p-back"><div class="phone-screen"><img src="${img2}"/></div></div>
-      <div class="phone-shell p-front"><div class="phone-screen"><img src="${img1}"/></div></div>
+      <div class="phone-shell p-front"><div class="phone-screen">${buildMultiGameCockpitMockup(tr)}</div></div>
       <div class="glass float-badge">🌡️ ${tr ? "35,0°C" : "35.0°C"} · ${tr ? "Maça Hazır!" : "Match Ready!"}</div>
     </div>
   </body></html>`;
@@ -457,34 +500,27 @@ function slideShell({ kicker, title, sub, bodyHtml, theme = "cyan" }) {
 function buildAllSlides(locale, raw) {
   const tr = locale === "tr-TR";
 
-  // SLIDE 1 — HERO COCKPIT + LAURELS + BREAK-OUT THERMAL CURVE
+  // SLIDE 1 — MULTI-GAME HERO COCKPIT (6+ POPULAR GAMES VISIBLE, ZERO CLUTTER, ZERO OVERLAP)
   const s1 = slideShell({
     theme: "cyan",
     kicker: tr ? "● SIFIR REKLAM · SIFIR DOSYA ERİŞİMİ" : "● ZERO ADS · ZERO FILE ACCESS",
-    title: tr ? `Telefonuna Özel<br/><span class="grad-text">Oyun İçi Ayarlar</span>` : `Hardware-Matched<br/><span class="grad-text">In-Game Settings</span>`,
-    sub: tr ? "Daha serin maçlar ve stabil kare hızı — root yok, overlay yok." : "Cooler matches and steadier frames — no root, no overlays.",
+    title: tr ? `Tüm Oyunların İçin<br/><span class="grad-text">Cihaza Özel Kokpit</span>` : `Hardware-Matched<br/><span class="grad-text">Multi-Game Cockpit</span>`,
+    sub: tr ? "PUBG, Genshin, CoDM, MLBB, Brawl Stars ve 13 popüler oyunda tek dokunuşla serin akıcılık." : "PUBG, Genshin, CoDM, MLBB, Brawl Stars & 13 games tuned to your real chip.",
     bodyHtml: `
-      <div style="position:absolute;top:0;display:flex;gap:34px;align-items:center;z-index:8;margin-top:2px;">
+      <div style="position:absolute;top:0;display:flex;gap:24px;align-items:center;z-index:8;margin-top:2px;">
         <div style="text-align:center;padding:12px 24px;border-radius:18px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.35);">
-          <div style="font-size:38px;font-weight:900;color:#7DD3FC;">13 Oyun</div>
-          <div style="font-size:18px;color:#94A3B8;font-weight:700;">${tr ? "BGMI · Garena · VNG" : "BGMI · Garena · VNG"}</div>
+          <div style="font-size:36px;font-weight:900;color:#7DD3FC;">${tr ? "13 Oyun" : "13 Games"}</div>
+          <div style="font-size:17px;color:#94A3B8;font-weight:700;">PUBG · Genshin · CoDM · MLBB</div>
         </div>
         <div style="text-align:center;padding:12px 24px;border-radius:18px;background:rgba(15,23,42,0.85);border:1px solid rgba(74,222,128,0.40);">
-          <div style="font-size:38px;font-weight:900;color:#86EFAC;">${tr ? "62 İşlemci" : "62 Chips"}</div>
-          <div style="font-size:18px;color:#94A3B8;font-weight:700;">${tr ? "Otomatik Tanıma" : "Auto-Detection"}</div>
+          <div style="font-size:36px;font-weight:900;color:#86EFAC;">${tr ? "76 İşlemci" : "76 Chips"}</div>
+          <div style="font-size:17px;color:#94A3B8;font-weight:700;">${tr ? "Android + Apple Silicon" : "Android + Apple Silicon"}</div>
         </div>
       </div>
-      <div class="phone-shell" style="width:740px;height:1320px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:138px;">
-        <div class="phone-screen" style="width:100%;height:100%;border-radius:42px 42px 0 0;"><img src="${raw.s01}"/></div>
+      <div class="phone-shell" style="width:760px;height:1290px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:138px;">
+        <div class="phone-screen" style="width:100%;height:100%;border-radius:42px 42px 0 0;">${buildMultiGameCockpitMockup(tr)}</div>
       </div>
-      <div class="glass" style="position:absolute;left:-8px;bottom:62px;width:430px;padding:18px 20px;border-radius:26px;transform:rotate(-2deg);z-index:12;">
-        <div style="font-size:18px;font-weight:900;color:#7DD3FC;margin-bottom:6px;letter-spacing:0.6px;">${tr ? "🌡️ TERMAL DENGE GÖRÜNÜMÜ" : "🌡️ THERMAL BALANCE VIEW"}</div>
-        ${THERMAL_CURVE_SVG(tr ? "Ağır / Isınır" : "Heavy / Warm", tr ? "FpsPal Dengeli" : "FpsPal Balanced", tr ? "*Örnek eğridir — gerçek sonuç cihaza göre değişir." : "*Illustrative curve — results vary by device.")}
-      </div>
-      <div style="position:absolute;right:0;bottom:140px;padding:18px 28px;border-radius:999px;background:linear-gradient(90deg,#10B981,#22D3EE);color:#03131A;font-size:26px;font-weight:900;box-shadow:0 16px 40px rgba(34,211,238,0.42);z-index:13;">
-        ${tr ? "▶ Tek Dokunuşla Oyna" : "▶ 1-Tap Game Launch"}
-      </div>
-    `.replace("13 Oyun", tr ? "13 Oyun" : "13 Games"),
+    `,
   });
 
   // SLIDE 2 — 3 COMFORT MODES WITH FLOATING FAN PILLS
@@ -568,7 +604,7 @@ function buildAllSlides(locale, raw) {
       <div class="phone-shell" style="width:760px;height:1420px;border-radius:56px 56px 0 0;padding:16px 16px 0 16px;margin-top:86px;">
         <div class="phone-screen" style="width:100%;height:100%;border-radius:42px 42px 0 0;"><img src="${raw.s06}"/></div>
       </div>
-      <div class="glass" style="position:absolute;left:-8px;top:248px;width:214px;padding:18px 14px;border-radius:22px;text-align:center;z-index:12;">
+      <div class="glass" style="position:absolute;left:-8px;top:315px;width:214px;padding:18px 14px;border-radius:22px;text-align:center;z-index:12;">
         <div style="font-size:18px;font-weight:800;color:#7DD3FC;">RAM</div>
         <div style="font-size:30px;font-weight:900;margin-top:3px;">${tr ? "7,2 GB" : "7.2 GB"}</div>
       </div>
@@ -587,7 +623,7 @@ function buildAllSlides(locale, raw) {
     theme: "cyan",
     kicker: tr ? "SIFIR EKRAN ÜSTÜ OVERLAY" : "ZERO SCREEN OVERLAYS",
     title: tr ? `Ana Ekran Widget'ı &<br/><span class="grad-text">Canlı Bildirim Kokpiti</span>` : `4×2 Home Widget &<br/><span class="grad-text">Notification Cockpit</span>`,
-    sub: tr ? "Oyundan çıkmadan üst bildirimden mod değiştir; anti-cheat dostu tasarım." : "Switch modes mid-match from the shade — safe, anti-cheat friendly.",
+    sub: tr ? "Oyundan çıkmadan üst bildirimden mod değiştir; oyun dosyasına dokunmaz." : "Switch modes mid-match from the shade — zero game file edits.",
     bodyHtml: `
       <div style="width:940px;display:flex;flex-direction:column;gap:54px;margin-top:118px;z-index:10;">
         <!-- Notification Shade Mockup -->
@@ -769,6 +805,75 @@ function verifyAsset(filePath, expectedW, expectedH, expectKind, maxBytes) {
   }
 }
 
+function buildIosAlternateIconHtml(variant) {
+  const palettes = {
+    AppIconGold: {
+      bg1: "#2A1F06", bg2: "#161004", bg3: "#090702",
+      bloomA: "rgba(251,191,36,0.34)", bloomB: "rgba(245,158,11,0.24)",
+      shield1: "#3D2B08", shield2: "#1B1203",
+      ring1: "#FDE68A", ring2: "#F59E0B", ring3: "#D97706",
+    },
+    AppIconCyber: {
+      bg1: "#072A3A", bg2: "#051926", bg3: "#030B12",
+      bloomA: "rgba(56,189,248,0.36)", bloomB: "rgba(45,212,191,0.26)",
+      shield1: "#0B3542", shield2: "#061B24",
+      ring1: "#7DD3FC", ring2: "#2DD4BF", ring3: "#0EA5E9",
+    },
+    AppIconBeast: {
+      bg1: "#361209", bg2: "#1E0905", bg3: "#0C0302",
+      bloomA: "rgba(251,146,60,0.36)", bloomB: "rgba(239,68,68,0.28)",
+      shield1: "#45150A", shield2: "#1F0804",
+      ring1: "#FDBA74", ring2: "#F97316", ring3: "#DC2626",
+    },
+  };
+  const p = palettes[variant];
+  return `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>* { margin: 0; padding: 0; box-sizing: border-box; } html, body { width: 1024px; height: 1024px; overflow: hidden; background: ${p.bg3}; }</style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 108 108">
+    <defs>
+      <radialGradient id="bgAura" cx="50%" cy="44%" r="58%">
+        <stop offset="0%" stop-color="${p.bg1}" />
+        <stop offset="52%" stop-color="${p.bg2}" />
+        <stop offset="100%" stop-color="${p.bg3}" />
+      </radialGradient>
+      <radialGradient id="bloomA" cx="76%" cy="22%" r="48%">
+        <stop offset="0%" stop-color="${p.bloomA}" />
+        <stop offset="100%" stop-color="rgba(0,0,0,0)" />
+      </radialGradient>
+      <radialGradient id="bloomB" cx="28%" cy="78%" r="50%">
+        <stop offset="0%" stop-color="${p.bloomB}" />
+        <stop offset="100%" stop-color="rgba(0,0,0,0)" />
+      </radialGradient>
+      <linearGradient id="shieldFill" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="${p.shield1}" />
+        <stop offset="100%" stop-color="${p.shield2}" />
+      </linearGradient>
+      <linearGradient id="ringAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="${p.ring1}" />
+        <stop offset="55%" stop-color="${p.ring2}" />
+        <stop offset="100%" stop-color="${p.ring3}" />
+      </linearGradient>
+    </defs>
+    <rect width="108" height="108" fill="url(#bgAura)" />
+    <rect width="108" height="108" fill="url(#bloomA)" />
+    <rect width="108" height="108" fill="url(#bloomB)" />
+    <circle cx="54" cy="54" r="41" fill="rgba(13,22,34,0.72)" stroke="${p.bloomA}" stroke-width="0.9" />
+    <circle cx="54" cy="54" r="35" fill="none" stroke="${p.bloomB}" stroke-width="0.6" stroke-dasharray="3 2.5" />
+    <path d="M54,23 L78,32.5 V53 C78,68 67.5,79.5 54,84.5 C40.5,79.5 30,68 30,53 V32.5 Z"
+          fill="url(#shieldFill)" stroke="url(#ringAccent)" stroke-width="3.8" stroke-linejoin="round" />
+    <path d="M54,29 L72,36 V52.5 C72,64.2 64.2,73.8 54,78 C43.8,73.8 36,64.2 36,52.5 V36 Z"
+          fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.9" />
+    <path d="M47,42 L67,53 L47,64 Z" fill="url(#ringAccent)" />
+  </svg>
+</body>
+</html>`;
+}
+
 async function main() {
   console.log(`Using browser: ${BROWSER} (v2.0 Sub-Zero Obsidian Pro — Play Store + Galaxy Store)`);
   const iconHtml = buildIconHtml();
@@ -820,7 +925,22 @@ async function main() {
     }
   }
 
-  console.log("\nOK — All v2.0 Play Store (20 assets) & Samsung Galaxy Store (20 assets) generated and verified.");
+  // iOS Alternate App Icons (1024x1024 rgb24, zero alpha for App Store Connect compliance)
+  for (const variant of ["AppIconGold", "AppIconCyber", "AppIconBeast"]) {
+    const setDir = path.join(ROOT, "ios", "FpsPalApp", "Assets.xcassets", `${variant}.appiconset`);
+    ensureDir(setDir);
+    const pngName = `${variant}-1024.png`;
+    const pngPath = path.join(setDir, pngName);
+    await renderHtml(buildIosAlternateIconHtml(variant), 1024, 1024, pngPath, { mode: "rgb24" });
+    verifyAsset(pngPath, 1024, 1024, "rgb24", 2 * 1024 * 1024);
+    const contentsJson = {
+      images: [{ filename: pngName, idiom: "universal", platform: "ios", size: "1024x1024" }],
+      info: { author: "xcode", version: 1 },
+    };
+    fs.writeFileSync(path.join(setDir, "Contents.json"), JSON.stringify(contentsJson, null, 2) + "\n", "utf8");
+  }
+
+  console.log("\nOK — All v3.0 Play Store (20 assets), Galaxy Store (20 assets) & iOS alternate icons (3 assets) generated and verified.");
 }
 
 main().catch((err) => {

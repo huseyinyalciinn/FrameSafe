@@ -48,6 +48,30 @@ data class PendingVoteEntry(
     val updatedAtEpochMs: Long
 )
 
+@Serializable
+data class VoteDeleteItemDto(
+    val profileId: String,
+    val socKey: String,
+    val tier: ComfortTier,
+    val voterHash: String
+)
+
+@Serializable
+data class VoteDeleteRequestDto(
+    val entries: List<VoteDeleteItemDto>
+)
+
+@Serializable
+data class VoteDeleteResponseDto(
+    val status: String = "",
+    val deletedCount: Int = 0
+)
+
+sealed interface VoteWithdrawOutcome {
+    data class Deleted(val deletedCount: Int) : VoteWithdrawOutcome
+    data object OfflineError : VoteWithdrawOutcome
+}
+
 enum class VoteDisplayScope {
     NO_VOTES_YET,
     EARLY_SAMPLES_SOC,

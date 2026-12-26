@@ -81,7 +81,14 @@ fun SettingsScreen(
     onDeleteAccount: () -> Unit = {},
     onOpenUpgradeSheet: () -> Unit = {},
     onSelectEliteTheme: (EliteTheme) -> Unit = {},
-    onResetToFreePreview: () -> Unit = {}
+    onResetToFreePreview: () -> Unit = {},
+    useFahrenheit: Boolean = false,
+    hapticsEnabled: Boolean = true,
+    recordedVoteCount: Int = 0,
+    onOpenGuide: () -> Unit = {},
+    onToggleFahrenheit: (Boolean) -> Unit = {},
+    onToggleHaptics: (Boolean) -> Unit = {},
+    onWithdrawVotes: () -> Unit = {}
 ) {
     var showDeleteAccountDialog by remember { mutableStateOf(false) }
 
@@ -257,6 +264,69 @@ fun SettingsScreen(
                             Text(
                                 text = stringResource(R.string.account_delete_action),
                                 color = FrameSafeColors.Danger,
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Interactive Guide, Temperature Unit (°C/°F), Haptics & Self-Service Vote Deletion
+        item(key = "experience_preferences_card") {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, FrameSafeColors.OutlineSubtle),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_experience_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    OutlinedButton(
+                        onClick = onOpenGuide,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                    ) {
+                        Text(text = stringResource(R.string.settings_open_guide_action), fontWeight = FontWeight.SemiBold)
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_temp_unit_fahrenheit),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(checked = useFahrenheit, onCheckedChange = onToggleFahrenheit)
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_haptics_toggle),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(checked = hapticsEnabled, onCheckedChange = onToggleHaptics)
+                    }
+                    if (recordedVoteCount > 0) {
+                        TextButton(onClick = onWithdrawVotes) {
+                            Text(
+                                text = stringResource(R.string.settings_withdraw_votes_action, recordedVoteCount),
+                                color = FrameSafeColors.Warning,
                                 style = MaterialTheme.typography.labelMedium
                             )
                         }

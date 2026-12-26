@@ -183,13 +183,33 @@ class FpsPalQuickLaunchWidgetProvider : AppWidgetProvider() {
                 else -> localized.getString(R.string.app_name)
             }
             views.setTextViewText(R.id.widget_title, headerTitle)
-            if (tier.isPaidTier) {
-                val titleColor = when (eliteTheme) {
-                    com.huseyindev.framesafe.domain.pro.EliteTheme.BEAST_CRIMSON -> 0xFFFF5252.toInt()
-                    com.huseyindev.framesafe.domain.pro.EliteTheme.CYBER_EMERALD -> 0xFF00E5FF.toInt()
-                    else -> 0xFFFFD166.toInt()
+            val widgetAccentColor = if (tier.isPaidTier) {
+                when (eliteTheme) {
+                    com.huseyindev.framesafe.domain.pro.EliteTheme.BEAST_CRIMSON -> 0xFFFF8A2B.toInt()
+                    com.huseyindev.framesafe.domain.pro.EliteTheme.CYBER_EMERALD -> 0xFF00E5A3.toInt()
+                    com.huseyindev.framesafe.domain.pro.EliteTheme.ELITE_GOLD -> 0xFFF5B82E.toInt()
+                    else -> 0xFF3FB950.toInt()
                 }
-                views.setTextColor(R.id.widget_title, titleColor)
+            } else {
+                0xFF3FB950.toInt()
+            }
+            val widgetBgRes = if (tier.isPaidTier) {
+                when (eliteTheme) {
+                    com.huseyindev.framesafe.domain.pro.EliteTheme.BEAST_CRIMSON -> R.drawable.widget_cockpit_bg_beast
+                    com.huseyindev.framesafe.domain.pro.EliteTheme.CYBER_EMERALD -> R.drawable.widget_cockpit_bg_cyber
+                    com.huseyindev.framesafe.domain.pro.EliteTheme.ELITE_GOLD -> R.drawable.widget_cockpit_bg_gold
+                    else -> R.drawable.widget_cockpit_bg
+                }
+            } else {
+                R.drawable.widget_cockpit_bg
+            }
+            views.setInt(android.R.id.background, "setBackgroundResource", widgetBgRes)
+            views.setInt(R.id.widget_brand_icon, "setColorFilter", widgetAccentColor)
+            views.setTextColor(R.id.widget_pick_game_label, widgetAccentColor)
+            if (tier.isPaidTier) {
+                views.setTextColor(R.id.widget_title, widgetAccentColor)
+            } else {
+                views.setTextColor(R.id.widget_title, 0xFFE6EDF3.toInt())
             }
             val subtitleText = if (activeSession != null) {
                 val shortMode = GameSessionNotificationController.shortModeLabel(localized, activeSession.mode)

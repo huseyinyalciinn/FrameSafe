@@ -31,6 +31,12 @@ const VALID_ELITE_THEMES = new Set([
   "BEAST_CRIMSON",
   "CYBER_EMERALD",
 ]);
+const VALID_APP_ICONS = new Set([
+  "DEFAULT",
+  "ELITE_GOLD",
+  "BEAST_CRIMSON",
+  "CYBER_EMERALD",
+]);
 const VALID_EMAIL = /^[^\s@]{1,64}@[^\s@]{1,120}\.[^\s@]{2,24}$/;
 const VALID_PURCHASE_TOKEN = /^[A-Za-z0-9._:-]{16,1024}$/;
 const TIER_RANK = { FREE: 0, PRO: 1, BEAST_PRO: 2 };
@@ -101,6 +107,7 @@ async function ensureAccountsTable(db) {
     "ALTER TABLE user_accounts ADD COLUMN purchase_token_hash TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE user_accounts ADD COLUMN expiry_time_ms INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE user_accounts ADD COLUMN founder_tester INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE user_accounts ADD COLUMN app_icon TEXT NOT NULL DEFAULT 'DEFAULT'",
   ]) {
     try {
       await db.prepare(ddl).run();
@@ -110,7 +117,7 @@ async function ensureAccountsTable(db) {
   }
   await db
     .prepare(
-      "UPDATE user_accounts SET tier = 'FREE', active_sku = '', elite_theme = 'CLASSIC' WHERE purchase_verified = 0 AND tier != 'FREE'"
+      "UPDATE user_accounts SET tier = 'FREE', active_sku = '', elite_theme = 'CLASSIC', app_icon = 'DEFAULT' WHERE purchase_verified = 0 AND tier != 'FREE'"
     )
     .run();
   accountsTableEnsured = true;
@@ -428,6 +435,73 @@ async function handlePostVotes(request, url, env, ctx) {
 
   const summary = await fetchTallies(env.DB, profileId, socKey, tier);
   return jsonResponse(summary, 200, { "Cache-Control": "no-store" });
+}
+
+async function handleDeleteVotes(request, url, env, ctx) {
+  const parsed = await readBoundedJson(request, MAX_DELETE_BODY_BYTES);
+  if (parsed.error) {
+    return jsonResponse({ error: parsed.error }, parsed.status);
+  }
+  const entries = Array.isArray(parsed.data?.entries) ? parsed.data.entries.slice(0, 60) : [];
+  if (entries.length === 0) {
+    return jsonResponse({ error: "Expected non-empty entries array" }, 400);
+  }
+  const allowed = await checkHourlyRateLimit(env, ctx, request, "framesafe-vote-del-v1", 20);
+  if (!allowed) {
+    return jsonResponse({ error: "Rate limit exceeded. Please try again later." }, 429, {
+      "Retry-After": "3600",
+    });
+  }
+
+  let deletedCount = 0;
+  const nowMs = Date.now();
+  for (const item of entries) {
+    const profileId = typeof item?.profileId === "string" ? item.profileId.trim() : "";
+    const socKey = typeof item?.socKey === "string" ? item.socKey.trim() : "";
+    const tier = typeof item?.tier === "string" ? item.tier.trim() : "";
+    const voterHash = typeof item?.voterHash === "string" ? item.voterHash.trim() : "";
+    if (
+      !VALID_PROFILE_ID.test(profileId) ||
+      !VALID_SOC_KEY.test(socKey) ||
+      !VALID_TIERS.has(tier) ||
+      !VALID_VOTER_HASH.test(voterHash)
+    ) {
+      continue;
+    }
+    const existing = await env.DB.prepare(
+      "SELECT vote, tier FROM profile_votes WHERE profile_id = ?1 AND soc_key = ?2 AND voter_hash = ?3"
+    )
+      .bind(profileId, socKey, voterHash)
+      .first();
+    if (!existing || !VALID_VOTES.has(existing.vote)) continue;
+
+    const storedTier = VALID_TIERS.has(existing.tier) ? existing.tier : tier;
+    const delRes = await env.DB.prepare(
+      "DELETE FROM profile_votes WHERE profile_id = ?1 AND soc_key = ?2 AND voter_hash = ?3"
+    )
+      .bind(profileId, socKey, voterHash)
+      .run();
+    const removedRows = Number(delRes?.meta?.changes ?? 1);
+    if (removedRows <= 0) continue;
+
+    const stableDelta = existing.vote === "STABLE" ? -1 : 0;
+    const heatedDelta = existing.vote === "HEATED" ? -1 : 0;
+    const socBucket = `soc:${socKey}`;
+    const tierBucket = `tier:${storedTier}`;
+    await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE vote_tallies SET stable_count = MAX(0, stable_count + ?1), heated_count = MAX(0, heated_count + ?2), updated_at = ?3 WHERE profile_id = ?4 AND bucket_key = ?5"
+      ).bind(stableDelta, heatedDelta, nowMs, profileId, socBucket),
+      env.DB.prepare(
+        "UPDATE vote_tallies SET stable_count = MAX(0, stable_count + ?1), heated_count = MAX(0, heated_count + ?2), updated_at = ?3 WHERE profile_id = ?4 AND bucket_key = ?5"
+      ).bind(stableDelta, heatedDelta, nowMs, profileId, tierBucket),
+    ]);
+    deletedCount += 1;
+    const cacheKey = buildVoteCacheKey(url.origin, profileId, socKey, storedTier);
+    ctx.waitUntil(caches.default.delete(cacheKey));
+  }
+
+  return jsonResponse({ status: "deleted", deletedCount }, 200, { "Cache-Control": "no-store" });
 }
 
 async function handlePostFeedback(request, env, ctx) {
@@ -1008,6 +1082,10 @@ async function handleAccountSync(request, env, ctx) {
   const reqTier = typeof body.tier === "string" ? body.tier.trim().toUpperCase() : "FREE";
   const reqSku = typeof body.activeSku === "string" ? body.activeSku.trim().slice(0, 64) : "";
   const reqTheme = typeof body.eliteTheme === "string" ? body.eliteTheme.trim().toUpperCase() : "CLASSIC";
+  const reqIcon =
+    typeof body.appIcon === "string" && VALID_APP_ICONS.has(body.appIcon.trim().toUpperCase())
+      ? body.appIcon.trim().toUpperCase()
+      : "DEFAULT";
   const platform =
     typeof body.platform === "string" && body.platform.trim().toLowerCase() === "ios"
       ? "ios"
@@ -1057,7 +1135,7 @@ async function handleAccountSync(request, env, ctx) {
   await ensureAccountsTable(env.DB);
   const accountKey = await sha256Hex(`${email}:${tokenHash}`);
   const existing = await env.DB.prepare(
-    "SELECT display_name, tier, active_sku, elite_theme, saved_modes_json, custom_games_json, welcome_sent_at, purchase_verified, purchase_token_hash, expiry_time_ms, founder_tester FROM user_accounts WHERE account_key = ?1"
+    "SELECT display_name, tier, active_sku, elite_theme, app_icon, saved_modes_json, custom_games_json, welcome_sent_at, purchase_verified, purchase_token_hash, expiry_time_ms, founder_tester FROM user_accounts WHERE account_key = ?1"
   )
     .bind(accountKey)
     .first();
@@ -1132,6 +1210,19 @@ async function handleAccountSync(request, env, ctx) {
             ? "BEAST_CRIMSON"
             : "ELITE_GOLD";
 
+  const rawPersistedIcon =
+    persistedTier === "FREE"
+      ? "DEFAULT"
+      : reqIcon !== "DEFAULT"
+        ? reqIcon
+        : existing?.app_icon && VALID_APP_ICONS.has(existing.app_icon) && existing.app_icon !== "DEFAULT"
+          ? existing.app_icon
+          : "DEFAULT";
+  const persistedAppIcon =
+    rawPersistedIcon === "BEAST_CRIMSON" && persistedTier !== "BEAST_PRO"
+      ? "ELITE_GOLD"
+      : rawPersistedIcon;
+
   const finalDisplayName = displayName || existing?.display_name || email.split("@")[0].slice(0, 32);
   const finalSavedModes = savedModesJson !== "{}" ? savedModesJson : existing?.saved_modes_json || "{}";
   const finalCustomGames = customGamesJson !== "[]" ? customGamesJson : existing?.custom_games_json || "[]";
@@ -1140,11 +1231,11 @@ async function handleAccountSync(request, env, ctx) {
     persistedTier !== "FREE" ? (prevWelcome > 0 ? prevWelcome : nowMs) : prevWelcome;
 
   await env.DB.prepare(
-    "INSERT INTO user_accounts (account_key, email_masked, display_name, tier, active_sku, elite_theme, saved_modes_json, custom_games_json, welcome_sent_at, purchase_verified, purchase_token_hash, expiry_time_ms, founder_tester, updated_at) " +
-      "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14) " +
+    "INSERT INTO user_accounts (account_key, email_masked, display_name, tier, active_sku, elite_theme, app_icon, saved_modes_json, custom_games_json, welcome_sent_at, purchase_verified, purchase_token_hash, expiry_time_ms, founder_tester, updated_at) " +
+      "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15) " +
       "ON CONFLICT(account_key) DO UPDATE SET " +
       "display_name = excluded.display_name, tier = excluded.tier, active_sku = excluded.active_sku, " +
-      "elite_theme = excluded.elite_theme, saved_modes_json = excluded.saved_modes_json, " +
+      "elite_theme = excluded.elite_theme, app_icon = excluded.app_icon, saved_modes_json = excluded.saved_modes_json, " +
       "custom_games_json = excluded.custom_games_json, welcome_sent_at = excluded.welcome_sent_at, " +
       "purchase_verified = excluded.purchase_verified, purchase_token_hash = excluded.purchase_token_hash, " +
       "expiry_time_ms = excluded.expiry_time_ms, founder_tester = excluded.founder_tester, updated_at = excluded.updated_at"
@@ -1156,6 +1247,7 @@ async function handleAccountSync(request, env, ctx) {
       persistedTier,
       persistedSku,
       persistedTheme,
+      persistedAppIcon,
       finalSavedModes,
       finalCustomGames,
       welcomeSentAt,
@@ -1192,12 +1284,28 @@ async function handleAccountSync(request, env, ctx) {
   const welcomeReceiptId =
     responseWelcomeAt > 0 ? `ELITE-${accountKey.slice(0, 8).toUpperCase()}` : null;
 
+  const candidateIcon =
+    responseTier === "FREE"
+      ? "DEFAULT"
+      : reqIcon !== "DEFAULT"
+        ? reqIcon
+        : persistedAppIcon !== "DEFAULT"
+          ? persistedAppIcon
+          : existing?.app_icon && VALID_APP_ICONS.has(existing.app_icon)
+            ? existing.app_icon
+            : "DEFAULT";
+  const responseAppIcon =
+    candidateIcon === "BEAST_CRIMSON" && responseTier !== "BEAST_PRO"
+      ? "ELITE_GOLD"
+      : candidateIcon;
+
   return jsonResponse(
     {
       status: "synced",
       tier: responseTier,
       activeSku: responseSku,
       eliteTheme: responseTheme,
+      appIcon: responseAppIcon,
       displayName: finalDisplayName,
       savedModesJson: finalSavedModes,
       customGamesJson: finalCustomGames,
@@ -1292,6 +1400,8 @@ export default {
         response = await handleGetVotes(request, url, env, ctx);
       } else if (request.method === "POST" && url.pathname === "/v1/votes") {
         response = await handlePostVotes(request, url, env, ctx);
+      } else if (request.method === "DELETE" && url.pathname === "/v1/votes") {
+        response = await handleDeleteVotes(request, url, env, ctx);
       } else if (request.method === "POST" && url.pathname === "/v1/feedback") {
         response = await handlePostFeedback(request, env, ctx);
       } else if (request.method === "POST" && url.pathname === "/v1/account/sync") {

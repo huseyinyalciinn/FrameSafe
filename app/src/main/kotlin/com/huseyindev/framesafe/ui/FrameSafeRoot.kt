@@ -56,6 +56,7 @@ import com.huseyindev.framesafe.data.model.ComfortMode
 import com.huseyindev.framesafe.data.session.ActiveGameSession
 import com.huseyindev.framesafe.data.session.GameSessionNotificationController
 import com.huseyindev.framesafe.data.session.TesterNudgeScheduler
+import com.huseyindev.framesafe.data.system.AppIconManager
 import com.huseyindev.framesafe.data.system.SystemShortcuts
 import com.huseyindev.framesafe.ui.common.readableSocName
 import com.huseyindev.framesafe.ui.common.resolveLanguageCode
@@ -63,7 +64,9 @@ import com.huseyindev.framesafe.ui.common.withAppLanguage
 import com.huseyindev.framesafe.ui.components.EliteCelebrationDialog
 import com.huseyindev.framesafe.ui.components.EliteClubUpgradeSheet
 import com.huseyindev.framesafe.ui.components.FeedbackBottomSheet
+import com.huseyindev.framesafe.ui.components.InteractiveGuideDialog
 import com.huseyindev.framesafe.ui.screens.DeviceHealthScreen
+import com.huseyindev.framesafe.ui.screens.EliteClubScreen
 import com.huseyindev.framesafe.ui.screens.GameProfileScreen
 import com.huseyindev.framesafe.ui.screens.GamesScreen
 import com.huseyindev.framesafe.ui.screens.SettingsScreen
@@ -190,14 +193,13 @@ fun FrameSafeRoot(
         }
     }
 
-    LaunchedEffect(Unit) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val syncStore = com.huseyindev.framesafe.data.prefs.CockpitSyncStore(baseContext)
-            if (!syncStore.hasShownInitialNotifPrompt() && !GameSessionNotificationController.canPostNotifications(baseContext)) {
-                syncStore.markInitialNotifPromptShown()
-                notificationPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
+    // Keep launcher alias synchronized with membership entitlement (auto-reverts on FREE downgrade)
+    LaunchedEffect(state.preferences.appIcon, state.preferences.membershipTier) {
+        AppIconManager.applyIcon(
+            context = baseContext,
+            desired = state.preferences.appIcon,
+            tier = state.preferences.membershipTier
+        )
     }
 
     // Refresh live thermal/battery/RAM, DND, widget status & status-bar mode changes on resume
@@ -380,11 +382,36 @@ fun FrameSafeRoot(
                 },
                 onCancelEarlyAccess = { viewModel.clearEarlyAccessConfirmation() },
                 onConnectGoogle = { launchGoogleAccountPicker() },
-                onRestorePurchases = { container.playBillingManager.restorePurchases() },
+                onRestorePurchases = {
+                    container.playBillingManager.restorePurchases { foundCount, billingReady ->
+                        val msgRes = when {
+                            !billingReady -> R.string.elite_billing_unavailable_toast
+                            foundCount > 0 -> R.string.elite_restore_found_toast
+                            else -> R.string.elite_restore_empty_toast
+                        }
+                        Toast.makeText(
+                            localizedContext,
+                            localizedContext.getString(msgRes),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                },
                 onOpenPrivacyPolicy = { SystemShortcuts.openPrivacyPolicy(baseContext) },
                 onOpenTermsOfUse = { SystemShortcuts.openTermsOfUse(baseContext) },
                 onManageSubscriptions = { SystemShortcuts.openManageSubscriptions(baseContext) },
                 onDismiss = { viewModel.dismissUpgradeSheet() }
+            )
+        }
+
+        // Interactive 3-Step Visual Guide (first open & anytime via "? Guide")
+        if (state.showInteractiveGuide && !state.isLoading) {
+            InteractiveGuideDialog(
+                hardware = hardware,
+                classification = state.classification,
+                appIcon = state.preferences.appIcon,
+                hapticsEnabled = state.preferences.hapticsEnabled,
+                onComplete = { viewModel.completeInteractiveGuide() },
+                onDismiss = { viewModel.completeInteractiveGuide() }
             )
         }
 
@@ -514,6 +541,12 @@ fun FrameSafeRoot(
                         label = { Text(text = stringResource(R.string.nav_device_health)) }
                     )
                     NavigationBarItem(
+                        selected = state.selectedTab == BottomNavTab.ELITE_CLUB,
+                        onClick = { viewModel.selectTab(BottomNavTab.ELITE_CLUB) },
+                        icon = { Icon(painterResource(R.drawable.ic_ui_verified_user), contentDescription = null) },
+                        label = { Text(text = stringResource(R.string.nav_elite_club)) }
+                    )
+                    NavigationBarItem(
                         selected = state.selectedTab == BottomNavTab.SETTINGS,
                         onClick = { viewModel.selectTab(BottomNavTab.SETTINGS) },
                         icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
@@ -570,7 +603,9 @@ fun FrameSafeRoot(
                                 !state.preferences.googlePromptDismissed,
                             membershipTier = state.preferences.membershipTier,
                             selectedEliteTheme = state.preferences.eliteTheme,
+                            selectedAppIcon = state.preferences.appIcon,
                             customDockGames = state.preferences.customDockGames,
+                            onOpenGuide = { viewModel.openInteractiveGuide() },
                             onConnectGoogle = { launchGoogleAccountPicker() },
                             onDismissGoogleBanner = { viewModel.dismissGoogleConnectPrompt() },
                             onOpenUpgradeSheet = { viewModel.openUpgradeSheet() },
@@ -690,6 +725,46 @@ fun FrameSafeRoot(
                         )
                     }
 
+                    state.selectedTab == BottomNavTab.ELITE_CLUB -> {
+                        EliteClubScreen(
+                            membershipTier = state.preferences.membershipTier,
+                            selectedTheme = state.preferences.eliteTheme,
+                            selectedAppIcon = state.preferences.appIcon,
+                            connectedAccount = state.preferences.connectedAccount,
+                            onSelectAppIcon = { icon ->
+                                val applied = viewModel.selectAppIcon(icon)
+                                AppIconManager.applyIcon(
+                                    context = baseContext,
+                                    desired = applied,
+                                    tier = state.preferences.membershipTier
+                                )
+                                Toast.makeText(
+                                    localizedContext,
+                                    localizedContext.getString(R.string.elite_icon_changed_toast),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            },
+                            onSelectTheme = { theme -> viewModel.selectEliteTheme(theme) },
+                            onOpenUpgradeSheet = { viewModel.openUpgradeSheet() },
+                            onConnectGoogle = { launchGoogleAccountPicker() },
+                            onRestorePurchases = {
+                                container.playBillingManager.restorePurchases { foundCount, billingReady ->
+                                    val msgRes = when {
+                                        !billingReady -> R.string.elite_billing_unavailable_toast
+                                        foundCount > 0 -> R.string.elite_restore_found_toast
+                                        else -> R.string.elite_restore_empty_toast
+                                    }
+                                    Toast.makeText(
+                                        localizedContext,
+                                        localizedContext.getString(msgRes),
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            },
+                            onManageSubscriptions = { SystemShortcuts.openManageSubscriptions(baseContext) }
+                        )
+                    }
+
                     state.selectedTab == BottomNavTab.SETTINGS -> {
                         SettingsScreen(
                             selectedLanguage = state.preferences.language,
@@ -702,6 +777,26 @@ fun FrameSafeRoot(
                             membershipTier = state.preferences.membershipTier,
                             selectedEliteTheme = state.preferences.eliteTheme,
                             isAccountSyncing = state.isAccountSyncing,
+                            useFahrenheit = state.preferences.useFahrenheit,
+                            hapticsEnabled = state.preferences.hapticsEnabled,
+                            recordedVoteCount = state.preferences.recordedVotes.size,
+                            onOpenGuide = { viewModel.openInteractiveGuide() },
+                            onToggleFahrenheit = { viewModel.setUseFahrenheit(it) },
+                            onToggleHaptics = { viewModel.setHapticsEnabled(it) },
+                            onWithdrawVotes = {
+                                viewModel.withdrawCommunityVotes { ok ->
+                                    val msgRes = if (ok) {
+                                        R.string.settings_votes_cleared_toast
+                                    } else {
+                                        R.string.settings_votes_withdraw_offline_toast
+                                    }
+                                    Toast.makeText(
+                                        localizedContext,
+                                        localizedContext.getString(msgRes),
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            },
                             onConnectGoogle = { launchGoogleAccountPicker() },
                             onSyncAccountNow = { viewModel.syncConnectedAccountNow() },
                             onDeleteAccount = { viewModel.deleteConnectedAccount() },

@@ -58,8 +58,10 @@ import com.huseyindev.framesafe.data.account.ConnectedGoogleAccount
 import com.huseyindev.framesafe.data.catalog.CatalogSource
 import com.huseyindev.framesafe.data.custom.CustomDockGame
 import com.huseyindev.framesafe.data.feedback.FeedbackCategory
+import com.huseyindev.framesafe.domain.pro.AppLauncherIcon
 import com.huseyindev.framesafe.domain.pro.EliteTheme
 import com.huseyindev.framesafe.domain.pro.MembershipTier
+import com.huseyindev.framesafe.ui.components.FpsPalDynamicBrandCrest
 import com.huseyindev.framesafe.data.hardware.HardwareScanResult
 import com.huseyindev.framesafe.data.hardware.InstalledGamesChecker
 import com.huseyindev.framesafe.data.model.ComfortMode
@@ -113,7 +115,9 @@ fun GamesScreen(
     showGoogleConnectBanner: Boolean = false,
     membershipTier: MembershipTier = MembershipTier.FREE,
     selectedEliteTheme: EliteTheme = EliteTheme.CLASSIC,
+    selectedAppIcon: AppLauncherIcon = AppLauncherIcon.DEFAULT,
     customDockGames: List<CustomDockGame> = emptyList(),
+    onOpenGuide: () -> Unit = {},
     onConnectGoogle: () -> Unit = {},
     onDismissGoogleBanner: () -> Unit = {},
     onOpenUpgradeSheet: () -> Unit = {},
@@ -160,6 +164,7 @@ fun GamesScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        FpsPalDynamicBrandCrest(icon = selectedAppIcon, size = 34.dp)
                         Text(
                             text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.headlineSmall,
@@ -195,6 +200,16 @@ fun GamesScreen(
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(
+                        onClick = onOpenGuide,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.guide_toolbar_button),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                     IconButton(
                         onClick = { onOpenFeedback(FeedbackCategory.IDEA) },
                         modifier = Modifier.size(48.dp)
@@ -241,15 +256,7 @@ fun GamesScreen(
             }
         }
 
-        item(key = "elite_club_banner") {
-            EliteHomeBannerCard(
-                membershipTier = membershipTier,
-                selectedEliteTheme = selectedEliteTheme,
-                onOpenUpgradeSheet = onOpenUpgradeSheet,
-                onSelectEliteTheme = onSelectEliteTheme
-            )
-        }
-
+        // Single smart tip at a time (Elite Club now lives in its dedicated 4th bottom tab!)
         if (showGoogleConnectBanner) {
             item(key = "google_connect_banner") {
                 Card(

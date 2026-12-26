@@ -17,6 +17,7 @@ struct EliteClubView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     heroHeader(lang: lang, palette: palette)
+                    appIconPicker(lang: lang, palette: palette)
                     themePicker(lang: lang, palette: palette)
                     plansSection(lang: lang, palette: palette)
                     legalAndRestoreFooter(lang: lang, palette: palette)
@@ -57,6 +58,59 @@ struct EliteClubView: View {
         .padding(16)
         .background(palette.surface, in: RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(palette.accent.opacity(0.5), lineWidth: 1))
+    }
+
+    @ViewBuilder
+    private func appIconPicker(lang: String, palette: FpsPalPalette) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L10n.tr("elite_icon_studio_title", lang: lang))
+                .font(.headline)
+                .foregroundStyle(palette.textPrimary)
+            HStack(spacing: 8) {
+                ForEach(AppLauncherIcon.allCases, id: \.self) { icon in
+                    let unlocked = icon.isUnlocked(for: vm.membershipTier)
+                    let selected = vm.selectedAppIcon == icon
+                    let accent: Color = {
+                        switch icon {
+                        case .default: return Color(red: 0.25, green: 0.73, blue: 0.31)
+                        case .eliteGold: return Color(red: 0.96, green: 0.72, blue: 0.18)
+                        case .cyberEmerald: return Color(red: 0.22, green: 0.74, blue: 0.97)
+                        case .beastCrimson: return Color(red: 1.0, green: 0.54, blue: 0.17)
+                        }
+                    }()
+                    let title: String = {
+                        switch icon {
+                        case .default: return L10n.tr("icon_classic", lang: lang)
+                        case .eliteGold: return L10n.tr("icon_gold", lang: lang)
+                        case .cyberEmerald: return L10n.tr("icon_cyber", lang: lang)
+                        case .beastCrimson: return L10n.tr("icon_beast", lang: lang)
+                        }
+                    }()
+                    Button {
+                        if unlocked { vm.setAppIcon(icon) }
+                    } label: {
+                        VStack(spacing: 6) {
+                            Image(systemName: unlocked ? "shield.fill" : "lock.fill")
+                                .font(.title3)
+                                .foregroundStyle(accent)
+                                .opacity(unlocked ? 1.0 : 0.45)
+                            Text(title)
+                                .font(.caption2.bold())
+                                .lineLimit(1)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(palette.background, in: RoundedRectangle(cornerRadius: 12))
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? accent : palette.border, lineWidth: selected ? 2 : 1))
+                        .foregroundStyle(palette.textPrimary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(16)
+        .background(palette.surface, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(palette.border, lineWidth: 1))
     }
 
     @ViewBuilder

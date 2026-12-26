@@ -55,6 +55,7 @@ data class AccountSyncRequestDto(
     val tier: String,
     val activeSku: String,
     val eliteTheme: String,
+    val appIcon: String = "DEFAULT",
     val purchaseToken: String = "",
     val explicitDowngrade: Boolean = false,
     val savedModesJson: String = "{}",
@@ -67,6 +68,7 @@ data class AccountSyncResponseDto(
     val tier: String = "FREE",
     val activeSku: String = "",
     val eliteTheme: String = "CLASSIC",
+    val appIcon: String = "DEFAULT",
     val displayName: String = "",
     val savedModesJson: String = "{}",
     val customGamesJson: String = "[]",
@@ -168,8 +170,11 @@ class AccountRepository(
         tier: MembershipTier,
         activeSku: String,
         eliteTheme: EliteTheme,
+        appIcon: String = "DEFAULT",
         purchaseToken: String = "",
-        explicitDowngrade: Boolean = false
+        explicitDowngrade: Boolean = false,
+        savedModesJson: String = "{}",
+        customGamesJson: String = "[]"
     ): AccountSyncResponseDto? {
         val tokenHash = buildTokenHash(localSalt, account.email)
         return apiClient.syncAccount(
@@ -180,8 +185,11 @@ class AccountRepository(
                 tier = tier.name,
                 activeSku = activeSku,
                 eliteTheme = eliteTheme.name,
+                appIcon = appIcon,
                 purchaseToken = purchaseToken,
-                explicitDowngrade = explicitDowngrade
+                explicitDowngrade = explicitDowngrade,
+                savedModesJson = savedModesJson,
+                customGamesJson = customGamesJson
             )
         )
     }

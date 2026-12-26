@@ -60,7 +60,7 @@ class MockD1Database {
 
     if (
       normalized.startsWith(
-        "UPDATE user_accounts SET tier = 'FREE', active_sku = '', elite_theme = 'CLASSIC' WHERE purchase_verified = 0"
+        "UPDATE user_accounts SET tier = 'FREE', active_sku = '', elite_theme = 'CLASSIC'"
       )
     ) {
       for (const [k, row] of this.tables.user_accounts.entries()) {
@@ -70,6 +70,7 @@ class MockD1Database {
             tier: "FREE",
             active_sku: "",
             elite_theme: "CLASSIC",
+            app_icon: "DEFAULT",
           });
         }
       }
@@ -117,6 +118,34 @@ class MockD1Database {
         `${profileId}::${socKey}::${voterHash}`
       );
       return row ? { vote: row.vote } : null;
+    }
+
+    if (normalized.startsWith("SELECT vote, tier FROM profile_votes")) {
+      const [profileId, socKey, voterHash] = args;
+      const row = this.tables.profile_votes.get(
+        `${profileId}::${socKey}::${voterHash}`
+      );
+      return row ? { vote: row.vote, tier: row.tier } : null;
+    }
+
+    if (normalized.startsWith("DELETE FROM profile_votes WHERE profile_id =")) {
+      const [profileId, socKey, voterHash] = args;
+      const key = `${profileId}::${socKey}::${voterHash}`;
+      const existed = this.tables.profile_votes.delete(key);
+      return { success: true, meta: { changes: existed ? 1 : 0 } };
+    }
+
+    if (normalized.startsWith("UPDATE vote_tallies SET stable_count = MAX(0,")) {
+      const [stableDelta, heatedDelta, updatedAt, profileId, bucketKey] = args;
+      const key = `${profileId}::${bucketKey}`;
+      const cur = this.tables.vote_tallies.get(key);
+      if (cur) {
+        cur.stable_count = Math.max(0, cur.stable_count + Number(stableDelta));
+        cur.heated_count = Math.max(0, cur.heated_count + Number(heatedDelta));
+        cur.updated_at = updatedAt;
+        this.tables.vote_tallies.set(key, cur);
+      }
+      return { success: true };
     }
 
     if (normalized.startsWith("INSERT INTO profile_votes")) {
@@ -232,6 +261,7 @@ class MockD1Database {
         tier,
         activeSku,
         eliteTheme,
+        appIcon,
         savedModesJson,
         customGamesJson,
         welcomeSentAt,
@@ -248,6 +278,7 @@ class MockD1Database {
         tier,
         active_sku: activeSku,
         elite_theme: eliteTheme,
+        app_icon: appIcon,
         saved_modes_json: savedModesJson,
         custom_games_json: customGamesJson,
         welcome_sent_at: welcomeSentAt,
@@ -1193,4 +1224,160 @@ test("DELETE /v1/account revokes Sign in with Apple token via /auth/token + /aut
   } finally {
     globalThis.fetch = origFetch;
   }
+});
+
+test("DELETE /v1/votes atomically decrements tallies using stored tier and is idempotent", async () => {
+  installGlobalCaches();
+  const db = new MockD1Database();
+  const ctx = createExecContext();
+  const voterHash = "a".repeat(64);
+
+  const postRes = await worker.fetch(
+    new Request("https://api.example.test/v1/votes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.41" },
+      body: JSON.stringify({
+        profileId: "pubg_mobile_tier_b_balanced",
+        socKey: "exynos_9820",
+        tier: "TIER_B",
+        vote: "STABLE",
+        voterHash,
+        appVersion: "0.6.0",
+      }),
+    }),
+    { DB: db },
+    ctx
+  );
+  assert.equal(postRes.status, 200);
+  await ctx.flush();
+
+  // Delete passing a mismatched tier to prove stored tier is used
+  const delRes1 = await worker.fetch(
+    new Request("https://api.example.test/v1/votes", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.41" },
+      body: JSON.stringify({
+        entries: [
+          {
+            profileId: "pubg_mobile_tier_b_balanced",
+            socKey: "exynos_9820",
+            tier: "TIER_A",
+            voterHash,
+          },
+        ],
+      }),
+    }),
+    { DB: db },
+    ctx
+  );
+  assert.equal(delRes1.status, 200);
+  const delBody1 = await delRes1.json();
+  assert.equal(delBody1.deletedCount, 1);
+  await ctx.flush();
+
+  const getRes = await worker.fetch(
+    new Request("https://api.example.test/v1/votes?profileId=pubg_mobile_tier_b_balanced&socKey=exynos_9820&tier=TIER_B"),
+    { DB: db },
+    ctx
+  );
+  const tally = await getRes.json();
+  assert.equal(tally.socStable, 0);
+  assert.equal(tally.tierStable, 0);
+
+  // Repeating DELETE must be idempotent (0 deleted)
+  const delRes2 = await worker.fetch(
+    new Request("https://api.example.test/v1/votes", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.41" },
+      body: JSON.stringify({
+        entries: [
+          {
+            profileId: "pubg_mobile_tier_b_balanced",
+            socKey: "exynos_9820",
+            tier: "TIER_B",
+            voterHash,
+          },
+        ],
+      }),
+    }),
+    { DB: db },
+    ctx
+  );
+  const delBody2 = await delRes2.json();
+  assert.equal(delBody2.deletedCount, 0);
+});
+
+test("POST /v1/account/sync persists appIcon in D1, restores on 2nd device, and coerces PRO tier", async () => {
+  installGlobalCaches();
+  const db = new MockD1Database();
+  const ctx = createExecContext();
+  const tokenHash = "b".repeat(64);
+  const email = "icon@fpspal.app";
+
+  // Seed a verified PRO account in D1
+  const res1 = await worker.fetch(
+    new Request("https://api.example.test/v1/account/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.51" },
+      body: JSON.stringify({
+        email,
+        tokenHash,
+        tier: "FREE",
+        eliteTheme: "CLASSIC",
+        appIcon: "DEFAULT",
+      }),
+    }),
+    { DB: db, STRICT_BILLING_ENFORCEMENT: "true" },
+    ctx
+  );
+  assert.equal(res1.status, 200);
+  const [accountKey, seeded] = [...db.tables.user_accounts.entries()][0];
+  db.tables.user_accounts.set(accountKey, {
+    ...seeded,
+    tier: "PRO",
+    active_sku: "fpspal_pro_season_3m",
+    purchase_verified: 1,
+    expiry_time_ms: 0,
+  });
+
+  // Device 1 sets BEAST_CRIMSON on a PRO account -> coerced to ELITE_GOLD and persisted in D1
+  const res2 = await worker.fetch(
+    new Request("https://api.example.test/v1/account/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.51" },
+      body: JSON.stringify({
+        email,
+        tokenHash,
+        tier: "PRO",
+        activeSku: "fpspal_pro_season_3m",
+        eliteTheme: "ELITE_GOLD",
+        appIcon: "BEAST_CRIMSON",
+      }),
+    }),
+    { DB: db, STRICT_BILLING_ENFORCEMENT: "true" },
+    ctx
+  );
+  const body2 = await res2.json();
+  assert.equal(body2.appIcon, "ELITE_GOLD");
+  assert.equal(db.tables.user_accounts.get(accountKey).app_icon, "ELITE_GOLD");
+
+  // Device 2 logs in with default appIcon -> restores ELITE_GOLD from D1
+  const res3 = await worker.fetch(
+    new Request("https://api.example.test/v1/account/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.51" },
+      body: JSON.stringify({
+        email,
+        tokenHash,
+        tier: "PRO",
+        activeSku: "fpspal_pro_season_3m",
+        eliteTheme: "CLASSIC",
+        appIcon: "DEFAULT",
+      }),
+    }),
+    { DB: db, STRICT_BILLING_ENFORCEMENT: "true" },
+    ctx
+  );
+  const body3 = await res3.json();
+  assert.equal(body3.appIcon, "ELITE_GOLD");
 });

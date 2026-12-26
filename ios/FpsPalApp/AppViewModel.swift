@@ -28,6 +28,7 @@ final class AppViewModel: ObservableObject {
     @Published var pinnedGames: [CustomPinnedGame] = []
     @Published var membershipTier: MembershipTier = .free
     @Published var eliteTheme: EliteTheme = .classic
+    @Published var selectedAppIcon: AppLauncherIcon = .default
     @Published var isFeedbackSheetPresented: Bool = false
     @Published var feedbackContextGameId: String = ""
     @Published var voteSummaryByProfile: [String: VoteSummaryDto] = [:]
@@ -227,6 +228,16 @@ final class AppViewModel: ObservableObject {
         self.eliteTheme = theme
         defaults.set(theme.rawValue, forKey: "fpspal_theme")
         syncWidgetSnapshot()
+    }
+
+    func setAppIcon(_ icon: AppLauncherIcon) {
+        let effective = icon.isUnlocked(for: membershipTier) ? icon : .default
+        self.selectedAppIcon = effective
+        defaults.set(effective.rawValue, forKey: "fpspal_app_icon")
+        guard UIApplication.shared.supportsAlternateIcons else { return }
+        if UIApplication.shared.alternateIconName != effective.alternateIconName {
+            UIApplication.shared.setAlternateIconName(effective.alternateIconName) { _ in }
+        }
     }
 
     func addPinnedGame(title: String, urlScheme: String) {

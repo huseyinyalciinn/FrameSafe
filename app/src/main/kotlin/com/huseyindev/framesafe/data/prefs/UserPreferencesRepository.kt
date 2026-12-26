@@ -21,6 +21,7 @@ import com.huseyindev.framesafe.data.session.SessionThermalSummary
 import com.huseyindev.framesafe.data.voting.CommunityVoteLocalStore
 import com.huseyindev.framesafe.data.voting.PendingVoteEntry
 import com.huseyindev.framesafe.data.voting.VoteChoice
+import com.huseyindev.framesafe.domain.pro.AppLauncherIcon
 import com.huseyindev.framesafe.domain.pro.EliteTheme
 import com.huseyindev.framesafe.domain.pro.MembershipTier
 import kotlinx.coroutines.flow.Flow
@@ -70,8 +71,12 @@ data class UserPreferencesSnapshot(
     val activePurchaseToken: String = "",
     val isPreviewMembership: Boolean = false,
     val eliteTheme: EliteTheme = EliteTheme.CLASSIC,
+    val appIcon: AppLauncherIcon = AppLauncherIcon.DEFAULT,
     val customDockGames: List<CustomDockGame> = emptyList(),
-    val googlePromptDismissed: Boolean = false
+    val googlePromptDismissed: Boolean = false,
+    val hasCompletedGuide: Boolean = false,
+    val useFahrenheit: Boolean = false,
+    val hapticsEnabled: Boolean = true
 )
 
 object RecipeChecklistCodec {
@@ -299,8 +304,14 @@ interface UserPreferencesStore {
         isPreview: Boolean = false
     ) {}
     suspend fun saveEliteTheme(theme: EliteTheme) {}
+    suspend fun saveAppIcon(icon: AppLauncherIcon) {}
     suspend fun saveCustomDockGames(games: List<CustomDockGame>) {}
+    suspend fun saveSavedModesMap(modes: Map<String, ComfortMode>) {}
     suspend fun setGooglePromptDismissed(dismissed: Boolean) {}
+    suspend fun setHasCompletedGuide(completed: Boolean) {}
+    suspend fun setUseFahrenheit(useFahrenheit: Boolean) {}
+    suspend fun setHapticsEnabled(enabled: Boolean) {}
+    suspend fun clearRecordedVotes() {}
     suspend fun getOrCreateLocalAccountSalt(): String = "test_salt"
 }
 
@@ -337,8 +348,12 @@ class UserPreferencesRepository(
         val ACTIVE_PURCHASE_TOKEN = stringPreferencesKey("active_purchase_token")
         val IS_PREVIEW_MEMBERSHIP = booleanPreferencesKey("is_preview_membership")
         val ELITE_THEME = stringPreferencesKey("elite_theme")
+        val APP_ICON = stringPreferencesKey("app_icon")
         val CUSTOM_DOCK_GAMES_JSON = stringPreferencesKey("custom_dock_games_json")
         val GOOGLE_PROMPT_DISMISSED = booleanPreferencesKey("google_prompt_dismissed")
+        val HAS_COMPLETED_GUIDE = booleanPreferencesKey("has_completed_guide")
+        val USE_FAHRENHEIT = booleanPreferencesKey("use_fahrenheit")
+        val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
     }
 
     override val preferencesFlow: Flow<UserPreferencesSnapshot> = context.frameSafeDataStore.data.map { prefs ->
@@ -355,6 +370,9 @@ class UserPreferencesRepository(
         val eliteTheme = prefs[Keys.ELITE_THEME]?.let {
             runCatching { EliteTheme.valueOf(it) }.getOrNull()
         } ?: EliteTheme.CLASSIC
+        val appIcon = prefs[Keys.APP_ICON]?.let {
+            runCatching { AppLauncherIcon.valueOf(it) }.getOrNull()
+        } ?: AppLauncherIcon.DEFAULT
         val customGames = decodeCustomGames(prefs[Keys.CUSTOM_DOCK_GAMES_JSON])
 
         UserPreferencesSnapshot(
@@ -374,8 +392,12 @@ class UserPreferencesRepository(
             activePurchaseToken = prefs[Keys.ACTIVE_PURCHASE_TOKEN].orEmpty(),
             isPreviewMembership = prefs[Keys.IS_PREVIEW_MEMBERSHIP] ?: false,
             eliteTheme = eliteTheme,
+            appIcon = appIcon,
             customDockGames = customGames,
-            googlePromptDismissed = prefs[Keys.GOOGLE_PROMPT_DISMISSED] ?: false
+            googlePromptDismissed = prefs[Keys.GOOGLE_PROMPT_DISMISSED] ?: false,
+            hasCompletedGuide = prefs[Keys.HAS_COMPLETED_GUIDE] ?: false,
+            useFahrenheit = prefs[Keys.USE_FAHRENHEIT] ?: false,
+            hapticsEnabled = prefs[Keys.HAPTICS_ENABLED] ?: true
         )
     }
 
@@ -704,6 +726,47 @@ class UserPreferencesRepository(
             } else {
                 prefs[Keys.BEAST_ROLLBACK_SNAPSHOT_JSON] = updated
             }
+        }
+    }
+
+    override suspend fun saveAppIcon(icon: AppLauncherIcon) {
+        context.frameSafeDataStore.edit { prefs ->
+            prefs[Keys.APP_ICON] = icon.name
+        }
+    }
+
+    override suspend fun saveSavedModesMap(modes: Map<String, ComfortMode>) {
+        cockpitSyncStore.writeSavedModes(modes)
+        context.frameSafeDataStore.edit { prefs ->
+            prefs[Keys.SAVED_MODES_JSON] = voteJson.encodeToString(
+                MapSerializer(String.serializer(), ComfortMode.serializer()),
+                modes
+            )
+        }
+    }
+
+    override suspend fun setHasCompletedGuide(completed: Boolean) {
+        context.frameSafeDataStore.edit { prefs ->
+            prefs[Keys.HAS_COMPLETED_GUIDE] = completed
+        }
+    }
+
+    override suspend fun setUseFahrenheit(useFahrenheit: Boolean) {
+        context.frameSafeDataStore.edit { prefs ->
+            prefs[Keys.USE_FAHRENHEIT] = useFahrenheit
+        }
+    }
+
+    override suspend fun setHapticsEnabled(enabled: Boolean) {
+        context.frameSafeDataStore.edit { prefs ->
+            prefs[Keys.HAPTICS_ENABLED] = enabled
+        }
+    }
+
+    override suspend fun clearRecordedVotes() {
+        context.frameSafeDataStore.edit { prefs ->
+            prefs.remove(Keys.RECORDED_VOTES_JSON)
+            prefs.remove(Keys.PENDING_VOTES_JSON)
         }
     }
 

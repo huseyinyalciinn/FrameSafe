@@ -15,6 +15,30 @@ public enum EliteTheme: String, Codable, CaseIterable, Equatable, Sendable {
     case cyberEmerald = "CYBER_EMERALD"
 }
 
+public enum AppLauncherIcon: String, Codable, CaseIterable, Equatable, Sendable {
+    case `default` = "DEFAULT"
+    case eliteGold = "ELITE_GOLD"
+    case cyberEmerald = "CYBER_EMERALD"
+    case beastCrimson = "BEAST_CRIMSON"
+
+    public var alternateIconName: String? {
+        switch self {
+        case .default: return nil
+        case .eliteGold: return "AppIconGold"
+        case .cyberEmerald: return "AppIconCyber"
+        case .beastCrimson: return "AppIconBeast"
+        }
+    }
+
+    public func isUnlocked(for tier: MembershipTier) -> Bool {
+        switch self {
+        case .default: return true
+        case .eliteGold, .cyberEmerald: return tier.isPaidTier
+        case .beastCrimson: return tier == .beastPro
+        }
+    }
+}
+
 public enum IosProPlanCatalog: String, CaseIterable, Identifiable, Sendable {
     case monthly = "fpspal_pro_monthly"
     case season3m = "fpspal_pro_season_3m"

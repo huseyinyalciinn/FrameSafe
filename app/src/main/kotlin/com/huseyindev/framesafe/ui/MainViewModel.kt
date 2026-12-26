@@ -33,6 +33,7 @@ import com.huseyindev.framesafe.data.session.SessionHistoryLogic
 import com.huseyindev.framesafe.data.session.SessionHistoryStore
 import com.huseyindev.framesafe.data.session.SessionReportLogic
 import com.huseyindev.framesafe.data.session.SessionThermalSummary
+import com.huseyindev.framesafe.domain.pro.AppLauncherIcon
 import com.huseyindev.framesafe.domain.pro.EliteTheme
 import com.huseyindev.framesafe.domain.pro.EntitlementProvider
 import com.huseyindev.framesafe.domain.pro.FreeTierEntitlementProvider
@@ -60,10 +61,15 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
 
 enum class BottomNavTab {
     GAMES,
     DEVICE_HEALTH,
+    ELITE_CLUB,
     SETTINGS
 }
 
@@ -150,6 +156,7 @@ data class FrameSafeUiState(
     val isUpgradeSheetOpen: Boolean = false,
     val pendingEarlyAccessPlan: ProPlanCatalog? = null,
     val showEliteCelebration: Boolean = false,
+    val showInteractiveGuide: Boolean = false,
     val isAccountSyncing: Boolean = false,
     val errorMessage: String? = null
 )
@@ -263,7 +270,8 @@ class MainViewModel(
                         installedPackageByGameId = installedMap,
                         preferences = prefs,
                         dndStatus = dndStatus,
-                        beastDiagnostics = beastDiag
+                        beastDiagnostics = beastDiag,
+                        showInteractiveGuide = !prefs.hasCompletedGuide
                     )
                 }
 
@@ -352,6 +360,74 @@ class MainViewModel(
         updateUiState { it.copy(showEliteCelebration = false) }
     }
 
+    fun openInteractiveGuide() {
+        updateUiState { it.copy(showInteractiveGuide = true) }
+    }
+
+    fun completeInteractiveGuide() {
+        updateUiState {
+            it.copy(
+                showInteractiveGuide = false,
+                preferences = it.preferences.copy(hasCompletedGuide = true)
+            )
+        }
+        viewModelScope.launch {
+            userPreferences.setHasCompletedGuide(true)
+        }
+    }
+
+    fun selectAppIcon(icon: AppLauncherIcon): AppLauncherIcon {
+        val effective = AppLauncherIcon.coerceForTier(icon, _uiState.value.preferences.membershipTier)
+        updateUiState { current ->
+            current.copy(preferences = current.preferences.copy(appIcon = effective))
+        }
+        viewModelScope.launch {
+            userPreferences.saveAppIcon(effective)
+            syncConnectedAccountInternal(explicitDowngrade = false)
+        }
+        return effective
+    }
+
+    fun setUseFahrenheit(enabled: Boolean) {
+        updateUiState { current ->
+            current.copy(preferences = current.preferences.copy(useFahrenheit = enabled))
+        }
+        viewModelScope.launch {
+            userPreferences.setUseFahrenheit(enabled)
+        }
+    }
+
+    fun setHapticsEnabled(enabled: Boolean) {
+        updateUiState { current ->
+            current.copy(preferences = current.preferences.copy(hapticsEnabled = enabled))
+        }
+        viewModelScope.launch {
+            userPreferences.setHapticsEnabled(enabled)
+        }
+    }
+
+    fun withdrawCommunityVotes(onResult: ((Boolean) -> Unit)? = null) {
+        val fallbackTier = _uiState.value.classification?.effectiveTier ?: ComfortTier.TIER_B
+        viewModelScope.launch {
+            val repo = communityVoteRepository
+            val success = if (repo != null) {
+                repo.withdrawAllVotes(fallbackTier) is com.huseyindev.framesafe.data.voting.VoteWithdrawOutcome.Deleted
+            } else {
+                userPreferences.clearRecordedVotes()
+                true
+            }
+            if (success) {
+                updateUiState { current ->
+                    current.copy(
+                        preferences = current.preferences.copy(recordedVotes = emptyMap()),
+                        communityVote = current.communityVote.copy(userVote = null, isQueuedOffline = false)
+                    )
+                }
+            }
+            onResult?.invoke(success)
+        }
+    }
+
     fun activatePlan(
         plan: ProPlanCatalog,
         purchaseToken: String = "",
@@ -364,6 +440,7 @@ class MainViewModel(
         val cleanToken = if (isPreview) "" else purchaseToken.trim()
         val newTier = plan.targetTier
         val newTheme = plan.defaultTheme
+        val newIcon = AppLauncherIcon.defaultForTier(newTier)
         updateUiState { current ->
             current.copy(
                 isUpgradeSheetOpen = false,
@@ -374,7 +451,8 @@ class MainViewModel(
                     activeSkuId = plan.skuId,
                     activePurchaseToken = cleanToken,
                     isPreviewMembership = isPreview,
-                    eliteTheme = newTheme
+                    eliteTheme = newTheme,
+                    appIcon = newIcon
                 )
             )
         }
@@ -386,6 +464,7 @@ class MainViewModel(
                 purchaseToken = cleanToken,
                 isPreview = isPreview
             )
+            userPreferences.saveAppIcon(newIcon)
             refreshSessionHistory()
             onWidgetRefresh(false)
             syncConnectedAccountInternal(explicitDowngrade = false)
@@ -401,7 +480,8 @@ class MainViewModel(
                     activeSkuId = "",
                     activePurchaseToken = "",
                     isPreviewMembership = false,
-                    eliteTheme = EliteTheme.CLASSIC
+                    eliteTheme = EliteTheme.CLASSIC,
+                    appIcon = AppLauncherIcon.DEFAULT
                 )
             )
         }
@@ -413,6 +493,7 @@ class MainViewModel(
                 purchaseToken = "",
                 isPreview = false
             )
+            userPreferences.saveAppIcon(AppLauncherIcon.DEFAULT)
             refreshSessionHistory()
             onWidgetRefresh(false)
             syncConnectedAccountInternal(explicitDowngrade = true)
@@ -583,6 +664,18 @@ class MainViewModel(
         val syncTier = if (isLocalPreviewOnly) MembershipTier.FREE else prefs.membershipTier
         val syncSku = if (isLocalPreviewOnly) "" else prefs.activeSkuId
         val syncToken = if (isLocalPreviewOnly) "" else prefs.activePurchaseToken
+        val syncModesJson = runCatching {
+            Json.encodeToString(
+                MapSerializer(String.serializer(), ComfortMode.serializer()),
+                prefs.savedModeByGameId
+            )
+        }.getOrDefault("{}")
+        val syncCustomGamesJson = runCatching {
+            Json.encodeToString(
+                ListSerializer(CustomDockGame.serializer()),
+                prefs.customDockGames
+            )
+        }.getOrDefault("[]")
         val response = runCatching {
             repo.syncWithCloud(
                 account = account,
@@ -590,8 +683,11 @@ class MainViewModel(
                 tier = syncTier,
                 activeSku = syncSku,
                 eliteTheme = if (isLocalPreviewOnly) EliteTheme.CLASSIC else prefs.eliteTheme,
+                appIcon = if (isLocalPreviewOnly) AppLauncherIcon.DEFAULT.name else prefs.appIcon.name,
                 purchaseToken = syncToken,
-                explicitDowngrade = explicitDowngrade
+                explicitDowngrade = explicitDowngrade,
+                savedModesJson = syncModesJson,
+                customGamesJson = syncCustomGamesJson
             )
         }.getOrNull()
         if (response != null) {
@@ -608,8 +704,44 @@ class MainViewModel(
             val resolvedTier = if (preserveLocalPreview) prefs.membershipTier else cloudTier
             val resolvedSku = if (preserveLocalPreview) prefs.activeSkuId else response.activeSku
             val resolvedTheme = if (preserveLocalPreview) prefs.eliteTheme else cloudTheme
+            val cloudIcon = runCatching { AppLauncherIcon.valueOf(response.appIcon) }.getOrDefault(AppLauncherIcon.DEFAULT)
+            val resolvedIcon = if (preserveLocalPreview) {
+                AppLauncherIcon.coerceForTier(prefs.appIcon, resolvedTier)
+            } else {
+                AppLauncherIcon.coerceForTier(cloudIcon, resolvedTier)
+            }
             val resolvedIsPreview = preserveLocalPreview
             val resolvedToken = if (resolvedTier == MembershipTier.FREE || resolvedIsPreview) "" else prefs.activePurchaseToken
+
+            val restoredModes = if (prefs.savedModeByGameId.isEmpty() && response.savedModesJson.isNotBlank() && response.savedModesJson != "{}") {
+                runCatching {
+                    Json { ignoreUnknownKeys = true }.decodeFromString(
+                        MapSerializer(String.serializer(), ComfortMode.serializer()),
+                        response.savedModesJson
+                    )
+                }.getOrDefault(emptyMap())
+            } else {
+                prefs.savedModeByGameId
+            }
+            val restoredCustomGames = if (prefs.customDockGames.isEmpty() && response.customGamesJson.isNotBlank() && response.customGamesJson != "[]") {
+                runCatching {
+                    Json { ignoreUnknownKeys = true }.decodeFromString(
+                        ListSerializer(CustomDockGame.serializer()),
+                        response.customGamesJson
+                    )
+                }.getOrDefault(emptyList())
+            } else {
+                prefs.customDockGames
+            }
+            if (restoredModes != prefs.savedModeByGameId) {
+                userPreferences.saveSavedModesMap(restoredModes)
+            }
+            if (restoredCustomGames != prefs.customDockGames) {
+                userPreferences.saveCustomDockGames(restoredCustomGames)
+            }
+            if (resolvedIcon != prefs.appIcon) {
+                userPreferences.saveAppIcon(resolvedIcon)
+            }
 
             if (
                 resolvedTier != prefs.membershipTier ||
@@ -634,7 +766,10 @@ class MainViewModel(
                         activeSkuId = resolvedSku,
                         activePurchaseToken = resolvedToken,
                         isPreviewMembership = resolvedIsPreview,
-                        eliteTheme = resolvedTheme
+                        eliteTheme = resolvedTheme,
+                        appIcon = resolvedIcon,
+                        savedModeByGameId = restoredModes,
+                        customDockGames = restoredCustomGames
                     )
                 )
             }
