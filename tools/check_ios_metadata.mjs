@@ -111,8 +111,48 @@ for (const rel of ["ios/FpsPalApp/PrivacyInfo.xcprivacy", "ios/FpsPalWidgets/Pri
   }
 }
 
-// 4. Catalog SHA-256 sync check
-console.log("4) Verifying profiles_v1.json SHA-256 sync across Android, iOS, and worker.js...");
+// 4. 5-language key parity in IosStrings.swift & Swift L10n.tr(...) usage check
+console.log("4) Verifying 5-language key parity in IosStrings.swift & L10n.tr references...");
+const iosStringsPath = join(root, "ios", "Packages", "FpsPalCore", "Sources", "FpsPalCore", "IosStrings.swift");
+if (!existsSync(iosStringsPath)) {
+  fail("Missing ios/Packages/FpsPalCore/Sources/FpsPalCore/IosStrings.swift");
+} else {
+  const iosStringsSrc = readFileSync(iosStringsPath, "utf8");
+  const expectedLangs = ["en", "tr", "id", "pt-BR", "es"];
+  const parts = iosStringsSrc.split(/\r?\n        "([a-zA-Z-]+)": \[\r?\n/);
+  const langMaps = {};
+  for (let i = 1; i < parts.length; i += 2) {
+    const lang = parts[i];
+    const body = parts[i + 1].split(/\r?\n        \],/)[0];
+    const entries = [...body.matchAll(/"([a-z0-9_]+)"\s*:\s*"([^"]*)"/g)];
+    langMaps[lang] = new Map(entries.map((m) => [m[1], m[2]]));
+  }
+  const baseMap = langMaps["en"];
+  if (!baseMap || baseMap.size < 100) {
+    fail(`IosStrings.swift base 'en' map missing or too small (${baseMap ? baseMap.size : 0})`);
+  } else {
+    for (const lang of expectedLangs) {
+      const m = langMaps[lang];
+      if (!m) { fail(`IosStrings.swift missing locale '${lang}'`); continue; }
+      for (const k of baseMap.keys()) {
+        if (!m.has(k)) fail(`IosStrings.swift '${lang}' missing key '${k}'`);
+        else if (!m.get(k).trim()) fail(`IosStrings.swift '${lang}' has empty value for '${k}'`);
+      }
+      for (const k of m.keys()) {
+        if (!baseMap.has(k)) fail(`IosStrings.swift '${lang}' has extra key '${k}' not in 'en'`);
+      }
+    }
+    for (const file of walk(join(root, "ios")).filter((f) => f.endsWith(".swift"))) {
+      const text = readFileSync(file, "utf8");
+      for (const m of text.matchAll(/L10n\.tr\("([a-z0-9_]+)"/g)) {
+        if (!baseMap.has(m[1])) fail(`${file} references unknown L10n key '${m[1]}'`);
+      }
+    }
+  }
+}
+
+// 5. Catalog SHA-256 sync check
+console.log("5) Verifying profiles_v1.json SHA-256 sync across Android, iOS, and worker.js...");
 const androidCat = readFileSync(join(root, "app", "src", "main", "assets", "profiles_v1.json"));
 const iosCat = readFileSync(join(root, "ios", "Packages", "FpsPalCore", "Sources", "FpsPalCore", "Resources", "profiles_v1.json"));
 const shaAndroid = createHash("sha256").update(androidCat).digest("hex");
@@ -121,8 +161,8 @@ if (shaAndroid !== shaIos) fail(`profiles_v1.json mismatch: Android=${shaAndroid
 const workerSrc = readFileSync(join(root, "backend", "framesafe-worker", "worker.js"), "utf8");
 if (!workerSrc.includes(shaAndroid)) fail(`worker.js CATALOG_MANIFEST.sha256 does not match ${shaAndroid}`);
 
-// 5. ffprobe rgb24 & resolution check
-console.log("5) Verifying App Store icon & screenshots (rgb24, exact dimensions)...");
+// 6. ffprobe rgb24 & resolution check
+console.log("6) Verifying App Store icon & screenshots (rgb24, exact dimensions)...");
 const imgChecks = [
   { p: join(iosMetaDir, "icon_1024.png"), w: 1024, h: 1024 },
   { p: join(root, "ios", "FpsPalApp", "Assets.xcassets", "AppIcon.appiconset", "AppIcon-1024.png"), w: 1024, h: 1024 },

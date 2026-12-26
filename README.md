@@ -1,4 +1,4 @@
-# FpsPal — Hardware-Aware In-Game Settings & Thermal Guide for Android (`v0.5.1`)
+# FpsPal — Hardware-Aware In-Game Settings & Thermal Cockpit for Android (`v0.8.0`) & iOS/iPadOS (`v1.0.0`)
 
 [Live Website (6 Languages)](https://huseyinyalciinn.github.io/FrameSafe/) · [Privacy Policy](https://huseyinyalciinn.github.io/FrameSafe/privacy/) · [PC Companion (`/beast/`)](https://huseyinyalciinn.github.io/FrameSafe/beast/) · [License (MIT Core)](LICENSE) · [Trademark](TRADEMARK.md)
 
@@ -6,7 +6,7 @@
 
 ---
 
-## Join the Google Play Closed Test (2 Quick Steps · `~1.3 MB`)
+## Join the Google Play Closed Test (2 Quick Steps · `~1.6 MB`)
 
 1. **Step 1 — Join the Google Group first** (use the same Gmail account open in Google Play Store):  
    https://groups.google.com/g/framesafe-testers/about
@@ -27,8 +27,8 @@
 
 ## What FpsPal Does
 
-- **Hardware & Thermal Detection:** Reads brand, model, chipset (SoC), GPU (`EGL14`), RAM, refresh rate, Android version, and battery temperature with zero invasive permissions.
-- **62+ Chipsets & 3 Comfort Modes:** Maps Snapdragon, Dimensity, Helio, Exynos, Tensor, Kirin, and Unisoc chipsets (`S`–`D` tiers) to **Cool & Battery**, **Balanced Smooth**, or **Max Stable FPS** recipes using each game's own menu names.
+- **Live Hardware & Thermal Telemetry:** Reads brand, model, chipset (SoC), GPU (`EGL14`), RAM, display refresh rate, live battery temperature (240° OLED arc gauge), real-time `W/mA` power draw, and CPU core-cluster clocks with zero invasive permissions.
+- **76 Chipsets (62 Android + 14 Apple Silicon) & 3 Comfort Modes:** Maps Snapdragon, Dimensity, Helio, Exynos, Tensor, Kirin, Unisoc, and Apple A12–A19 / M1–M4 chipsets (`S`–`D` tiers) to **Cool & Battery**, **Balanced Smooth**, or **Max Stable FPS** recipes using each game's own menu names.
 - **13 Popular Games + Custom Game Picker:** Covers PUBG Mobile (`BGMI`, `VNG`), Call of Duty: Mobile (`Garena`, `VNG`), Mobile Legends: Bang Bang, Honor of Kings, Wuthering Waves, Standoff 2, Genshin Impact, Brawl Stars, League of Legends: Wild Rift, eFootball, Free Fire, Roblox, and EA SPORTS FC Mobile — plus any installed game via Android's `ACTION_PICK_ACTIVITY`.
 - **Daily Match Cockpit:** Includes a pre-game heat & charging check, a `4×2` home-screen live temperature & quick-launch widget, a top-drawer mode-switching notification (zero screen overlays), and post-match thermal report cards with shareable OLED summaries.
 - **Community Votes & 5-Second Feedback:** Anonymous per-chipset `"Runs Smooth / Ran Hot"` votes and in-app feedback without leaving the app.
@@ -45,15 +45,18 @@
 ## Build & Verify From Source
 
 ```bash
-# Site, localization, store metadata & Worker tests (Node.js 22+)
+# Site, localization, typography, store metadata, legal & Worker tests (Node.js 22+)
 node tools/check_strings_xml.mjs
+node tools/check_ui_typography_budgets.mjs
 node tools/check_store_metadata.mjs
+node tools/check_ios_metadata.mjs
 node tools/build_site.mjs --check
 node tools/check_site.mjs
+node tools/check_kvkk_6502.mjs
 node --test backend/framesafe-worker/test/worker.test.mjs
 
-# Android unit tests & release lint (JDK 17 + Android SDK 36)
-./gradlew testPlayDebugUnitTest lintPlayRelease
+# Android unit tests, release lint & C1 Play isolation gate (JDK 17 + Android SDK 36)
+./gradlew testDebugUnitTest testReleaseUnitTest lintDebug lintRelease verifyPlayReleaseC1Isolation -PallowClosedTestPreview=false
 ```
 
 ---
@@ -62,7 +65,7 @@ node --test backend/framesafe-worker/test/worker.test.mjs
 
 **FpsPal**, telefonunuzun işlemcisini (SoC), GPU'sunu, RAM'ini, ekran yenileme hızını ve anlık pil sıcaklığını okuyarak popüler mobil oyunlarda oyunun **kendi ayar menüsünde** hangi grafik ve FPS seçeneklerini seçmeniz gerektiğini adım adım gösteren, reklamsız ve açık kaynaklı bir Android rehberidir. Oyun dosyalarına, OBB'ye veya belleğe asla dokunmaz; root ve ekran üstü overlay gerektirmez.
 
-**Google Play Kapalı Testine 2 Adımda Katılın (`~1.3 MB`):**
+**Google Play Kapalı Testine 2 Adımda Katılın (`~1.6 MB`):**
 1. **Google Grubuna Katılın** *(Play Store'da açık olan Gmail hesabınızla "Gruba katıl" deyin)*: https://groups.google.com/g/framesafe-testers/about
 2. **Test Kullanıcısı Olun ve Google Play'den İndirin:** https://play.google.com/apps/testing/com.huseyindev.framesafe
 

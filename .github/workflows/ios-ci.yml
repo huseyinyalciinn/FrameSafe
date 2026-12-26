@@ -12,6 +12,11 @@ on:
         type: boolean
         required: false
         default: true
+      macos_runner:
+        description: "Standard $0 GitHub-hosted macOS runner (macos-15-intel or macos-15)"
+        type: string
+        required: false
+        default: "macos-15-intel"
 
 concurrency:
   group: ios-ci-${{ github.ref }}
@@ -25,6 +30,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       ios_changed: ${{ steps.filter.outputs.ios_changed }}
+      macos_runner: ${{ steps.filter.outputs.macos_runner }}
 
     steps:
       - name: Checkout repository
@@ -38,11 +44,24 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           RUN_MACOS_INPUT: ${{ inputs.run_macos_simulator }}
+          MACOS_RUNNER_INPUT: ${{ inputs.macos_runner }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
           CURRENT_SHA: ${{ github.sha }}
         run: |
+          SELECTED_RUNNER="${MACOS_RUNNER_INPUT:-macos-15-intel}"
+          case "$SELECTED_RUNNER" in
+            macos-15-intel|macos-15)
+              echo "macos_runner=$SELECTED_RUNNER" >> "$GITHUB_OUTPUT"
+              echo "Selected $0 standard macOS runner: $SELECTED_RUNNER"
+              ;;
+            *)
+              echo "ERROR: Unsupported or paid macOS runner label '$SELECTED_RUNNER'. Only free standard 'macos-15-intel' or 'macos-15' are allowed."
+              exit 1
+              ;;
+          esac
+
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             if [ "$RUN_MACOS_INPUT" = "false" ]; then
               echo "ios_changed=false" >> "$GITHUB_OUTPUT"
@@ -92,14 +111,15 @@ jobs:
 
   # Runner policy ($0 standard GitHub-hosted only — never use paid *-large / *-xlarge labels):
   # - `macos-14` was retired by GitHub on 2026-11-02 (do not use).
-  # - `macos-15` (Apple Silicon arm64) is the active free standard runner for public repos (supported until 2027-11-29).
-  # - If arm64 queue experiences an extended outage, `macos-15-intel` is the free standard x86_64 fallback label.
+  # - `macos-15-intel` (4-core x86_64 macOS 15, Xcode 16, $0 unlimited on public repos) is the default runner
+  #   to avoid `macos-15` arm64 public queue starvation (runs 51905151426 & 51961656304).
+  # - `macos-15` (arm64) remains selectable via `workflow_dispatch` input `macos_runner`.
   ios-build-and-qa:
     name: Swift Test, XcodeGen, iPhone/iPad Simulator Build & MP4 QA
     needs: ios-metadata-and-worker
     if: needs.ios-metadata-and-worker.outputs.ios_changed == 'true'
-    runs-on: macos-15
-    timeout-minutes: 30
+    runs-on: ${{ needs.ios-metadata-and-worker.outputs.macos_runner }}
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -175,6 +195,7 @@ jobs:
           xcrun simctl bootstatus "$IPHONE_SIM_UDID" -b
           xcrun simctl status_bar "$IPHONE_SIM_UDID" override --time "09:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
           xcrun simctl install "$IPHONE_SIM_UDID" "$APP_PATH"
+          sleep 2
 
           xcrun simctl io "$IPHONE_SIM_UDID" recordVideo --codec=h264 ios/artifacts/ios-flow-iphone.mp4 &
           REC_PID=$!
